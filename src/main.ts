@@ -1,3 +1,5 @@
+import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
+import '@fontsource-variable/atkinson-hyperlegible-mono/index.css';
 import './app.css';
 
 import { mount } from 'svelte';

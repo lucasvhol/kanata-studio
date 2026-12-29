@@ -18,7 +18,8 @@ use tokio::task::JoinHandle;
 use crate::process::{clean_line, hidden_command};
 use crate::tcp::{self, Incoming};
 use crate::types::{
-    LaunchSpec, LogLine, LogStream, RunnerError, RunnerEvent, RunnerMode, RunnerState, RunnerStatus,
+    FailureCause, LaunchSpec, LogLine, LogStream, RunnerError, RunnerEvent, RunnerMode, RunnerState,
+    RunnerStatus,
 };
 
 const LOG_CAPACITY: usize = 1000;
@@ -148,6 +149,26 @@ impl Supervisor {
     /// Only if the actor is gone.
     pub async fn stop(&self) -> Result<(), RunnerError> {
         self.call(Msg::Stop).await
+    }
+
+    /// Wait until kanata answers, for example right after it was started.
+    /// False if it is not running or does not answer `within` that time.
+    pub async fn connected(&self, within: Duration) -> bool {
+        let mut events = self.subscribe();
+        let ready = async {
+            loop {
+                let s = self.state();
+                // Nobody knows when a kanata the user starts will appear.
+                if s.tcp_connected || !s.status.is_active() || s.mode == RunnerMode::External {
+                    return s.tcp_connected;
+                }
+                // Missed events do not matter, the state is read again.
+                if let Err(broadcast::error::RecvError::Closed) = events.recv().await {
+                    return false;
+                }
+            }
+        };
+        tokio::time::timeout(within, ready).await.unwrap_or(false)
     }
 
     /// Ask kanata to re-read its config and wait for the result.
@@ -406,7 +427,10 @@ impl Actor {
             }
             Err(e) => {
                 self.studio(e.to_string());
-                self.set_status(RunnerStatus::Failed { message: e.to_string() });
+                self.set_status(RunnerStatus::Failed {
+                    cause: e.cause(),
+                    message: e.to_string(),
+                });
                 Err(e)
             }
         }
@@ -417,11 +441,7 @@ impl Actor {
         // app) holds the port; a second kanata would fail to bind.
         let addr = std::net::SocketAddr::from(([127, 0, 0, 1], spec.port));
         if std::net::TcpStream::connect_timeout(&addr, Duration::from_millis(200)).is_ok() {
-            return Err(RunnerError::Spawn(format!(
-                "port {} is already in use, probably by a kanata that is still running. \
-                 Stop it, choose another port, or use \"Attach to a kanata I start myself\"",
-                spec.port
-            )));
+            return Err(RunnerError::PortInUse(spec.port));
         }
 
         let mut cmd = hidden_command(&spec.kanata);
@@ -504,6 +524,7 @@ impl Actor {
             "active" => RunnerStatus::Running { pid: None },
             "activating" | "reloading" => RunnerStatus::Starting,
             "failed" => RunnerStatus::Failed {
+                cause: FailureCause::KeepsExiting,
                 message: format!("the systemd service failed. Last output:\n{}", self.last_output(5)),
             },
             _ => RunnerStatus::Stopped { reason: Some(format!("service is {state}")) },
@@ -560,7 +581,10 @@ impl Actor {
                     self.last_output(5)
                 );
                 self.studio("giving up on restarts");
-                self.set_status(RunnerStatus::Failed { message });
+                self.set_status(RunnerStatus::Failed {
+                    cause: FailureCause::KeepsExiting,
+                    message,
+                });
             }
         }
     }

@@ -1,9 +1,11 @@
 //! Edits the frontend can request. All mutations of a [`Project`] go through
 //! [`apply`], which keeps `defsrc` and layer references consistent.
 
+use std::collections::BTreeSet;
+
 use serde::{Deserialize, Serialize};
 
-use crate::model::{Action, KeyName, Layer, Project};
+use crate::model::{Action, Combo, KeyName, Layer, Project};
 use crate::validate::is_known_key;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -32,6 +34,28 @@ pub enum Intent {
         name: String,
         color: Option<String>,
     },
+    /// Choose which keyboard and mouse pictures the editor shows. This never
+    /// changes the generated `.kbd`: keys that are not on the new picture keep
+    /// their actions.
+    SetLayouts {
+        layouts: Vec<String>,
+    },
+    /// Replace the list of key combos.
+    SetCombos {
+        combos: Vec<Combo>,
+    },
+    /// Replace the user's own `.kbd` code.
+    SetExtra {
+        text: String,
+    },
+    /// Replace the `defcfg` entries.
+    SetOptions {
+        options: Vec<(String, String)>,
+    },
+    /// Several edits as one step. All of them apply, or none.
+    Batch {
+        intents: Vec<Intent>,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error, Serialize)]
@@ -48,6 +72,10 @@ pub enum EditError {
     UnknownKey(String),
     #[error("the first layer cannot be removed")]
     CannotRemoveBase,
+    #[error("a combo needs at least two different keys")]
+    ComboTooSmall,
+    #[error("the keys `{0}` are already a combo")]
+    DuplicateCombo(String),
 }
 
 fn valid_layer_name(name: &str) -> bool {
@@ -64,9 +92,68 @@ fn layer_mut<'a>(p: &'a mut Project, name: &str) -> Result<&'a mut Layer, EditEr
         .ok_or_else(|| EditError::UnknownLayer(name.to_owned()))
 }
 
+/// Rewrites every `(layer-… name …)` in hand-written code that refers to the
+/// layer `from`: to the new name, or to a no-op if the layer is gone. Works on
+/// the text, because the rest of it has to stay exactly as it was typed.
+fn map_layer_in_text(text: &str, from: &str, to: Option<&str>) -> String {
+    let is_end = |c: char| c.is_whitespace() || matches!(c, '(' | ')');
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(open) = rest.find("(layer-") {
+        let (before, list) = rest.split_at(open);
+        out.push_str(before);
+        let name_start = list
+            .find(char::is_whitespace)
+            .and_then(|i| list[i..].find(|c: char| !c.is_whitespace()).map(|j| i + j));
+        let Some(start) = name_start else {
+            rest = list;
+            break;
+        };
+        let end = list[start..].find(is_end).map_or(list.len(), |i| start + i);
+        let closes = list[end..].trim_start().starts_with(')');
+        match to {
+            _ if &list[start..end] != from => {
+                out.push_str(&list[..end]);
+                rest = &list[end..];
+            }
+            Some(to) => {
+                out.push_str(&list[..start]);
+                out.push_str(to);
+                rest = &list[end..];
+            }
+            None if closes => {
+                out.push_str("XX");
+                rest = &list[end + list[end..].find(')').map_or(0, |i| i + 1)..];
+            }
+            None => {
+                out.push_str(&list[..end]);
+                rest = &list[end..];
+            }
+        }
+    }
+    out.push_str(rest);
+    if to.is_none() {
+        drop_empty_one_shots(&mut out);
+    }
+    out
+}
+
+/// Kanata refuses `(one-shot 500 XX)`, so the whole action becomes a no-op.
+fn drop_empty_one_shots(text: &mut String) {
+    let mut from = 0;
+    while let Some(open) = text[from..].find("(one-shot").map(|i| from + i) {
+        from = open + 1;
+        let Some(end) = text[from..].find(['(', ')']).map(|i| from + i) else { return };
+        if text[end..].starts_with(')') && text[from..end].trim_end().ends_with(" XX") {
+            text.replace_range(open..=end, "XX");
+        }
+    }
+}
+
 /// Rewrite layer references inside an action tree.
 fn rename_refs(action: &mut Action, from: &str, to: &str) {
     match action {
+        Action::Raw { text } => *text = map_layer_in_text(text, from, Some(to)),
         Action::LayerWhileHeld { layer } | Action::LayerSwitch { layer } if layer == from => {
             to.clone_into(layer);
         }
@@ -83,6 +170,7 @@ fn rename_refs(action: &mut Action, from: &str, to: &str) {
 /// Replace references to a removed layer with no-ops, at any depth.
 fn clear_refs(action: &mut Action, name: &str) {
     match action {
+        Action::Raw { text } => *text = map_layer_in_text(text, name, None),
         Action::LayerWhileHeld { layer } | Action::LayerSwitch { layer } if layer == name => {
             *action = Action::NoOp;
         }
@@ -90,7 +178,12 @@ fn clear_refs(action: &mut Action, name: &str) {
             clear_refs(tap, name);
             clear_refs(hold, name);
         }
-        Action::OneShot { action, .. } => clear_refs(action, name),
+        Action::OneShot { action: inner, .. } => {
+            clear_refs(inner, name);
+            if matches!(**inner, Action::NoOp) {
+                *action = Action::NoOp;
+            }
+        }
         Action::Macro { steps } => steps.iter_mut().for_each(|s| clear_refs(s, name)),
         _ => {}
     }
@@ -101,7 +194,25 @@ fn for_each_action(p: &mut Project, mut f: impl FnMut(&mut Action)) {
         .iter_mut()
         .flat_map(|l| l.map.values_mut())
         .chain(p.aliases.values_mut())
+        .chain(p.combos.iter_mut().map(|c| &mut c.action))
         .for_each(&mut f);
+}
+
+fn check_combos(combos: &[Combo]) -> Result<(), EditError> {
+    let mut seen = BTreeSet::new();
+    for c in combos {
+        if let Some(k) = c.keys.iter().find(|k| !is_known_key(k)) {
+            return Err(EditError::UnknownKey(k.clone()));
+        }
+        let keys: BTreeSet<&KeyName> = c.keys.iter().collect();
+        if keys.len() < 2 || keys.len() != c.keys.len() {
+            return Err(EditError::ComboTooSmall);
+        }
+        if !seen.insert(keys) {
+            return Err(EditError::DuplicateCombo(c.keys.join(" + ")));
+        }
+    }
+    Ok(())
 }
 
 /// Apply one intent.
@@ -154,6 +265,7 @@ pub fn apply(p: &mut Project, intent: Intent) -> Result<(), EditError> {
             p.layers.remove(idx);
             // Dangling references would make kanata reject the config.
             for_each_action(p, |a| clear_refs(a, &name));
+            p.extra = map_layer_in_text(&p.extra, &name, None);
         }
         Intent::RenameLayer { from, to } => {
             if !valid_layer_name(&to) {
@@ -164,8 +276,29 @@ pub fn apply(p: &mut Project, intent: Intent) -> Result<(), EditError> {
             }
             to.clone_into(&mut layer_mut(p, &from)?.name);
             for_each_action(p, |a| rename_refs(a, &from, &to));
+            p.extra = map_layer_in_text(&p.extra, &from, Some(&to));
         }
         Intent::SetLayerColor { name, color } => layer_mut(p, &name)?.color = color,
+        Intent::SetLayouts { layouts } => p.layouts = layouts,
+        Intent::SetCombos { combos } => {
+            check_combos(&combos)?;
+            // Like changed keys, so kanata handles them on every system.
+            for k in combos.iter().flat_map(|c| &c.keys) {
+                if !p.src.contains(k) {
+                    p.src.push(k.clone());
+                }
+            }
+            p.combos = combos;
+        }
+        Intent::SetExtra { text } => p.extra = text,
+        Intent::SetOptions { options } => p.defcfg = options,
+        Intent::Batch { intents } => {
+            let mut next = p.clone();
+            for i in intents {
+                apply(&mut next, i)?;
+            }
+            *p = next;
+        }
     }
     Ok(())
 }
@@ -226,6 +359,61 @@ mod tests {
         apply(&mut p, Intent::RemoveLayer { name: "nav".into() }).unwrap();
         let text = crate::render(&p);
         crate::validate(&text, std::collections::HashMap::new()).unwrap();
+    }
+
+    #[test]
+    fn a_failing_batch_changes_nothing() {
+        let mut p = Project::blank();
+        let err = apply(
+            &mut p,
+            Intent::Batch {
+                intents: vec![
+                    Intent::AddLayer {
+                        name: "arrows".into(),
+                        color: None,
+                    },
+                    Intent::RemoveLayer { name: "nope".into() },
+                ],
+            },
+        );
+        assert_eq!(err, Err(EditError::UnknownLayer("nope".into())));
+        assert_eq!(p, Project::blank());
+    }
+
+    #[test]
+    fn hand_written_code_follows_layer_changes() {
+        let text = "(tap-dance 200 ((layer-while-held nav) (layer-switch  nav-2) (layer-switch nav) nav))";
+        assert_eq!(
+            map_layer_in_text(text, "nav", Some("arrows")),
+            "(tap-dance 200 ((layer-while-held arrows) (layer-switch  nav-2) (layer-switch arrows) nav))"
+        );
+        assert_eq!(
+            map_layer_in_text(text, "nav", None),
+            "(tap-dance 200 (XX (layer-switch  nav-2) XX nav))"
+        );
+        // Unfinished code is left alone.
+        for t in ["(layer-switch", "(layer-switch ", "a (layer-", "(layer-switch nav"] {
+            assert_eq!(map_layer_in_text(t, "nav", None), t);
+        }
+        assert_eq!(map_layer_in_text("(layer-switch 方向键)", "方向键", Some("nav")), "(layer-switch nav)");
+    }
+
+    #[test]
+    fn combos_are_checked() {
+        let combo = |keys: &[&str]| Combo {
+            keys: keys.iter().map(|k| (*k).to_owned()).collect(),
+            action: Action::key("esc"),
+            timeout_ms: 50,
+        };
+        let set = |combos| apply(&mut Project::blank(), Intent::SetCombos { combos });
+        assert_eq!(set(vec![combo(&["j", "k"]), combo(&["j", "l"])]), Ok(()));
+        assert_eq!(set(vec![combo(&["j"])]), Err(EditError::ComboTooSmall));
+        assert_eq!(set(vec![combo(&["j", "j"])]), Err(EditError::ComboTooSmall));
+        assert_eq!(set(vec![combo(&["j", "nope"])]), Err(EditError::UnknownKey("nope".into())));
+        assert_eq!(
+            set(vec![combo(&["j", "k"]), combo(&["k", "j"])]),
+            Err(EditError::DuplicateCombo("k + j".into()))
+        );
     }
 
     #[test]

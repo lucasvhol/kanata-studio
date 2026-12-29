@@ -3,27 +3,30 @@
 //! `kanata-studio-runner`.
 
 mod commands;
+mod language;
 mod settings;
 mod storage;
 mod tray;
 
 use std::sync::Mutex;
 
-use kanata_studio_core::Project;
+use kanata_studio_core::History;
 use kanata_studio_runner::{Options, RunnerEvent, RunnerMode, Supervisor};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, RunEvent, WindowEvent};
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt as _};
 use tauri_specta::{collect_commands, collect_events, Builder, Event as _};
 
+use crate::language::Language;
 use crate::settings::Settings;
 
 /// Passed by the login item so the app starts hidden in the tray.
 const MINIMIZED_FLAG: &str = "--minimized";
 
 pub struct AppState {
-    pub project: Mutex<Project>,
+    pub history: Mutex<History>,
     pub settings: Mutex<Settings>,
+    pub language: Mutex<Language>,
     pub supervisor: Supervisor,
 }
 
@@ -39,6 +42,8 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             commands::get_snapshot,
             commands::apply_intent,
             commands::reset_project,
+            commands::undo_edit,
+            commands::redo_edit,
             commands::save_project,
             commands::get_runner,
             commands::start_kanata,
@@ -48,6 +53,10 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             commands::get_settings,
             commands::set_settings,
             commands::detect_kanata,
+            commands::pick_kanata,
+            commands::open_kanata_downloads,
+            commands::open_kanata_guide,
+            commands::set_language,
         ])
         .events(collect_events![RunnerEventMsg])
 }
@@ -118,19 +127,24 @@ pub fn run() {
             MacosLauncher::LaunchAgent,
             Some(vec![MINIMIZED_FLAG]),
         ))
+        // Both are only called from Rust, so the webview gets no permission
+        // to open files or URLs itself.
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
             builder.mount_events(app).map_err(|e| format!("event registry: {e:?}"))?;
             let handle = app.handle().clone();
 
             let settings = storage::load_settings(&handle);
-            let project = storage::load(&handle).unwrap_or_else(|_| Project::starter());
+            let history = storage::load(&storage::dir(&handle)?);
             let supervisor = Supervisor::spawn(tauri::async_runtime::handle().inner(), Options::default());
             let start_on_launch = settings.start_on_launch;
 
             app.manage(AppState {
-                project: Mutex::new(project),
+                history: Mutex::new(history),
                 settings: Mutex::new(settings),
+                language: Mutex::new(Language::default()),
                 supervisor: supervisor.clone(),
             });
             tray::build(&handle)?;

@@ -2,12 +2,15 @@
 
 use std::fmt::Write as _;
 
-use crate::model::{Action, Layer, Project};
+use crate::model::{Action, Combo, Layer, Project};
 
 /// Keys per row when laying out `defsrc` / `deflayer` bodies.
 const KEYS_PER_ROW: usize = 12;
 /// Cells longer than this are not used to compute the column width.
 const MAX_COLUMN_WIDTH: usize = 12;
+
+/// Comment above the user's own code.
+const EXTRA_HEADER: &str = ";; ---- your own code ----";
 
 /// Render an action as a kanata action expression.
 #[must_use]
@@ -73,6 +76,23 @@ fn render_layer(out: &mut String, project: &Project, layer: &Layer) {
     out.push_str(")\n");
 }
 
+/// kanata refuses combos without this option.
+const COMBO_OPTION: &str = "concurrent-tap-hold";
+
+fn render_combos(out: &mut String, combos: &[Combo]) {
+    out.push_str("\n(defchordsv2\n");
+    for c in combos {
+        let _ = writeln!(
+            out,
+            "  ({}) {} {} first-release ()",
+            c.keys.join(" "),
+            render_action(&c.action),
+            c.timeout_ms
+        );
+    }
+    out.push_str(")\n");
+}
+
 /// Render the whole project. Output is stable for identical input, so it can
 /// be snapshot-tested and diffed.
 #[must_use]
@@ -81,7 +101,12 @@ pub fn render(project: &Project) -> String {
 
     out.push_str("(defcfg\n");
     for (k, v) in &project.defcfg {
-        let _ = writeln!(out, "  {k} {v}");
+        if project.combos.is_empty() || k != COMBO_OPTION {
+            let _ = writeln!(out, "  {k} {v}");
+        }
+    }
+    if !project.combos.is_empty() {
+        let _ = writeln!(out, "  {COMBO_OPTION} yes");
     }
     out.push_str(")\n\n(defsrc\n");
     write_rows(&mut out, &project.src);
@@ -98,6 +123,13 @@ pub fn render(project: &Project) -> String {
     for layer in &project.layers {
         out.push('\n');
         render_layer(&mut out, project, layer);
+    }
+    if !project.combos.is_empty() {
+        render_combos(&mut out, &project.combos);
+    }
+    let extra = project.extra.trim();
+    if !extra.is_empty() {
+        let _ = writeln!(out, "\n{EXTRA_HEADER}\n{extra}");
     }
     out
 }

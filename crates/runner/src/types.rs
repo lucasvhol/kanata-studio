@@ -67,8 +67,25 @@ pub enum RunnerStatus {
         in_ms: u32,
     },
     Failed {
+        /// What went wrong, for the UI to explain in the user's language.
+        cause: FailureCause,
+        /// Technical details in English, including kanata's last output.
         message: String,
     },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+#[serde(rename_all = "kebab-case")]
+pub enum FailureCause {
+    /// Another program, usually a leftover kanata, holds the TCP port.
+    PortInUse,
+    /// The binary could not be started.
+    CannotStart,
+    /// Kanata started but kept exiting.
+    KeepsExiting,
+    /// The chosen way to run kanata does not exist on this OS.
+    Unsupported,
 }
 
 impl RunnerStatus {
@@ -145,10 +162,27 @@ pub enum RunnerError {
     ReloadFailed(String),
     #[error("kanata did not confirm the reload in time")]
     ReloadTimeout,
+    #[error(
+        "port {0} is already in use, probably by a kanata that is still running. \
+         Stop it, choose another port, or use \"Attach to a kanata I start myself\""
+    )]
+    PortInUse(u16),
     #[error("{0}")]
     Spawn(String),
     #[error("this mode is not supported on this OS")]
     Unsupported,
     #[error("the runner has shut down")]
     Gone,
+}
+
+impl RunnerError {
+    /// Why a launch failed.
+    #[must_use]
+    pub const fn cause(&self) -> FailureCause {
+        match self {
+            Self::PortInUse(_) => FailureCause::PortInUse,
+            Self::Unsupported => FailureCause::Unsupported,
+            _ => FailureCause::CannotStart,
+        }
+    }
 }

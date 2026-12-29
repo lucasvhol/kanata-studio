@@ -1,123 +1,105 @@
 <script lang="ts">
+  import { fitText } from '../captext';
+  import { t } from '../i18n/index.svelte';
   import { keyLabel } from '../keys';
-  import type { KeySummary } from '../summary';
+  import { outline, roundedPath, type KeyGeom } from '../layout';
+  import { showsLegend, type KeySummary } from '../summary';
 
   interface Props {
-    name: string;
     /** Position and size in px. */
-    x: number;
-    y: number;
-    w: number;
-    h: number;
+    geom: KeyGeom;
     summary: KeySummary;
+    /** What screen readers say. */
+    spoken: string;
     accent?: string | undefined;
-    selected?: boolean;
+    /** Undefined when keys are plain buttons, not toggles. */
+    selected?: boolean | undefined;
     pressed?: boolean;
-    compact?: boolean;
     /** Roving tabindex: only one key in a keyboard is a Tab stop. */
     tabbable?: boolean;
-    onselect?: (name: string) => void;
+    /** `byKeyboard` when it was activated with Enter or Space. */
+    onselect?: ((name: string, byKeyboard: boolean) => void) | undefined;
     onfocus?: (name: string) => void;
   }
 
-  let {
-    name,
-    x,
-    y,
-    w,
-    h,
-    summary,
-    accent,
-    selected = false,
-    pressed = false,
-    compact = false,
-    tabbable = false,
-    onselect,
-    onfocus,
-  }: Props = $props();
+  let { geom, summary, spoken, accent, selected, pressed = false, tabbable = false, onselect, onfocus }: Props = $props();
 
   const INSET = 2;
   const DEPTH = 4;
+  const LINE = 1.1;
+
+  let name = $derived(geom.name);
+  let w = $derived(geom.w);
+  let side = $derived(roundedPath(outline(geom, { side: INSET, top: INSET, bottom: INSET }), 7));
+  let face = $derived(roundedPath(outline(geom, { side: INSET + 1, top: INSET, bottom: INSET + DEPTH }), 6));
 
   let changed = $derived(summary.kind !== 'default' && !summary.inherited);
-  /** Shrink text to fit the keycap width (approx. 0.6em per glyph). */
-  function fit(text: string, max: number): number {
-    const room = w - INSET * 2 - 6;
-    return Math.max(5, Math.min(max, room / (Math.max(text.length, 1) * 0.6)));
-  }
+  let legend = $derived(showsLegend(name, summary) ? keyLabel(name) : '');
 
-  let mainSize = $derived(fit(summary.main, compact ? Math.min(11, h * 0.4) : 13));
-  let subSize = $derived(fit(summary.sub ?? '', compact ? h * 0.3 : 9));
-  let topH = $derived(h - INSET * 2 - DEPTH);
-  let legend = $derived(keyLabel(name));
+  /** Room for the main text between the legend above and the hold action below. */
+  let room = $derived(w - INSET * 2 - 10);
+  let legendText = $derived(fitText(legend, room, 11));
+  let sub = $derived(summary.sub ? fitText(summary.sub, room, 13) : null);
+  /** On the picture, the position already says that a key is on the number pad. */
+  let mainLabel = $derived(legend ? summary.main : summary.main.replace(/^Num (?=.$|Enter$)/, ''));
+  let main = $derived(fitText(mainLabel, room, legend || sub ? 16 : 18, sub ? 0 : 13));
 
-  /** The corner legend only adds information when the key does something else. */
-  let showLegend = $derived(!compact && (summary.main !== legend || !!summary.sub));
-
-  /**
-   * Spoken name: starts with exactly the visible text (so voice control can
-   * target it), then explains it in words.
-   */
-  let spoken = $derived.by(() => {
-    const visible = [showLegend ? legend : '', summary.main, summary.sub ?? ''].filter(Boolean).join(' ');
-    let explain: string;
-    if (summary.kind === 'default') explain = summary.inherited ? 'normal, from base layer' : 'unchanged';
-    else if (summary.sub) explain = `tap for ${summary.main}, hold for ${summary.sub.replace('⇧ ', 'layer ')}`;
-    else explain = `sends ${summary.main.replace('⇧ ', 'layer ').replace('⇥ ', 'switch to layer ')}`;
-    return `${visible}. ${explain}${summary.inherited && summary.kind !== 'default' ? ', from base layer' : ''}`;
-  });
+  let top = $derived(INSET + (legend ? 13 : 0));
+  let bottom = $derived(geom.h - INSET - DEPTH - (sub ? 15 : legend ? 3 : 0));
+  /** Baseline of the first main line, so that the lines are centred as a block. */
+  let firstLine = $derived((top + bottom) / 2 + main.size * (0.35 - ((main.lines.length - 1) * LINE) / 2));
 </script>
 
-<g
-  class="keycap"
-  class:pressed
-  class:selected
-  class:inherited={summary.inherited}
-  class:changed
-  transform="translate({x} {y})"
-  role="button"
-  tabindex={tabbable ? 0 : -1}
-  data-key={name}
-  aria-label={spoken}
-  onfocus={() => onfocus?.(name)}
-  aria-pressed={selected}
-  onclick={() => onselect?.(name)}
-  onkeydown={(e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      onselect?.(name);
-    }
-  }}
-  style:--accent-key={accent}
->
-  <!-- side / shadow -->
-  <rect class="side" x={INSET} y={INSET} width={w - INSET * 2} height={h - INSET * 2} rx="7" />
-  <!-- top face -->
+{#snippet cap()}
+  <path class="side" d={side} />
   <g class="face">
-    <rect class="top" x={INSET + 1} y={INSET} width={w - INSET * 2 - 2} height={topH} rx="6" />
+    <path class="top" d={face} />
     {#if accent}
-      <rect class="accent-bar" x={INSET + 6} y={INSET + topH - 4} width={w - INSET * 2 - 12} height="2.5" rx="1.25" />
+      <rect class="accent-bar" x={INSET + 6} y={geom.h - INSET - DEPTH - 3.5} width={w - INSET * 2 - 12} height="3" rx="1.5" />
     {/if}
-    {#if showLegend}
-      <text class="legend" x={INSET + 7} y={INSET + 12}>{legend}{' '}</text>
+    {#if legend}
+      <text class="legend" x={INSET + 6} y={INSET + 11.5} font-size={legendText.size}>{legend}{' '}</text>
     {/if}
-    {#if summary.sub}
-      <text class="main" x={w / 2} y={INSET + topH / 2 + (compact ? 0 : 3)} font-size={mainSize * 0.9}>
-        {summary.main}{' '}
-      </text>
-      <text class="sub" x={w / 2} y={INSET + topH / 2 + (compact ? 11 : 14)} font-size={subSize}>{summary.sub}</text>
-    {:else}
-      <text
-        class="main"
-        x={w / 2}
-        y={INSET + topH / 2 + mainSize * 0.35}
-        font-size={mainSize}
-      >
-        {summary.main}
-      </text>
+    <text class="main" font-size={main.size}>
+      {#each main.lines as line, i (i)}<tspan x={w / 2} y={firstLine + i * main.size * LINE}>{line}</tspan>{' '}{/each}
+    </text>
+    {#if sub}
+      <text class="sub" x={w / 2} y={geom.h - INSET - DEPTH - 7} font-size={sub.size}>{summary.sub}</text>
     {/if}
   </g>
-</g>
+{/snippet}
+
+{#if geom.fixed}
+  <g class="keycap fixed" transform="translate({geom.x} {geom.y})" role="img" aria-label="{keyLabel(name)}. {t('keyboard.fixed')}">
+    <title>{t('keyboard.fixed')}</title>
+    {@render cap()}
+  </g>
+{:else}
+  <g
+    class="keycap"
+    class:pressed
+    class:selected
+    class:inherited={summary.inherited}
+    class:changed
+    transform="translate({geom.x} {geom.y})"
+    role="button"
+    tabindex={tabbable ? 0 : -1}
+    data-key={name}
+    aria-label={spoken}
+    aria-pressed={selected}
+    onfocus={() => onfocus?.(name)}
+    onclick={() => onselect?.(name, false)}
+    onkeydown={(e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onselect?.(name, true);
+      }
+    }}
+    style:--accent-key={accent}
+  >
+    {@render cap()}
+  </g>
+{/if}
 
 <style>
   .keycap {
@@ -139,8 +121,8 @@
   .keycap:hover .top {
     fill: color-mix(in oklch, var(--key-top) 88%, var(--accent));
   }
-  /* Changed keys differ in lightness and keep a coloured bar, so the cue
-     does not depend on telling hues apart. */
+  /* Changed keys differ in lightness and show their old name in the corner, so
+     the cue does not depend on telling hues apart. */
   .keycap.changed .top {
     fill: var(--key-changed);
   }
@@ -156,19 +138,34 @@
   }
   .keycap:focus-visible .side {
     stroke: var(--key-selected);
-    stroke-width: 3;
-    stroke-dasharray: 4 3;
+    stroke-width: 4;
+    stroke-dasharray: 5 3;
   }
+  /* Quieter, but still readable text. The dashes carry the meaning. */
   .keycap.inherited .main,
-  .keycap.inherited .sub {
-    opacity: 0.45;
+  .keycap.inherited .sub,
+  .keycap.fixed .main {
+    fill: var(--key-legend);
+    font-weight: 400;
   }
   .keycap.inherited .top {
     stroke: var(--key-transparent);
     stroke-dasharray: 3 3;
   }
+  .keycap.fixed {
+    cursor: not-allowed;
+  }
+  .keycap.fixed .top {
+    fill: var(--key-side);
+  }
   .accent-bar {
     fill: var(--accent-key, var(--accent));
+  }
+  @media (forced-colors: active) {
+    .keycap.changed .top {
+      stroke: Highlight;
+      stroke-width: 3;
+    }
   }
   text {
     pointer-events: none;
@@ -176,7 +173,6 @@
   }
   .legend {
     fill: var(--key-legend);
-    font-size: 10px;
   }
   .main {
     fill: var(--key-label);

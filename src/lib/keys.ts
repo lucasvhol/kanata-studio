@@ -2,25 +2,28 @@
  * Key naming helpers. Canonical names are kanata's (`caps`, `bspc`, `mbck`).
  * Rust tests check every layout legend against kanata's parser.
  */
+import { hasMessage, t } from './i18n/index.svelte';
+import { legends } from './legends.svelte';
 import type { Mod } from './types';
 
+/** As printed on the keys. Keys named with words are translated (`key.*`). */
 const LABELS: Record<string, string> = {
-  esc: 'Esc', grv: '`', min: '-', eql: '=', bspc: '⌫', tab: 'Tab', lbrc: '[', rbrc: ']',
-  bksl: '\\', caps: 'Caps', scln: ';', apos: "'", ret: 'Enter', lsft: 'Shift', rsft: 'Shift',
+  esc: 'Esc', grv: '`', min: '-', eql: '=', bspc: 'Backspace', tab: 'Tab', lbrc: '[', rbrc: ']',
+  bksl: '\\', caps: 'Caps Lock', scln: ';', apos: "'", ret: 'Enter', lsft: 'Shift', rsft: 'Shift',
   comm: ',', '.': '.', '/': '/', lctl: 'Ctrl', rctl: 'Ctrl', lmet: 'Win', rmet: 'Win',
-  lalt: 'Alt', ralt: 'AltGr', menu: 'Menu', spc: 'Space', prnt: 'PrtSc', slck: 'ScrLk',
+  lalt: 'Alt', ralt: 'AltGr', menu: 'Menu', prnt: 'PrtSc', slck: 'ScrLk', fn: 'Fn',
   pause: 'Pause', ins: 'Ins', home: 'Home', pgup: 'PgUp', del: 'Del', end: 'End',
   pgdn: 'PgDn', up: '↑', down: '↓', left: '←', rght: '→', right: '→',
-  mlft: 'Left click', mrgt: 'Right click', mmid: 'Middle click', mbck: 'Back',
-  mfwd: 'Forward', mwu: 'Wheel ↑', mwd: 'Wheel ↓', mwl: 'Wheel ←', mwr: 'Wheel →',
-  mute: 'Mute', vold: 'Vol −', volu: 'Vol +', pp: 'Play/Pause', prev: 'Prev track',
-  next: 'Next track', brdown: 'Bright −', brup: 'Bright +', calc: 'Calculator', mail: 'Mail',
-  nlck: 'NumLk', 'kp/': 'Num /', 'kp*': 'Num *', 'kp-': 'Num −', 'kp+': 'Num +',
+  nlck: 'Num Lock', 'kp/': 'Num /', 'kp*': 'Num *', 'kp-': 'Num −', 'kp+': 'Num +',
   kprt: 'Num Enter', 'kp.': 'Num .',
 };
 
-/** Human label for a kanata key name. */
+/** Human label for a kanata key name, in the user's language and keyboard. */
 export function keyLabel(name: string): string {
+  const printed = legends.printed[name];
+  if (printed) return printed;
+  const message = `key.${name}`;
+  if (hasMessage(message)) return t(message);
   const known = LABELS[name];
   if (known) return known;
   if (/^f\d{1,2}$/.test(name)) return name.toUpperCase();
@@ -29,12 +32,12 @@ export function keyLabel(name: string): string {
   return name;
 }
 
-export const MOD_SYMBOL: Record<Mod, string> = {
-  ctrl: 'Ctrl+',
-  shift: 'Shift+',
-  alt: 'Alt+',
-  altgr: 'AltGr+',
-  meta: 'Win+',
+export const MOD_LABEL: Record<Mod, string> = {
+  ctrl: 'Ctrl',
+  shift: 'Shift',
+  alt: 'Alt',
+  altgr: 'AltGr',
+  meta: 'Win',
 };
 
 export const MOD_ORDER: readonly Mod[] = ['ctrl', 'shift', 'alt', 'altgr', 'meta'];
@@ -49,7 +52,10 @@ const CODE_TO_NAME: Record<string, string> = {
   AltRight: 'ralt', ContextMenu: 'menu', Space: 'spc', PrintScreen: 'prnt',
   ScrollLock: 'slck', Pause: 'pause', Insert: 'ins', Home: 'home', PageUp: 'pgup',
   Delete: 'del', End: 'end', PageDown: 'pgdn', ArrowUp: 'up', ArrowDown: 'down',
-  ArrowLeft: 'left', ArrowRight: 'rght',
+  ArrowLeft: 'left', ArrowRight: 'rght', IntlBackslash: '102d', IntlRo: 'ro', NumLock: 'nlck',
+  NumpadDivide: 'kp/', NumpadMultiply: 'kp*', NumpadSubtract: 'kp-', NumpadAdd: 'kp+',
+  NumpadEnter: 'kprt', NumpadDecimal: 'kp.', AudioVolumeMute: 'mute', AudioVolumeDown: 'vold',
+  AudioVolumeUp: 'volu', MediaPlayPause: 'pp', MediaTrackPrevious: 'prev', MediaTrackNext: 'next',
 };
 
 export function codeToName(code: string): string | undefined {
@@ -59,6 +65,8 @@ export function codeToName(code: string): string | undefined {
   if (m?.[1]) return m[1].toLowerCase();
   m = /^Digit(\d)$/.exec(code);
   if (m?.[1]) return m[1];
+  m = /^Numpad(\d)$/.exec(code);
+  if (m?.[1]) return `kp${m[1]}`;
   m = /^F(\d{1,2})$/.exec(code);
   if (m?.[1]) return `f${m[1]}`;
   return undefined;

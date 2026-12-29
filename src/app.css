@@ -63,8 +63,14 @@
   --color-accent-fg: var(--accent-fg);
   --color-ok: var(--ok);
   --color-err: var(--err);
-  --font-sans: 'Inter', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+  /* Made by the Braille Institute so that similar characters (I l 1, O 0) cannot
+     be confused, which matters for names of keys. Bundled with the app. It has no
+     Chinese, which comes from the system fonts after it. */
+  --font-sans:
+    'Atkinson Hyperlegible Next Variable', 'Microsoft YaHei UI', 'PingFang SC', 'Noto Sans CJK SC', 'Segoe UI', system-ui, sans-serif;
+  /* The smallest text in the app. Chinese characters need the extra pixel. */
+  --text-xs: 0.8125rem;
+  --font-mono: 'Atkinson Hyperlegible Mono Variable', 'Cascadia Code', ui-monospace, 'Microsoft YaHei UI', 'PingFang SC', monospace;
 }
 
 html,
@@ -79,7 +85,17 @@ body {
   color: var(--fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  /* No single words left over on the last line. Inherited by everything. */
+  text-wrap: pretty;
   user-select: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+button {
+  text-wrap: balance;
 }
 
 /* Smooth theme switches without animating every hover. */
@@ -96,6 +112,11 @@ body {
   outline-offset: 2px;
 }
 
+/* Dialog titles get focus so screen readers start there; they are not controls. */
+h2[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -103,6 +124,68 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+  .btn,
+  .btn-on,
+  .btn-primary,
+  .btn-quiet {
+    @apply min-h-9 cursor-pointer rounded-lg border px-3 py-1.5 text-sm font-medium disabled:cursor-default disabled:opacity-50;
+  }
+  .btn {
+    @apply border-border-strong bg-panel-2 not-disabled:hover:border-accent;
+  }
+  .btn-on,
+  .btn-primary {
+    @apply border-accent bg-accent font-semibold text-accent-fg;
+  }
+  .btn-quiet {
+    @apply border-transparent text-muted hover:bg-panel-2 hover:text-fg;
+  }
+  /* Symbols in front of button texts. */
+  :is(.btn, .btn-on) > [aria-hidden] {
+    font-size: 1.15em;
+    line-height: 1;
+  }
+  .field {
+    @apply rounded-lg border border-border-strong bg-panel-2 px-3 py-1.5 text-sm text-fg placeholder:text-muted;
+  }
+}
+
+/* Windows contrast themes: hand the drawn keys the system colours, and mark
+   what is switched on, since background colours are removed there. */
+@media (forced-colors: active) {
+  :root,
+  :root[data-theme='dark'] {
+    --key-top: Canvas;
+    --key-side: CanvasText;
+    --key-label: CanvasText;
+    --key-legend: CanvasText;
+    --key-changed: Canvas;
+    --key-pressed: Canvas;
+    --key-selected: Highlight;
+    --key-transparent: GrayText;
+    --mouse-body: Canvas;
+    --accent: Highlight;
+    --accent-fg: HighlightText;
+    --ok: Highlight;
+    --err: Highlight;
+    --muted: CanvasText;
+  }
+  /* Filled in with system colours above, so the browser must not repaint them:
+     it would put the text on a plate of its own colour. */
+  .btn-on,
+  .btn-primary,
+  .bg-accent,
+  .bg-ok,
+  .bg-err,
+  .bg-muted {
+    forced-color-adjust: none;
+  }
+  button:is([aria-pressed='true'], [aria-selected='true'], [aria-current='true']) {
+    outline: 3px solid Highlight;
   }
 }
 

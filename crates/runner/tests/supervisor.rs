@@ -5,8 +5,8 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use kanata_studio_runner::{
-    LaunchSpec, LogStream, Options, RunnerError, RunnerEvent, RunnerMode, RunnerState, RunnerStatus,
-    Supervisor,
+    FailureCause, LaunchSpec, LogStream, Options, RunnerError, RunnerEvent, RunnerMode, RunnerState,
+    RunnerStatus, Supervisor,
 };
 
 const CFG: &str = "(defcfg)\n(defsrc a)\n(deflayer base a)\n(deflayer nav left)\n";
@@ -78,6 +78,23 @@ impl Drop for Fixture {
     }
 }
 
+/// Saving right after the start used to report that kanata is not running.
+#[tokio::test(flavor = "multi_thread")]
+async fn waits_for_a_starting_kanata_but_not_for_a_missing_one() {
+    let f = Fixture::new("connected", CFG);
+    let long = Duration::from_secs(5);
+    assert!(!f.sup.connected(long).await, "not started");
+    f.sup.start(f.spec(RunnerMode::ChildProcess)).await.unwrap();
+    assert!(f.sup.connected(long).await);
+    f.sup.reload().await.unwrap();
+    f.sup.stop().await.unwrap();
+
+    f.sup.start(f.spec(RunnerMode::External)).await.unwrap();
+    let asked = std::time::Instant::now();
+    assert!(!f.sup.connected(long).await);
+    assert!(asked.elapsed() < Duration::from_secs(1), "nobody knows when it appears");
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn runs_connects_and_follows_layers() {
     let f = Fixture::new("layers", CFG);
@@ -137,7 +154,8 @@ async fn crash_loop_gives_up_after_backoff() {
     f.sup.start(f.spec(RunnerMode::ChildProcess)).await.unwrap();
 
     let s = f.until("failed", |s| matches!(s.status, RunnerStatus::Failed { .. })).await;
-    let RunnerStatus::Failed { message } = s.status else { unreachable!() };
+    let RunnerStatus::Failed { cause, message } = s.status else { unreachable!() };
+    assert_eq!(cause, FailureCause::KeepsExiting);
     assert!(message.contains("code 3"), "{message}");
     assert!(message.contains("simulated failure"), "last output is included: {message}");
 
@@ -200,7 +218,10 @@ async fn missing_binary_fails_cleanly() {
     spec.kanata = "/definitely/not/kanata".into();
     let err = f.sup.start(spec).await.unwrap_err();
     assert!(matches!(err, RunnerError::Spawn(_)));
-    assert!(matches!(f.sup.state().status, RunnerStatus::Failed { .. }));
+    assert!(matches!(
+        f.sup.state().status,
+        RunnerStatus::Failed { cause: FailureCause::CannotStart, .. }
+    ));
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -215,8 +236,11 @@ async fn busy_port_is_reported_instead_of_starting_a_second_kanata() {
     let f = Fixture::new("busy", CFG);
     let _held = TcpListener::bind(("127.0.0.1", f.port)).unwrap();
     let err = f.sup.start(f.spec(RunnerMode::ChildProcess)).await.unwrap_err();
-    let RunnerError::Spawn(msg) = err else { panic!("{err:?}") };
-    assert!(msg.contains("already in use"), "{msg}");
+    assert_eq!(err, RunnerError::PortInUse(f.port));
+    assert!(matches!(
+        f.sup.state().status,
+        RunnerStatus::Failed { cause: FailureCause::PortInUse, .. }
+    ));
 }
 
 /// The child must die with its parent even when the parent is killed hard.

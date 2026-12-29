@@ -22,6 +22,8 @@ specta.workspace = true
 specta-typescript = "0.0.16"
 tauri = { version = "2.13", features = ["image-png", "tray-icon"] }
 tauri-plugin-autostart = "2.5"
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2.3"
 tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
 thiserror.workspace = true

@@ -8,6 +8,7 @@ use tauri::menu::{CheckMenuItem, IsMenuItem, Menu, MenuEvent, MenuItem, Predefin
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, Wry};
 
+use crate::language::Language;
 use crate::AppState;
 
 const ICON_RUNNING: &[u8] = include_bytes!("../icons/tray-running.png");
@@ -19,31 +20,21 @@ pub struct Tray {
     toggle: MenuItem<Wry>,
     reload: MenuItem<Wry>,
     layers: Submenu<Wry>,
+    open: MenuItem<Wry>,
+    quit: MenuItem<Wry>,
     /// Last rendered layer list and active layer, to avoid rebuilding menus.
     shown: Mutex<(Vec<String>, Option<String>, bool)>,
 }
 
-fn status_text(s: &RunnerState) -> String {
-    let base = match &s.status {
-        RunnerStatus::Stopped { .. } => "kanata stopped".to_owned(),
-        RunnerStatus::Starting => "kanata starting…".to_owned(),
-        RunnerStatus::Running { .. } => "kanata running".to_owned(),
-        RunnerStatus::Restarting { attempt, .. } => format!("kanata restarting (try {attempt})"),
-        RunnerStatus::Failed { .. } => "kanata failed, open for details".to_owned(),
-    };
-    match &s.active_layer {
-        Some(layer) => format!("{base} · {layer}"),
-        None => base,
-    }
-}
-
 pub fn build(app: &AppHandle) -> tauri::Result<()> {
-    let status = MenuItem::with_id(app, "status", "kanata stopped", false, None::<&str>)?;
-    let toggle = MenuItem::with_id(app, "toggle", "Start kanata", true, None::<&str>)?;
-    let reload = MenuItem::with_id(app, "reload", "Reload config", false, None::<&str>)?;
-    let layers = Submenu::with_id(app, "layers", "Layer", false)?;
-    let open = MenuItem::with_id(app, "open", "Open Kanata Studio", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+    let lang = Language::default();
+    let t = lang.texts();
+    let status = MenuItem::with_id(app, "status", lang.status(&RunnerState::default()), false, None::<&str>)?;
+    let toggle = MenuItem::with_id(app, "toggle", t.start, true, None::<&str>)?;
+    let reload = MenuItem::with_id(app, "reload", t.reload, false, None::<&str>)?;
+    let layers = Submenu::with_id(app, "layers", t.layer, false)?;
+    let open = MenuItem::with_id(app, "open", t.open, true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", t.quit, true, None::<&str>)?;
 
     let menu = Menu::with_items(
         app,
@@ -83,6 +74,8 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
         toggle,
         reload,
         layers,
+        open,
+        quit,
         shown: Mutex::new((Vec::new(), None, false)),
     });
     Ok(())
@@ -118,12 +111,22 @@ fn on_menu(app: &AppHandle, event: MenuEvent) {
 /// Reflect the runner state in the tray. Cheap when nothing changed.
 pub fn update(app: &AppHandle, s: &RunnerState) {
     let Some(tray) = app.try_state::<Tray>() else { return };
-    let active = s.status.is_active();
-    let _ = tray.status.set_text(status_text(s));
-    let _ = tray.toggle.set_text(if active { "Stop kanata" } else { "Start kanata" });
+    let lang = *app
+        .state::<AppState>()
+        .language
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let t = lang.texts();
+    let status = lang.status(s);
+    let _ = tray.status.set_text(&status);
+    let _ = tray.toggle.set_text(if s.status.is_active() { t.stop } else { t.start });
+    let _ = tray.reload.set_text(t.reload);
+    let _ = tray.layers.set_text(t.layer);
+    let _ = tray.open.set_text(t.open);
+    let _ = tray.quit.set_text(t.quit);
     let _ = tray.reload.set_enabled(s.tcp_connected);
     let _ = tray.layers.set_enabled(s.tcp_connected && !s.layer_names.is_empty());
-    let _ = tray.icon.set_tooltip(Some(format!("Kanata Studio · {}", status_text(s))));
+    let _ = tray.icon.set_tooltip(Some(format!("Kanata Studio · {status}")));
 
     let mut shown = tray.shown.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let running_icon = matches!(s.status, RunnerStatus::Running { .. }) && s.tcp_connected;

@@ -1,142 +1,181 @@
-# Kanata Studio
+<p align="center">
+  <img src="src-tauri/icons/icon.png" width="112" alt="Kanata Studio logo">
+</p>
 
-A visual configurator and background runner for [kanata](https://github.com/jtroo/kanata).
-It's built with Tauri 2, Rust and Svelte 5, and it validates every change with kanata's own parser.
+<h1 align="center">Kanata Studio</h1>
 
-## Status
+<p align="center">
+  <strong>Make your keyboard and mouse do what you want.</strong><br>
+  A free, open-source app for <a href="https://github.com/jtroo/kanata">kanata</a>: click a key, choose what it does, save.
+</p>
 
-Milestones 1 (editor) and 2 (runner and tray) are done.
+<p align="center">
+  <a href="https://github.com/lucasvhol/katana-gui-tool/releases"><img src="https://img.shields.io/github/v/release/lucasvhol/katana-gui-tool?include_prereleases&amp;label=release" alt="Latest release"></a>
+  <a href="https://github.com/lucasvhol/katana-gui-tool/actions/workflows/ci.yml"><img src="https://github.com/lucasvhol/katana-gui-tool/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="#installation"><img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4" alt="Windows 10 and 11"></a>
+  <a href="#license"><img src="https://img.shields.io/badge/license-LGPL--3.0--only-blue" alt="LGPL-3.0-only license"></a>
+</p>
 
-| Area | State |
+<p align="center">
+  <a href="https://github.com/lucasvhol/katana-gui-tool/releases"><strong>Download for Windows</strong></a>
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#languages">Languages</a> ·
+  <a href="#faq">FAQ</a> ·
+  <a href="#build-from-source">Build from source</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/editor-dark.png">
+    <img src="docs/screenshots/editor-light.png" width="850" alt="Kanata Studio showing a keyboard. Caps Lock is selected: a tap sends Esc, holding it opens a layer with arrow keys.">
+  </picture>
+</p>
+
+## About
+
+[Kanata](https://github.com/jtroo/kanata) is a powerful program that changes what your keys do, but you normally set it up by writing a configuration file. Kanata Studio gives it a window: you see your keyboard, click a key and pick what it should do. The app writes the file, checks it with kanata's own parser and runs kanata in the background.
+
+> [!NOTE]
+> Kanata Studio is in alpha. It is an independent project and does not include kanata itself. The setup on the first start helps you download it.
+
+## Features
+
+### Easy to start
+
+- **Guided setup** — choose your language and keyboard, get kanata and make your first change.
+- **Ready-made changes** — add arrow keys under your fingers, Caps Lock as Esc and more with one click.
+- **Safe to try** — a new project changes nothing, every edit can be undone, and your keyboard only changes when you choose **Save & apply**.
+- **Nine keyboards** — full size, 96%, TKL, 75%, 65%, 60%, European ISO (full size and TKL) and Brazilian ABNT2.
+
+### As far as you want to go
+
+- **Tap or hold** — give one key two jobs.
+- **Layers** — a second set of keys on the same keyboard, used while you hold a key.
+- **Key combos** — press two or more keys together to get something new.
+- **14 special actions** — type a text, count taps, record and play keys, move the mouse and more.
+- **Mouse too** — change the side buttons, middle click and wheel.
+- **Your own kanata code** — for everything else. Mistakes are explained, with the line they are on.
+
+**Explore**, at the top of the window, shows all of this with examples, from first steps to power tools.
+
+### Runs in the background
+
+- Starts kanata without a console window, and restarts it if it crashes.
+- Applies changes as soon as you save.
+- Shows the active layer and lets you switch it from the app or the tray icon.
+- Can open when you sign in and keep running in the tray.
+
+### Accessible
+
+- Works fully with the keyboard and describes every key to screen readers.
+- Text and indicator colours meet WCAG AA contrast in the light and dark themes. Windows contrast themes are supported.
+- Text can be enlarged to 150%, in a font designed for easy reading.
+
+## Screenshots
+
+| Explore what keys can do | Special actions |
+| :---: | :---: |
+| <img src="docs/screenshots/explore.png" width="420" alt="The Explore window, with examples grouped from first steps to power tools"> | <img src="docs/screenshots/special.png" width="420" alt="Setting up a key that does different things with one, two or three taps"> |
+
+| 简体中文 | Dark theme |
+| :---: | :---: |
+| <img src="docs/screenshots/chinese.png" width="420" alt="Kanata Studio in Simplified Chinese"> | <img src="docs/screenshots/editor-dark.png" width="420" alt="Kanata Studio in the dark theme"> |
+
+## Installation
+
+Installers are available for **64-bit Windows 10 and Windows 11**. On Linux and macOS, [build from source](#build-from-source).
+
+1. Download the `.exe` or `.msi` installer from [Releases](https://github.com/lucasvhol/katana-gui-tool/releases) and run it.
+2. Open Kanata Studio and follow the setup. It shows you which kanata file to download and where to pick it.
+3. Click a key, choose what it does, then choose **Save & apply**.
+
+The installers are not signed yet, so Windows SmartScreen may show a warning. Choose **More info**, then **Run anyway**.
+
+> [!TIP]
+> If your keys ever act strangely, press **Left Ctrl + Space + Esc** at the same time. Kanata stops and your keyboard is back to normal.
+
+## Languages
+
+| Language | Status |
 | --- | --- |
-| Rust core: model, deterministic `.kbd` rendering, edits, validation via `kanata-parser` | done, tested |
-| Typed Rust ↔ TS bindings (`tauri-specta`) | done |
-| SVG keyboard (KLE layouts) and mouse with side buttons and wheel | done |
-| Click-to-assign: keys, modifiers, tap-hold, layers, no-op, raw | done |
-| Live key presses and *Press to select* (in-window) | done |
-| Light / Dark / System theme, synced with the native title bar | done |
-| Save project + atomic write of `studio.generated.kbd` (refused if invalid) | done |
-| Runs kanata hidden in the background (no console window), with logs in the app | done |
-| Restart with backoff on crashes; no restart after kanata's emergency exit | done |
-| Save applies immediately (TCP reload, waits for kanata's confirmation) | done |
-| Live active layer from kanata, switch layers from the app or the tray | done |
-| Tray icon and menu, close to tray, single instance, open at login | done |
-| kanata never outlives the app, even on a crash (Linux, Windows) | done |
-| Linux systemd user service mode, attach-only mode for a kanata you start | done |
-| macOS launchd mode | planned |
-| Global input listener (presses outside the window) | planned |
-| Import of existing `.kbd` files, more layouts (ISO, ABNT2) | planned |
+| English | Complete |
+| 简体中文 (Simplified Chinese) | Experimental |
+| Português (Brasil) | Experimental |
+| Español | Experimental |
 
-## Downloads
+The experimental translations cover the whole app, but native speakers have not reviewed them yet. If something sounds wrong or unclear, please [open an issue](https://github.com/lucasvhol/katana-gui-tool/issues) or [send a correction](CONTRIBUTING.md#improving-a-translation). Small fixes are welcome too.
 
-Test builds are on the [Releases page](https://github.com/lucasvhol/katana-gui-tool/releases).
-To make a new one, open **Actions → Release → Run workflow** and enter a tag such as
-`v0.1.0-alpha.2`, or push a tag starting with `v`. GitHub builds installers on Windows,
-macOS and Linux and saves them as a draft release, which you publish when you're happy with it.
+## FAQ
 
-## Accessibility
+<details>
+<summary><strong>Which kanata file do I need?</strong></summary>
 
-Accessibility is checked automatically.
+On most Windows PCs, download `windows-binaries-x64.zip` from the [kanata releases](https://github.com/jtroo/kanata/releases), extract it and pick `kanata_windows_tty_winIOv2_x64.exe`. Do not use a `kanata_gui` build, because Kanata Studio already provides the tray icon.
 
-| Area | What is in place |
+</details>
+
+<details>
+<summary><strong>Can I use my existing <code>.kbd</code> file?</strong></summary>
+
+Not directly yet: importing files is planned. You can paste parts of it under **Your own kanata code**, which appears when you turn on **Show advanced options**.
+
+</details>
+
+<details>
+<summary><strong>Can I use a kanata that I start myself?</strong></summary>
+
+Yes. Under **How kanata runs** in Settings you can choose between:
+
+| Mode | What it does |
 | --- | --- |
-| Keyboard | "Skip to keyboard" link. The keyboard is one Tab stop and the arrow keys move between keys by position. The editor tabs follow the WAI-ARIA tabs pattern. Dialogs and the tour keep focus inside them and return it when closed. |
-| Screen readers | Every key reads out its visible label followed by what it does ("Caps Esc ⇧ nav. Tap for Esc, hold for layer nav"). Selections and changes are announced, and every page region and dialog is labelled. |
-| Contrast | Every text and indicator colour pair meets WCAG AA in both themes. `src/lib/contrast.test.ts` fails CI if a theme change breaks this. |
-| Colour blindness | Layer colours use the Okabe–Ito palette, and colour is never the only cue: changed keys differ in lightness too, and layer names always appear as text. |
-| Motion | Respects the OS "reduce motion" setting. |
+| Run kanata from this app (default) | Runs hidden and stops when you quit Kanata Studio. |
+| systemd user service (Linux) | Keeps running after you quit and starts when you sign in. |
+| Connect to a kanata I start myself | Only connects to its TCP port. Start kanata with `--port`. |
 
-An axe-core audit of the main screen, tour, key picker and settings, in both themes and in Simple and Advanced mode, reports no violations.
+</details>
 
-## Requirements
+<details>
+<summary><strong>What is not possible yet?</strong></summary>
 
-You need Rust (stable, ≥ 1.80) and Node 22+. On Linux you also need the Tauri system packages
-(`libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev`).
-See <https://v2.tauri.app/start/prerequisites/>.
+- Importing existing `.kbd` files.
+- Highlighting keys you press while another window is in front.
+- Running kanata as a launchd service on macOS.
 
-## Using it
+</details>
 
-Install kanata from its [releases page](https://github.com/jtroo/kanata/releases)
-and put it on `PATH`, or set its path in ⚙ Settings. Use a plain build, not a
-`kanata_gui` one, since Kanata Studio provides the tray itself. Kanata Studio
-starts kanata with the generated config and `--port 127.0.0.1:4039 --no-wait`.
-Every Save (Ctrl+S) validates, writes and reloads.
+## Build from source
 
-Three ways to run kanata, chosen in Settings:
-
-| Mode | Behaviour |
-| --- | --- |
-| Run kanata from this app (default) | Hidden child process. It stops when you quit, and also if the app crashes. |
-| systemd user service (Linux) | `~/.config/systemd/user/kanata-studio.service`. It survives quitting and starts at login. |
-| Attach | Only connects to the TCP port of a kanata you start yourself. |
-
-## Commands
+You need [Rust](https://rustup.rs) 1.80 or later, [Node.js](https://nodejs.org) 22 or later and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your system.
 
 ```bash
+git clone https://github.com/lucasvhol/katana-gui-tool.git
+cd katana-gui-tool
 npm install
-npm run tauri dev        # desktop app with hot reload
-npm run dev              # browser-only UI preview (no Rust, no validation)
-npm run tauri build      # installers for the current OS
-
-cargo test --workspace   # Rust tests (also regenerates src/lib/bindings.ts)
-npm test                 # frontend unit tests
-npm run check            # svelte-check, warnings fail
-cargo clippy --workspace --all-targets
+npm run tauri dev      # run the app with hot reload
+npm run tauri build    # build the app and its installers
 ```
 
-`target/debug/fake-kanata` is a test double that speaks kanata's CLI and TCP
-protocol without grabbing any device. Set it as the kanata path to work on the
-runner UI on any machine.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the tests, the code structure and how to add a keyboard or a language.
 
-`src/lib/bindings.ts` is generated. Run `cargo test -p kanata-studio export_bindings`
-after changing any Rust type or command.
+## Contributing
 
-## Layout
+Contributions are welcome, including translations, keyboards, bug fixes and documentation.
 
-```
-crates/core/          # no GUI deps; all logic, fully unit tested
-  src/model.rs        # Project, Layer, Action (Raw = escape hatch)
-  src/edit.rs         # Intent + apply(): the only way to mutate a Project
-  src/render.rs       # Project -> .kbd (stable, snapshot tested)
-  src/validate.rs     # kanata_parser -> Problem { message, line, column }
-  tests/              # render/validate snapshots, layout legends are real kanata keys
-crates/runner/        # kanata supervisor (actor), TCP client, systemd, orphan guard
-  src/bin/fake_kanata.rs  # test double used by the integration tests
-src-tauri/            # thin shell: state, commands, settings, tray, storage
-src/
-  lib/bindings.ts     # generated
-  lib/api.ts          # native backend, or in-memory preview in a plain browser
-  lib/state.svelte.ts # UI state (runes)
-  lib/summary.ts      # action -> keycap text (unit tested)
-  lib/layouts/*.json  # KLE layouts; legends are kanata key names
-  lib/components/     # Keycap, Keyboard, Mouse, ActionPanel, LayerSidebar, ...
-```
+- [Report a bug or request a feature](https://github.com/lucasvhol/katana-gui-tool/issues).
+- [Submit a pull request](https://github.com/lucasvhol/katana-gui-tool/pulls).
 
-## Design rules
+## Acknowledgments
 
-1. Kanata stays the engine. This app never handles key events itself; it edits config
-   files and runs the official kanata binary as a separate process.
-2. Rust owns the truth. The frontend sends `Intent`s and renders the returned `Snapshot`.
-3. Kanata never sees an invalid config. Saving is refused while the parser reports a problem.
-4. Unknown syntax is preserved through `Action::Raw`.
-
-5. One actor owns the kanata process. Each launch has a generation number, and messages
-   from replaced processes are ignored, which rules out restart races.
-
-## Known limitations
-
-On macOS there's no OS mechanism to kill the child if the app crashes. The port guard then
-reports the leftover kanata instead of starting a second one. The systemd mode is covered by
-unit tests for the unit file, but not exercised end to end in CI. Key-press highlighting only
-works while the window is focused; a global listener is planned.
-
-## Adding a layout
-
-Create a layout in <http://www.keyboard-layout-editor.com>, replace each legend with the
-kanata key name (`caps`, `bspc`, `lmet`…), and save the raw JSON as
-`src/lib/layouts/<id>.json` with `{ "id", "name", "kind": "keyboard", "kle": [...] }`.
-`cargo test` checks that every legend is a key kanata knows.
+- [kanata](https://github.com/jtroo/kanata) — the keyboard remapper that does the actual work.
+- [Tauri](https://tauri.app) and [Svelte](https://svelte.dev) — the app and its interface.
+- [Atkinson Hyperlegible Next and Mono](https://www.brailleinstitute.org/freefont/) — fonts by the Braille Institute, under the SIL Open Font License 1.1.
 
 ## License
 
-LGPL-3.0-only, matching `kanata-parser`, which is linked into the app.
+Kanata Studio is licensed under the [GNU Lesser General Public License v3.0 only](https://www.gnu.org/licenses/lgpl-3.0.html), matching `kanata-parser`, which is linked into the app.

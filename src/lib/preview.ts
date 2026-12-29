@@ -1,0 +1,199 @@
+/**
+ * In-memory stand-in for the Rust backend, used in a plain browser
+ * (`npm run dev`) so the UI can be developed without a Rust build. It mirrors
+ * edits and undo, does not render or validate `.kbd`, and only simulates
+ * kanata, including that it is missing until a program is chosen.
+ */
+import type { Backend } from './api';
+import type { Intent, Project, RunnerEvent, RunnerState, Settings, Snapshot } from './types';
+
+function blank(layouts: string[] = ['ansi_tkl', 'mouse_5btn']): Project {
+  return {
+    layouts,
+    defcfg: [['process-unmapped-keys', 'yes']],
+    src: [],
+    aliases: {},
+    combos: [],
+    extra: '',
+    layers: [{ name: 'base', color: null, map: {} }],
+  };
+}
+
+const DEFAULT_SETTINGS: Settings = {
+  kanataPath: null,
+  mode: 'child-process',
+  port: 4039,
+  extraArgs: [],
+  startOnLaunch: true,
+  launchAtLogin: false,
+  closeToTray: true,
+  followActiveLayer: true,
+};
+
+/** Same shape as the errors from Rust. */
+const editError = (kind: string, detail?: string) => ({ kind: 'edit', detail: { kind, detail } });
+
+/** Applies an intent in place. Mirrors `crates/core/src/edit.rs`. */
+function applyIntent(p: Project, intent: Intent): void {
+  const layer = (name: string) => {
+    const l = p.layers.find((x) => x.name === name);
+    if (!l) throw editError('unknown-layer', name);
+    return l;
+  };
+  const checkName = (name: string) => {
+    if (!/^[\p{L}\p{N}_-]+$/u.test(name)) throw editError('invalid-layer-name', name);
+    if (p.layers.some((l) => l.name === name)) throw editError('duplicate-layer', name);
+  };
+  switch (intent.kind) {
+    case 'set-action': {
+      const l = layer(intent.layer);
+      if (!intent.action || intent.action.kind === 'transparent') delete l.map[intent.key];
+      else {
+        l.map[intent.key] = intent.action as Project['layers'][number]['map'][string];
+        if (!p.src.includes(intent.key)) p.src.push(intent.key);
+      }
+      break;
+    }
+    case 'add-layer':
+      checkName(intent.name);
+      p.layers.push({ name: intent.name, color: intent.color ?? null, map: {} });
+      break;
+    case 'remove-layer':
+      if (p.layers[0]?.name === layer(intent.name).name) throw editError('cannot-remove-base');
+      p.layers = p.layers.filter((l) => l.name !== intent.name);
+      break;
+    case 'rename-layer':
+      checkName(intent.to);
+      layer(intent.from).name = intent.to;
+      break;
+    case 'set-layer-color':
+      layer(intent.name).color = intent.color ?? null;
+      break;
+    case 'set-layouts':
+      p.layouts = intent.layouts;
+      break;
+    case 'set-combos': {
+      const seen = new Set<string>();
+      for (const { keys } of intent.combos) {
+        if (new Set(keys).size < 2) throw editError('combo-too-small');
+        const id = [...keys].sort().join(' ');
+        if (seen.has(id)) throw editError('duplicate-combo', keys.join(' + '));
+        seen.add(id);
+      }
+      p.combos = intent.combos as Project['combos'];
+      break;
+    }
+    case 'set-extra':
+      p.extra = intent.text;
+      break;
+    case 'set-options':
+      p.defcfg = intent.options;
+      break;
+    case 'batch':
+      intent.intents.forEach((i) => applyIntent(p, i));
+      break;
+  }
+}
+
+export function previewBackend(): Backend {
+  let current = blank();
+  let undo: Project[] = [];
+  let redo: Project[] = [];
+  const config = ({ layouts: _, ...rest }: Project) => JSON.stringify(rest);
+  const saved = config(current);
+
+  const snap = async (): Promise<Snapshot> => ({
+    project: structuredClone(current),
+    kbd: ';; Browser preview: .kbd rendering and validation run in the Rust core.\n;; Start the desktop app with `npm run tauri dev`.\n',
+    problem: null,
+    dirty: config(current) !== saved,
+    canUndo: undo.length > 0,
+    canRedo: redo.length > 0,
+  });
+  const replace = (next: Project) => {
+    if (config(next) !== config(current)) {
+      undo.push(current);
+      redo = [];
+    }
+    current = next;
+    return snap();
+  };
+  const step = (from: Project[], to: Project[]) => {
+    const p = from.pop();
+    if (p) {
+      to.push(current);
+      current = { ...p, layouts: current.layouts };
+    }
+    return snap();
+  };
+
+  let settings = { ...DEFAULT_SETTINGS };
+  let runner: RunnerState = {
+    mode: 'child-process',
+    status: { state: 'stopped', reason: null },
+    tcpConnected: false,
+    activeLayer: null,
+    layerNames: [],
+  };
+  const listeners = new Set<(e: RunnerEvent) => void>();
+  const emit = (e: RunnerEvent) => listeners.forEach((l) => l(e));
+  const setRunner = (patch: Partial<RunnerState>) => {
+    runner = { ...runner, ...patch };
+    emit({ kind: 'state', state: runner });
+  };
+  const log = (text: string) =>
+    emit({ kind: 'log', line: { tsMs: Date.now(), stream: 'studio', text: `[preview] ${text}` } });
+
+  return {
+    native: false,
+    snapshot: snap,
+    apply: async (intent) => {
+      const next = structuredClone(current);
+      applyIntent(next, intent);
+      return replace(next);
+    },
+    reset: () => replace(blank(current.layouts)),
+    undo: () => step(undo, redo),
+    redo: () => step(redo, undo),
+    save: async () => {
+      throw { kind: 'io', detail: 'browser preview' };
+    },
+
+    runner: async () => ({ state: runner, logs: [] }),
+    start: async () => {
+      if (!settings.kanataPath) throw { kind: 'kanata-not-found' };
+      setRunner({ status: { state: 'starting' } });
+      log('starting simulated kanata');
+      await new Promise((r) => setTimeout(r, 400));
+      const names = current.layers.map((l) => l.name);
+      setRunner({
+        status: { state: 'running', pid: 4242 },
+        tcpConnected: true,
+        layerNames: names,
+        activeLayer: names[0] ?? null,
+      });
+      log('connected');
+    },
+    stop: async () => {
+      setRunner({ status: { state: 'stopped', reason: null }, tcpConnected: false, activeLayer: null });
+      log('stopped');
+    },
+    reload: async () => log('reloaded'),
+    changeLayer: async (l) => setRunner({ activeLayer: l }),
+    onRunnerEvent: async (cb) => {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+
+    settings: async () => ({ ...settings }),
+    setSettings: async (s) => ((settings = { ...s }), { ...settings }),
+    detectKanata: async (path) =>
+      path
+        ? { path, version: '1.13.0', error: null }
+        : { path: null, version: null, error: 'detection needs the desktop app' },
+    pickKanata: async () => 'C:\\kanata\\kanata_windows_tty_winIOv2_x64.exe',
+    openKanataDownloads: async () => log('would open the download page'),
+    openKanataGuide: async () => log('would open the kanata guide'),
+    setLanguage: async () => {},
+  };
+}

@@ -4,11 +4,13 @@
 #![warn(clippy::pedantic)]
 
 pub mod edit;
+pub mod history;
 pub mod model;
 pub mod render;
 pub mod validate;
 
 pub use edit::{apply, EditError, Intent};
-pub use model::{Action, KeyName, Layer, Mod, Project};
+pub use history::History;
+pub use model::{Action, Combo, KeyName, Layer, Mod, Project};
 pub use render::{render, render_action};
 pub use validate::{is_known_key, validate, Problem};
