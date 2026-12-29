@@ -26,13 +26,19 @@ pub enum DownloadError {
 
 impl From<reqwest::Error> for DownloadError {
     fn from(e: reqwest::Error) -> Self {
-        // The outer message only names the address. The innermost says why.
-        let mut cause: &dyn std::error::Error = &e;
-        while let Some(inner) = cause.source() {
-            cause = inner;
-        }
-        Self::Network(cause.to_string())
+        Self::Network(root_cause(&e))
     }
+}
+
+/// The innermost message, because the outer one of a failed request only names
+/// the address and not what is wrong.
+#[must_use]
+pub fn root_cause(e: &dyn std::error::Error) -> String {
+    let mut cause = e;
+    while let Some(inner) = cause.source() {
+        cause = inner;
+    }
+    cause.to_string()
 }
 
 /// Where releases come from. Tests use their own server.
@@ -190,7 +196,7 @@ fn hex(bytes: &[u8]) -> String {
 }
 
 /// Reads one file from a zip archive. Nothing else in it is touched.
-fn unpack(archive: &[u8], name: &str) -> Result<Vec<u8>, DownloadError> {
+pub fn unpack(archive: &[u8], name: &str) -> Result<Vec<u8>, DownloadError> {
     let mut zip = zip::ZipArchive::new(Cursor::new(archive)).map_err(|_| DownloadError::Damaged)?;
     let file = zip.by_name(name).map_err(|_| DownloadError::NoFile(name.to_owned()))?;
     let mut out = Vec::new();

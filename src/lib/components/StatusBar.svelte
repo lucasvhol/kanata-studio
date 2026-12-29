@@ -3,6 +3,7 @@
   import { runner } from '../runner.svelte';
   import { studio } from '../state.svelte';
   import { ui } from '../ui.svelte';
+  import { updates } from '../updates.svelte';
 </script>
 
 <footer aria-label={t('status.label')} class="flex min-h-10 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-border bg-panel px-4 py-1.5 text-xs">
@@ -23,6 +24,9 @@
   <span class={studio.dirty ? 'font-semibold text-accent' : 'text-muted'}>{studio.dirty ? t('status.unsaved') : t('status.saved')}</span>
 
   <span class="ml-auto flex flex-wrap items-center gap-4">
+    {#if updates.available}
+      <button class="font-semibold text-accent underline" onclick={() => (ui.updateOpen = true)}>{t('update.available', { version: updates.available.version })}</button>
+    {/if}
     {#if ui.advanced}
       <button class="text-accent underline" onclick={() => (ui.codeOpen = true)}>{t('code.title')}</button>
       <label class="flex cursor-pointer items-center gap-1.5 text-muted">

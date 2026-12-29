@@ -25,12 +25,22 @@ const PORTABLE_DATA: &str = "data";
 /// `program_dir` if it holds a portable copy that can store its own data.
 /// In a read-only folder the app works like an installed one instead.
 fn portable_in(program_dir: &Path) -> Option<PathBuf> {
-    if !program_dir.join(PORTABLE_MARKER).is_file() {
+    if !is_marked(program_dir) {
         return None;
     }
     let data = program_dir.join(PORTABLE_DATA);
     fs::create_dir_all(&data).ok()?;
     can_write(&data).then(|| program_dir.to_path_buf())
+}
+
+fn is_marked(program_dir: &Path) -> bool {
+    program_dir.join(PORTABLE_MARKER).is_file()
+}
+
+/// Whether this program came from the portable zip, even if its folder is
+/// read-only now. Such a copy must never run the installer.
+pub fn is_portable_copy() -> bool {
+    std::env::current_exe().is_ok_and(|exe| exe.parent().is_some_and(is_marked))
 }
 
 /// Tried out, because permissions do not tell the whole story on Windows.

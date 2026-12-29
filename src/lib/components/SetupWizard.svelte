@@ -5,12 +5,14 @@
   import { i18n, LOCALES, t, type MessageKey } from '../i18n/index.svelte';
   import { runner } from '../runner.svelte';
   import { TEXT_SIZES, ui } from '../ui.svelte';
+  import { updates } from '../updates.svelte';
   import EngineSetup from './EngineSetup.svelte';
   import IdeaList from './IdeaList.svelte';
   import KeyboardChooser from './KeyboardChooser.svelte';
   import Modal from './Modal.svelte';
   import Rich from './Rich.svelte';
   import Segmented from './Segmented.svelte';
+  import UpdateToggle from './UpdateToggle.svelte';
 
   const STEPS: readonly { id: 'welcome' | 'keyboard' | 'engine' | 'ideas' | 'ready'; title: MessageKey }[] = [
     { id: 'welcome', title: 'setup.title' },
@@ -90,6 +92,7 @@
         </li>
         <li class="flex gap-3"><span class="font-bold text-accent" aria-hidden="true">✦</span><span><Rich key="setup.readyExplore" /></span></li>
       </ul>
+      {#if updates.supported}<div class="mt-6 border-t border-border pt-4"><UpdateToggle /></div>{/if}
     {/if}
   </div>
 

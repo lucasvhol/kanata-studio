@@ -46,6 +46,14 @@ export const commands = {
 	openKanataDownloads: (options?: InvokeOptions) => __TAURI_INVOKE<null>("open_kanata_downloads", undefined, options),
 	/** Open kanata's configuration guide in the default browser. */
 	openKanataGuide: (options?: InvokeOptions) => __TAURI_INVOKE<null>("open_kanata_guide", undefined, options),
+	/** Open the download page of this app in the default browser. */
+	openReleases: (options?: InvokeOptions) => __TAURI_INVOKE<null>("open_releases", undefined, options),
+	/** Look for a newer version of this app. `None` means this is the newest. */
+	checkUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<UpdateInfo | null>("check_update", undefined, options),
+	/** Install the version `check_update` found and open it. */
+	installUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<null>("install_update", undefined, options),
+	/** Whether this is the first start after an update. Only true once. */
+	wasUpdated: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("was_updated", undefined, options),
 	/**
 	 * Language for the tray and native dialogs. The frontend owns the choice and
 	 * sends it on every start, so it is not stored here.
@@ -138,9 +146,9 @@ export type Combo_Serialize = {
 	timeoutMs: number,
 };
 
-export type CommandError = { kind: "edit"; detail: EditError } | { kind: "runner"; detail: RunnerError } | { kind: "io"; detail: string } | { kind: "kanata-not-found" } | { kind: "invalid-config"; detail: string } | { kind: "download"; detail: string };
+export type CommandError = { kind: "edit"; detail: EditError } | { kind: "runner"; detail: RunnerError } | { kind: "io"; detail: string } | { kind: "kanata-not-found" } | { kind: "invalid-config"; detail: string } | { kind: "download"; detail: string } | { kind: "update"; detail: string };
 
-/**  Whole percents of a running kanata download. */
+/**  Whole percents of the running download: kanata, or an update of this app. */
 export type DownloadProgress = number;
 
 export type EditError = { kind: "unknown-layer"; detail: string } | { kind: "duplicate-layer"; detail: string } | { kind: "invalid-layer-name"; detail: string } | { kind: "unknown-key"; detail: string } | { kind: "cannot-remove-base" } | { kind: "combo-too-small" } | { kind: "duplicate-combo"; detail: string };
@@ -427,6 +435,8 @@ export type Settings_Deserialize = {
 	closeToTray?: boolean,
 	/**  Switch the editor to the layer kanata reports as active. */
 	followActiveLayer?: boolean,
+	/**  Look for a new version of this app once a day. */
+	checkUpdates?: boolean,
 };
 
 /**
@@ -449,6 +459,8 @@ export type Settings_Serialize = {
 	closeToTray: boolean,
 	/**  Switch the editor to the layer kanata reports as active. */
 	followActiveLayer: boolean,
+	/**  Look for a new version of this app once a day. */
+	checkUpdates: boolean,
 };
 
 /**  Everything the editor needs after any change, in one round trip. */
@@ -478,6 +490,12 @@ export type Snapshot_Serialize = {
 	dirty: boolean,
 	canUndo: boolean,
 	canRedo: boolean,
+};
+
+export type UpdateInfo = {
+	version: string,
+	/**  What is new, as Markdown. */
+	notes: string,
 };
 
 /* Tauri Specta runtime */

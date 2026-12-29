@@ -26,6 +26,13 @@ pub struct Tray {
     shown: Mutex<(Vec<String>, Option<String>, bool)>,
 }
 
+/// Hidden while an installer takes over, or Windows keeps showing a dead icon.
+pub fn set_visible(app: &AppHandle, visible: bool) {
+    if let Some(tray) = app.try_state::<Tray>() {
+        let _ = tray.icon.set_visible(visible);
+    }
+}
+
 pub fn build(app: &AppHandle) -> tauri::Result<()> {
     let lang = Language::default();
     let t = lang.texts();

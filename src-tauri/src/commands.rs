@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use kanata_studio_core::{render, validate, EditError, History, Intent, Problem, Project};
@@ -14,10 +15,12 @@ use tauri_specta::Event as _;
 
 use crate::language::Language;
 use crate::settings::Settings;
+use crate::update::{self, UpdateError, UpdateInfo};
 use crate::{storage, tray, AppState, DownloadProgress};
 
 /// Where the UI sends people to get kanata itself.
 const KANATA_DOWNLOADS: &str = "https://github.com/jtroo/kanata/releases/latest";
+const RELEASES: &str = "https://github.com/lucasvhol/kanata-studio/releases/latest";
 const KANATA_GUIDE: &str = "https://github.com/jtroo/kanata/blob/main/docs/config.adoc";
 
 /// Everything the editor needs after any change, in one round trip.
@@ -50,6 +53,14 @@ pub enum CommandError {
     InvalidConfig(String),
     #[error("kanata could not be downloaded: {0}")]
     Download(String),
+    #[error("the update did not work: {0}")]
+    Update(String),
+}
+
+impl From<UpdateError> for CommandError {
+    fn from(e: UpdateError) -> Self {
+        Self::Update(e.to_string())
+    }
 }
 
 impl From<DownloadError> for CommandError {
@@ -87,7 +98,7 @@ fn snapshot(history: &History) -> Snapshot {
     }
 }
 
-fn lock<T>(m: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+pub(crate) fn lock<T>(m: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     // A poisoned lock only means an earlier command panicked mid-edit; the
     // value itself is still valid, so keep going.
     m.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
@@ -389,6 +400,32 @@ pub fn open_kanata_downloads(app: AppHandle) -> Result<(), CommandError> {
 #[tauri::command]
 pub fn open_kanata_guide(app: AppHandle) -> Result<(), CommandError> {
     open_page(&app, KANATA_GUIDE)
+}
+
+/// Open the download page of this app in the default browser.
+#[tauri::command]
+pub fn open_releases(app: AppHandle) -> Result<(), CommandError> {
+    open_page(&app, RELEASES)
+}
+
+// ---- updates of this app ---------------------------------------------------
+
+/// Look for a newer version of this app. `None` means this is the newest.
+#[tauri::command]
+pub async fn check_update(app: AppHandle) -> Result<Option<UpdateInfo>, CommandError> {
+    Ok(update::check(&app).await?)
+}
+
+/// Install the version `check_update` found and open it.
+#[tauri::command]
+pub async fn install_update(app: AppHandle) -> Result<(), CommandError> {
+    Ok(update::install(&app).await?)
+}
+
+/// Whether this is the first start after an update. Only true once.
+#[tauri::command]
+pub fn was_updated(state: State<'_, AppState>) -> bool {
+    state.updated.swap(false, Ordering::Relaxed)
 }
 
 /// Language for the tray and native dialogs. The frontend owns the choice and

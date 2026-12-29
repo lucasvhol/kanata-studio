@@ -21,6 +21,8 @@ pub struct Settings {
     pub close_to_tray: bool,
     /// Switch the editor to the layer kanata reports as active.
     pub follow_active_layer: bool,
+    /// Look for a new version of this app once a day.
+    pub check_updates: bool,
 }
 
 impl Default for Settings {
@@ -34,6 +36,7 @@ impl Default for Settings {
             launch_at_login: false,
             close_to_tray: true,
             follow_active_layer: true,
+            check_updates: false,
         }
     }
 }

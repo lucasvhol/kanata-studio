@@ -3,6 +3,7 @@
   import { t } from '../i18n/index.svelte';
   import { os } from '../platform';
   import { runner } from '../runner.svelte';
+  import ProgressBar from './ProgressBar.svelte';
   import Rich from './Rich.svelte';
 
   /** Names in kanata's release: an archive, and the plain build inside it. */
@@ -23,14 +24,6 @@
   }
 </script>
 
-{#snippet progress(percent: number)}
-  <div class="space-y-1.5 text-sm">
-    <!-- The bar tells screen readers how far it is, so the number need not. -->
-    <p>{t('engine.downloading')} <span aria-hidden="true">{percent}%</span></p>
-    <progress class="block w-full" max="100" value={percent} aria-label={t('engine.downloading')}></progress>
-  </div>
-{/snippet}
-
 <div bind:this={root} tabindex="-1" class="outline-none" aria-live="polite">
   {#if !runner.kanata}
     <p class="text-sm text-muted">{t('engine.checking')}</p>
@@ -43,7 +36,7 @@
       </span>
       <button class="btn" disabled={runner.busy || runner.download !== null} onclick={() => runner.getKanata()}>{t('engine.getNewest')}</button>
       <button class="btn" disabled={runner.busy || runner.download !== null} onclick={() => runner.pick()}>{t('engine.chooseOther')}</button>
-      {#if runner.download !== null}<div class="w-full">{@render progress(runner.download)}</div>{/if}
+      {#if runner.download !== null}<div class="w-full"><ProgressBar label={t('engine.downloading')} percent={runner.download} /></div>{/if}
     </div>
   {:else}
     <p class="mb-3 text-sm text-muted">{t('engine.what')}</p>
@@ -53,7 +46,7 @@
     <div class="space-y-3 rounded-xl border-2 border-accent p-4">
       <p class="text-sm">{t('engine.downloadWhat')}</p>
       {#if runner.download !== null}
-        {@render progress(runner.download)}
+        <ProgressBar label={t('engine.downloading')} percent={runner.download} />
       {:else}
         <button class="btn-primary" disabled={runner.busy || !runner.folder} onclick={download}>{t('engine.download')}</button>
       {/if}
@@ -95,20 +88,6 @@
 </div>
 
 <style>
-  progress {
-    height: 0.75rem;
-    overflow: hidden;
-    appearance: none;
-    border: 1px solid var(--border-strong);
-    border-radius: 999px;
-    background: var(--panel-2);
-  }
-  progress::-webkit-progress-bar {
-    background: var(--panel-2);
-  }
-  progress::-webkit-progress-value {
-    background: var(--accent);
-  }
   .step {
     display: grid;
     flex-shrink: 0;

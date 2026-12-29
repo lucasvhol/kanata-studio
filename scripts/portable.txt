@@ -9,8 +9,8 @@ that cannot be written to, Kanata Studio uses your Windows user folder instead.
 - Extract the whole zip first. Do not start the program from inside it.
 - You also need kanata itself. The setup can download it into this folder, so
   you can move everything together, even to another PC.
-- To update, quit Kanata Studio and extract the new zip over this folder. Your
-  "data" folder is kept.
+- To update, choose "Check for updates" in Settings. You can also quit Kanata
+  Studio and extract a new zip over this folder. Your "data" folder is kept.
 - If you turned on starting with Windows, turn it off before you delete or move
   this folder. After moving it, you can turn it on again.
 - Only one Kanata Studio can run at a time. If an installed one is open, quit it
@@ -18,4 +18,4 @@ that cannot be written to, Kanata Studio uses your Windows user folder instead.
 - Windows 10 may need Microsoft's WebView2 Runtime (Windows 11 includes it):
   https://developer.microsoft.com/microsoft-edge/webview2/
 
-Help: https://github.com/lucasvhol/katana-gui-tool
+Help: https://github.com/lucasvhol/kanata-studio

@@ -20,8 +20,10 @@ import type {
   SaveOutcome_Serialize,
   Settings_Serialize,
   Snapshot_Serialize,
+  UpdateInfo as GenUpdateInfo,
 } from './bindings';
 
+export type UpdateInfo = GenUpdateInfo;
 export type Action = Action_Serialize;
 export type Combo = Combo_Serialize;
 export type Intent = Intent_Deserialize;

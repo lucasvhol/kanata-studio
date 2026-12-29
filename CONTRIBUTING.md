@@ -16,7 +16,7 @@ Thank you for helping. Bug reports, translations, keyboards, code and documentat
 
 The Chinese, Portuguese and Spanish translations are experimental, and corrections from native speakers are very welcome. You do not need to know how to program:
 
-- [Open an issue](https://github.com/lucasvhol/katana-gui-tool/issues) with the text you saw and what it should say, or
+- [Open an issue](https://github.com/lucasvhol/kanata-studio/issues) with the text you saw and what it should say, or
 - edit the file for your language in [`src/lib/i18n`](src/lib/i18n) on GitHub and send a pull request.
 
 Keep `{placeholders}` and `**bold**` markers as they are. The comment at the top of each file lists the words it uses for terms such as *layer* and *tap*.
@@ -63,7 +63,7 @@ crates/core/          # no GUI dependencies; all logic, unit tested
   tests/              # layouts and special actions against kanata's parser
 crates/runner/        # kanata supervisor (actor), download, TCP client, systemd, orphan guard
   src/bin/fake_kanata.rs  # test double used by the integration tests
-src-tauri/            # thin shell: state, commands, settings, tray, storage, native texts
+src-tauri/            # thin shell: state, commands, settings, tray, storage, updates, native texts
 src/
   lib/bindings.ts     # generated
   lib/api.ts          # native backend, or the in-memory one in preview.ts in a browser
@@ -135,10 +135,18 @@ Please keep these working when you change the interface:
 
 ## Making a release
 
-1. For a new version number, change it in `Cargo.toml`, `package.json` and `src-tauri/tauri.conf.json`.
-2. Open **Actions → Release → Run workflow** and enter the tag, such as `v0.2.0`. Turn off **Mark as pre-release** for a stable version.
-3. GitHub builds the Windows installers and the portable zip, and publishes the release right away. Then replace its text with what is new.
+1. Change the version number in `Cargo.toml`, `package.json` and `src-tauri/tauri.conf.json`, then run `npm install` and `cargo check` to update the lock files.
+2. Describe what is new in `CHANGELOG.md`. The release page and the update window in the app show this text, so write it for users.
+3. Open **Actions → Release → Run workflow** and enter the tag, such as `v0.2.0`. Turn off **Mark as pre-release** for a stable version.
+
+GitHub builds the installers and the portable zip, signs them and publishes everything at once. From then on, the app offers a stable version as an update. Turn off **Publish it** to only build the files. You can then download them from the page of that run.
+
+Pushing a tag that starts with `v` also makes a release, always as a pre-release. The app never offers those as updates. A pre-release such as `v0.2.0-beta.1` is built with the plain number `0.2.0`, so people who try it are not offered the finished `0.2.0` either.
 
 To try the portable zip yourself, run `npm run tauri build` and then `pwsh scripts/portable.ps1`. A copy is portable when `portable.txt` is next to the program.
 
-Pushing a tag that starts with `v` also makes a release, always as a pre-release.
+### The signing key
+
+The app only installs updates that are signed with the project's key. The public half is in `src-tauri/tauri.conf.json`. The private half is the repository secret `TAURI_SIGNING_PRIVATE_KEY`, and only the Release workflow uses it. You do not need it to build the app.
+
+Keep a backup of the private key in a safe place, because GitHub does not show secrets again. If it is lost, installed copies cannot update themselves any more, and everybody has to download the next version by hand. If somebody else gets it, they can sign updates that the app accepts.

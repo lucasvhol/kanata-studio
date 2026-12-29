@@ -2,13 +2,14 @@
  * Backend access. In the desktop app every call goes to Rust through the
  * generated bindings; in a plain browser `preview.ts` stands in for it.
  */
+import { getVersion } from '@tauri-apps/api/app';
 import { isTauri } from '@tauri-apps/api/core';
 
 import { commands, events } from './bindings';
 import { toError } from './errors';
 import type { Locale } from './i18n/index.svelte';
 import { previewBackend } from './preview';
-import type { Intent, KanataInfo, RunnerEvent, RunnerSnapshot, SaveOutcome, Settings, Snapshot } from './types';
+import type { Intent, KanataInfo, RunnerEvent, RunnerSnapshot, SaveOutcome, Settings, Snapshot, UpdateInfo } from './types';
 
 export interface Backend {
   readonly native: boolean;
@@ -37,10 +38,19 @@ export interface Backend {
   pickFolder(): Promise<string | null>;
   /** Path of the newest kanata, or `null` if `installed` already is that version. */
   downloadKanata(folder: string, installed: string | null): Promise<string | null>;
-  /** Whole percents. */
+  /** Whole percents of the running download: kanata, or an update of this app. */
   onDownloadProgress(cb: (percent: number) => void): Promise<() => void>;
   openKanataDownloads(): Promise<void>;
   openKanataGuide(): Promise<void>;
+  /** Version of this app. */
+  version(): Promise<string>;
+  /** Whether this is the first start after an update. Only true once. */
+  wasUpdated(): Promise<boolean>;
+  /** A newer version of this app, or `null`. */
+  checkUpdate(): Promise<UpdateInfo | null>;
+  /** Installs what `checkUpdate` found and restarts the app. */
+  installUpdate(): Promise<void>;
+  openReleases(): Promise<void>;
   /** Language of the tray menu and native dialogs. */
   setLanguage(locale: Locale): Promise<void>;
 }
@@ -69,6 +79,11 @@ const nativeBackend: Backend = {
   onDownloadProgress: (cb) => events.downloadProgress.listen((e) => cb(e.payload)),
   openKanataDownloads: async () => void (await commands.openKanataDownloads()),
   openKanataGuide: async () => void (await commands.openKanataGuide()),
+  version: () => getVersion(),
+  wasUpdated: () => commands.wasUpdated(),
+  checkUpdate: () => commands.checkUpdate(),
+  installUpdate: async () => void (await commands.installUpdate()),
+  openReleases: async () => void (await commands.openReleases()),
   setLanguage: async (locale) => void (await commands.setLanguage(locale)),
 };
 

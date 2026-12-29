@@ -1,16 +1,21 @@
 name: Release
 
-# Builds the Windows installers and the portable zip on a real Windows machine
-# and publishes them as a GitHub pre-release. Start it from the Actions tab
-# ("Run workflow"), or push a tag such as v0.1.0-alpha.2.
+# Builds the Windows installers and the portable zip on a real Windows machine,
+# signs them for the updater in the app and publishes them on GitHub. The texts
+# come from CHANGELOG.md. Start it from the Actions tab ("Run workflow"), or
+# push a tag such as v0.2.0-beta.1 for a pre-release.
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to create, e.g. v0.1.0-alpha.2
+        description: Release tag to create, e.g. v0.2.0
         required: true
       prerelease:
-        description: Mark as pre-release
+        description: Mark as pre-release (the app does not offer these as updates)
+        type: boolean
+        default: true
+      publish:
+        description: Publish it. Turn off to only build the files and look at them.
         type: boolean
         default: true
   push:
@@ -19,19 +24,30 @@ on:
 permissions:
   contents: write
 
+concurrency: release
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+  PRERELEASE: ${{ github.event_name == 'push' || inputs.prerelease }}
+  GH_TOKEN: ${{ github.token }}
+
 jobs:
   build:
-    name: Build (${{ matrix.name }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Windows x64
-            os: windows-latest
-            args: ''
-    runs-on: ${{ matrix.os }}
+    name: Build (Windows x64)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check the tag and the changelog
+        run: |
+          node scripts/release.mjs check "$TAG" $([ "$PRERELEASE" = true ] && echo --prerelease)
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "The release $TAG already exists."
+            exit 1
+          fi
 
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
@@ -42,26 +58,32 @@ jobs:
           cache: npm
       - run: npm ci
 
-      - uses: tauri-apps/tauri-action@v0
+      # Signing is only turned on here, so everybody can build without the key.
+      - name: Build and sign the files
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tagName: ${{ inputs.tag || github.ref_name }}
-          releaseName: Kanata Studio ${{ inputs.tag || github.ref_name }}
-          releaseBody: |
-            Test build. You also need kanata itself from https://github.com/jtroo/kanata/releases
-            (a plain build, not kanata_gui). Put it on PATH or pick it in Settings.
-            Builds are not code-signed yet; on Windows choose "More info, Run anyway" in SmartScreen.
-          releaseDraft: false
-          prerelease: ${{ github.event_name == 'push' || inputs.prerelease }}
-          args: ${{ matrix.args }} --bundles nsis,msi
-
-      - name: Add the portable zip
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ inputs.tag || github.ref_name }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
         run: |
-          $zip = ./scripts/portable.ps1
-          gh release upload $env:TAG $zip --clobber
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx tauri build --bundles nsis,msi --config '{"bundle":{"createUpdaterArtifacts":true}}'
+          pwsh scripts/portable.ps1
+          node scripts/release.mjs prepare "$TAG"
+
+      - name: Keep the files of a trial run
+        if: github.event_name == 'workflow_dispatch' && !inputs.publish
+        uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: |
+            target/release/publish
+            target/release/notes.md
+          retention-days: 3
+
+      # Nobody sees the release before all of its files are there.
+      - name: Publish
+        if: github.event_name == 'push' || inputs.publish
+        run: |
+          gh release create "$TAG" target/release/publish/* \
+            --target "$GITHUB_SHA" \
+            --title "Kanata Studio $TAG" \
+            --notes-file target/release/notes.md \
+            $([ "$PRERELEASE" = true ] && echo --prerelease || echo --latest)
