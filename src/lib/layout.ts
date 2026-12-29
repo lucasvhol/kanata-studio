@@ -13,10 +13,20 @@ export interface KeyGeom {
   fixed?: boolean;
 }
 
+/** Which keys there are around Enter and the left Shift. Titles are `standard.<id>`. */
+export const STANDARDS = ['ansi', 'iso', 'abnt2'] as const;
+export type Standard = (typeof STANDARDS)[number];
+
+/** Largest first. Titles are `size.<id>`. */
+export const SIZES = ['full', '96', 'tkl', '75', '65', '60'] as const;
+export type Size = (typeof SIZES)[number];
+
 export interface KeyboardLayout {
   id: string;
   name: string;
   kind: 'keyboard';
+  standard: Standard;
+  size: Size;
   keys: KeyGeom[];
   /** What is printed on keys that differ from a US keyboard. */
   labels: Readonly<Record<string, string>>;
@@ -41,6 +51,11 @@ interface LayoutFile {
   kle: unknown;
 }
 
+interface KeyboardFile extends LayoutFile {
+  standard: Standard;
+  size: Size;
+}
+
 /** Titles are the messages `picker.group.<group>`. */
 export type ExtraGroup = 'mouse' | 'media' | 'numpad' | 'function' | 'international';
 
@@ -50,7 +65,7 @@ interface ExtrasFile extends LayoutFile {
 }
 
 /** Parse a KLE layout whose legends are kanata key names. */
-export function parseKeyboard(file: LayoutFile): KeyboardLayout {
+export function parseKeyboard(file: KeyboardFile): KeyboardLayout {
   const kb = Serial.deserialize(file.kle as Parameters<typeof Serial.deserialize>[0]);
   const keys: KeyGeom[] = kb.keys.map((k) => {
     const lShaped = k.width2 !== k.width || k.height2 !== k.height;
@@ -68,6 +83,8 @@ export function parseKeyboard(file: LayoutFile): KeyboardLayout {
     id: file.id,
     name: file.name,
     kind: 'keyboard',
+    standard: file.standard,
+    size: file.size,
     keys,
     labels: file.labels ?? {},
     width: Math.max(...keys.map((k) => k.x + k.w)),
@@ -79,7 +96,7 @@ function load(file: LayoutFile): Layout {
   if (file.kind === 'mouse') {
     return { id: file.id, name: file.name, kind: 'mouse', buttons: file.kle as string[] };
   }
-  return parseKeyboard(file);
+  return parseKeyboard(file as KeyboardFile);
 }
 
 // Every file in `layouts/` is picked up, so adding a keyboard is adding a file.
@@ -95,6 +112,11 @@ export const KEYBOARDS: readonly KeyboardLayout[] = [...LAYOUTS.values()]
   .sort((a, b) => b.keys.length - a.keys.length);
 
 export const DEFAULT_KEYBOARD = 'ansi_tkl';
+
+/** Every size exists for every standard, which a test makes sure of. */
+export function keyboardFor(standard: Standard, size: Size): KeyboardLayout {
+  return KEYBOARDS.find((k) => k.standard === standard && k.size === size)!;
+}
 
 const extras = files.find((f) => f.kind === 'extras') as ExtrasFile;
 

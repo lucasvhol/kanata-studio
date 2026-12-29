@@ -61,7 +61,7 @@ crates/core/          # no GUI dependencies; all logic, unit tested
   src/render.rs       # Project -> .kbd (stable, snapshot tested)
   src/validate.rs     # kanata_parser -> Problem { message, line, column }
   tests/              # layouts and special actions against kanata's parser
-crates/runner/        # kanata supervisor (actor), TCP client, systemd, orphan guard
+crates/runner/        # kanata supervisor (actor), download, TCP client, systemd, orphan guard
   src/bin/fake_kanata.rs  # test double used by the integration tests
 src-tauri/            # thin shell: state, commands, settings, tray, storage, native texts
 src/
@@ -92,19 +92,21 @@ Known limitations:
 
 ## Adding a keyboard
 
+A keyboard is a layout, called `standard` in the code (`ansi`, `iso`, `abnt2`), in one of six sizes. Every standard needs a file for every size. To add a standard, such as the Japanese one, add it to `STANDARDS` in `src/lib/layout.ts` and create its six files.
+
 Create a layout in the [Keyboard Layout Editor](http://www.keyboard-layout-editor.com), replace each legend with the kanata key name (`caps`, `bspc`, `lmet`…) and save the raw JSON as `src/lib/layouts/<id>.json`:
 
 ```json
-{ "id": "...", "name": "...", "kind": "keyboard", "kle": [] }
+{ "id": "...", "name": "...", "kind": "keyboard", "standard": "iso", "size": "75", "kle": [] }
 ```
 
 It then shows up in the keyboard chooser by itself.
 
 - Mark keys that kanata cannot see, such as Fn, as decals: `{"d": true}`.
 - If keys are printed differently from a US keyboard, add `"labels": { "scln": "Ç" }`.
-- Add `layout.<id>` and `layout.<id>.hint` to the language files.
+- For a new standard, add `standard.<id>` and `standard.<id>.hint` to the language files.
 
-`cargo test` checks that kanata knows every legend, and `npm test` that the keyboard has a name and no keys overlap.
+`cargo test` checks that kanata knows every legend, and `npm test` that no size is missing, everything has a name and no keys overlap.
 
 ## Adding a language
 

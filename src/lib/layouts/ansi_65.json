@@ -2,6 +2,8 @@
   "id": "ansi_65",
   "name": "ANSI 65% (68 keys)",
   "kind": "keyboard",
+  "standard": "ansi",
+  "size": "65",
   "kle": [
     ["esc", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "min", "eql", {"w": 2}, "bspc", "del"],
     [{"w": 1.5}, "tab", "q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "lbrc", "rbrc", {"w": 1.5}, "bksl", "pgup"],

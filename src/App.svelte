@@ -57,6 +57,7 @@
   });
 
   const layoutName = (l: Layout) => {
+    if (l.kind === 'keyboard') return t('keyboard.name', { size: t(`size.${l.size}`), standard: t(`standard.${l.standard}`) });
     const key = `layout.${l.id}`;
     return hasMessage(key) ? t(key) : l.name;
   };

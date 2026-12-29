@@ -33,6 +33,15 @@ export const commands = {
 	detectKanata: (path: string | null, options?: InvokeOptions) => __TAURI_INVOKE<KanataInfo_Serialize>("detect_kanata", { path }, options),
 	/** Let the user pick the kanata program in a native file dialog. */
 	pickKanata: (options?: InvokeOptions) => __TAURI_INVOKE<string | null>("pick_kanata", undefined, options),
+	/** Where a downloaded kanata goes unless the user picks another folder. */
+	kanataFolder: (options?: InvokeOptions) => __TAURI_INVOKE<string>("kanata_folder", undefined, options),
+	/** Let the user pick the folder for the download in a native dialog. */
+	pickFolder: (options?: InvokeOptions) => __TAURI_INVOKE<string | null>("pick_folder", undefined, options),
+	/**
+	 * Download the newest kanata into `folder` and return the program's path.
+	 * `None` means that `installed` already is the newest version.
+	 */
+	downloadKanata: (folder: string, installed: string | null, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("download_kanata", { folder, installed }, options),
 	/** Open kanata's download page in the default browser. */
 	openKanataDownloads: (options?: InvokeOptions) => __TAURI_INVOKE<null>("open_kanata_downloads", undefined, options),
 	/** Open kanata's configuration guide in the default browser. */
@@ -46,6 +55,7 @@ export const commands = {
 
 /** Events */
 export const events = {
+	downloadProgress: makeEvent<DownloadProgress, DownloadProgress>("download-progress"),
 	runnerEventMsg: makeEvent<RunnerEventMsg_Serialize, RunnerEventMsg_Deserialize>("runner-event-msg"),
 };
 
@@ -128,7 +138,10 @@ export type Combo_Serialize = {
 	timeoutMs: number,
 };
 
-export type CommandError = { kind: "edit"; detail: EditError } | { kind: "runner"; detail: RunnerError } | { kind: "io"; detail: string } | { kind: "kanata-not-found" } | { kind: "invalid-config"; detail: string };
+export type CommandError = { kind: "edit"; detail: EditError } | { kind: "runner"; detail: RunnerError } | { kind: "io"; detail: string } | { kind: "kanata-not-found" } | { kind: "invalid-config"; detail: string } | { kind: "download"; detail: string };
+
+/**  Whole percents of a running kanata download. */
+export type DownloadProgress = number;
 
 export type EditError = { kind: "unknown-layer"; detail: string } | { kind: "duplicate-layer"; detail: string } | { kind: "invalid-layer-name"; detail: string } | { kind: "unknown-key"; detail: string } | { kind: "cannot-remove-base" } | { kind: "combo-too-small" } | { kind: "duplicate-combo"; detail: string };
 

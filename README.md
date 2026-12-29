@@ -48,10 +48,10 @@
 
 ### Easy to start
 
-- **Guided setup** — choose your language and keyboard, get kanata and make your first change.
+- **Guided setup** — choose your language and keyboard, download kanata with one click and make your first change.
 - **Ready-made changes** — add arrow keys under your fingers, Caps Lock as Esc and more with one click.
 - **Safe to try** — a new project changes nothing, every edit can be undone, and your keyboard only changes when you choose **Save & apply**.
-- **Nine keyboards** — full size, 96%, TKL, 75%, 65%, 60%, European ISO (full size and TKL) and Brazilian ABNT2.
+- **18 keyboards** — American (ANSI), European (ISO) and Brazilian (ABNT2) layouts, each in six sizes from full size to 60%.
 
 ### As far as you want to go
 
@@ -94,7 +94,7 @@ Kanata Studio runs on **64-bit Windows 10 and Windows 11**. On Linux and macOS, 
 1. Get it from the [latest release](https://github.com/lucasvhol/katana-gui-tool/releases/latest):
    - **Installer** (recommended): download the `.exe` or `.msi` file and run it.
    - **Portable**: download the `portable.zip` file, extract it and start `kanata-studio.exe`.
-2. Open Kanata Studio and follow the setup. It shows you which kanata file to download and where to pick it.
+2. Open Kanata Studio and follow the setup. It can download kanata for you.
 3. Click a key, choose what it does, then choose **Save & apply**.
 
 The downloads are not signed yet, so Windows SmartScreen may show a warning. Choose **More info**, then **Run anyway**.
@@ -116,16 +116,18 @@ The experimental translations cover the whole app, but native speakers have not 
 ## FAQ
 
 <details>
-<summary><strong>Which kanata file do I need?</strong></summary>
+<summary><strong>How do I get kanata?</strong></summary>
 
-On most Windows PCs, download `windows-binaries-x64.zip` from the [kanata releases](https://github.com/jtroo/kanata/releases), extract it and pick `kanata_windows_tty_winIOv2_x64.exe`. Do not use a `kanata_gui` build, because Kanata Studio already provides the tray icon.
+Choose **Download kanata** in the setup or in Settings. Kanata Studio gets the newest version from the [kanata releases](https://github.com/jtroo/kanata/releases), checks that the file arrived intact and saves it in a `kanata` folder next to the app. You can choose another folder. The app only goes online when you ask it to.
+
+To do it yourself on most Windows PCs, download `windows-binaries-x64.zip` from the [kanata releases](https://github.com/jtroo/kanata/releases), extract it and pick `kanata_windows_tty_winIOv2_x64.exe`. Do not use a `kanata_gui` build, because Kanata Studio already provides the tray icon.
 
 </details>
 
 <details>
 <summary><strong>How does the portable version work?</strong></summary>
 
-It keeps your keys and settings in a `data` folder next to the program, so you can move everything together, for example on a USB stick. If you put kanata in the same folder, it moves too.
+It keeps your keys and settings in a `data` folder next to the program, so you can move everything together, for example on a USB stick. The setup downloads kanata into the same folder, so it moves too.
 
 To update, quit Kanata Studio and extract the new zip over the old folder. Your `data` folder is kept. Windows 10 may also need Microsoft's [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), which the installers add for you.
 

@@ -1,19 +1,27 @@
 import { describe, expect, it } from 'vitest';
 
 import { codeToName } from './keys';
-import { DEFAULT_KEYBOARD, KEYBOARDS, LAYOUTS, outline, withKeyboard, type KeyGeom } from './layout';
+import {
+  DEFAULT_KEYBOARD,
+  KEYBOARDS,
+  keyboardFor,
+  LAYOUTS,
+  outline,
+  SIZES,
+  STANDARDS,
+  withKeyboard,
+  type KeyGeom,
+} from './layout';
 
-const COUNTS: Record<string, number> = {
-  abnt2_106: 106,
-  iso_105: 105,
-  ansi_104: 104,
-  ansi_96: 100,
-  iso_tkl: 88,
-  ansi_tkl: 87,
-  ansi_75: 84,
-  ansi_65: 68,
-  ansi_60: 61,
-};
+/** Keys per size for ANSI, ISO and ABNT2. Compact ABNT2 boards with arrow keys have no `/ ?` key. */
+const COUNTS = {
+  full: [104, 105, 106],
+  '96': [100, 101, 101],
+  tkl: [87, 88, 89],
+  '75': [84, 85, 85],
+  '65': [68, 69, 69],
+  '60': [61, 62, 63],
+} as const;
 
 const rects = (k: KeyGeom) => [
   { x: k.x, y: k.y, w: k.w, h: k.h },
@@ -21,8 +29,11 @@ const rects = (k: KeyGeom) => [
 ];
 
 describe('keyboards', () => {
-  it('offers every layout file, largest first', () => {
-    expect(KEYBOARDS.map((k) => [k.id, k.keys.length])).toEqual(Object.entries(COUNTS));
+  it('offers every size in every standard', () => {
+    for (const size of SIZES) {
+      expect(STANDARDS.map((s) => keyboardFor(s, size)?.keys.length), size).toEqual(COUNTS[size]);
+    }
+    expect(KEYBOARDS).toHaveLength(STANDARDS.length * SIZES.length);
     expect(LAYOUTS.get(DEFAULT_KEYBOARD)?.kind).toBe('keyboard');
   });
 
@@ -37,6 +48,15 @@ describe('keyboards', () => {
         expect(apart, `${a.key} overlaps ${b.key}`).toBe(true);
       }
     }
+  });
+
+  it.each(KEYBOARDS.map((k) => [k.id, k] as const))('%s has the keys of its standard', (_id, kb) => {
+    const key = (name: string) => kb.keys.find((k) => k.name === name);
+    expect(!!key('ret')!.extra, 'tall Enter').toBe(kb.standard !== 'ansi');
+    expect(!!key('102d'), 'key beside the left Shift').toBe(kb.standard !== 'ansi');
+    expect(kb.labels.scln === 'Ç').toBe(kb.standard === 'abnt2');
+    // Beside the arrow keys there is no room for the `/ ?` key.
+    expect(!!key('ro')).toBe(kb.standard === 'abnt2' && ['full', 'tkl', '60'].includes(kb.size));
   });
 
   it.each(KEYBOARDS.map((k) => [k.id, k] as const))('%s fills its right edge on every row', (_id, kb) => {

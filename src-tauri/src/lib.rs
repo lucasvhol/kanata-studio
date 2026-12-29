@@ -34,6 +34,10 @@ pub struct AppState {
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type, tauri_specta::Event)]
 pub struct RunnerEventMsg(pub RunnerEvent);
 
+/// Whole percents of a running kanata download.
+#[derive(Debug, Clone, Serialize, Deserialize, specta::Type, tauri_specta::Event)]
+pub struct DownloadProgress(pub u8);
+
 /// Command and event registry shared by the app and the bindings exporter.
 #[must_use]
 pub fn specta_builder() -> Builder<tauri::Wry> {
@@ -54,11 +58,14 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             commands::set_settings,
             commands::detect_kanata,
             commands::pick_kanata,
+            commands::kanata_folder,
+            commands::pick_folder,
+            commands::download_kanata,
             commands::open_kanata_downloads,
             commands::open_kanata_guide,
             commands::set_language,
         ])
-        .events(collect_events![RunnerEventMsg])
+        .events(collect_events![RunnerEventMsg, DownloadProgress])
 }
 
 pub(crate) fn show_main(app: &AppHandle) {

@@ -3,6 +3,7 @@
   import { tick } from 'svelte';
 
   import { i18n, LOCALES, t, type MessageKey } from '../i18n/index.svelte';
+  import { runner } from '../runner.svelte';
   import { TEXT_SIZES, ui } from '../ui.svelte';
   import EngineSetup from './EngineSetup.svelte';
   import IdeaList from './IdeaList.svelte';
@@ -76,7 +77,7 @@
       <KeyboardChooser />
     {:else if step.id === 'engine'}
       <EngineSetup />
-      <p class="mt-4 text-sm text-muted">{t('setup.engineLater')}</p>
+      {#if !runner.found}<p class="mt-4 text-sm text-muted">{t('setup.engineLater')}</p>{/if}
     {:else if step.id === 'ideas'}
       <p class="mb-4 text-sm text-muted">{t('setup.ideasBody')}</p>
       <IdeaList />

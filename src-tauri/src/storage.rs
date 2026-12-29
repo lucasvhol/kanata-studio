@@ -30,10 +30,15 @@ fn portable_in(program_dir: &Path) -> Option<PathBuf> {
     }
     let data = program_dir.join(PORTABLE_DATA);
     fs::create_dir_all(&data).ok()?;
-    let probe = data.join("write-test.tmp");
-    fs::write(&probe, b"").ok()?;
+    can_write(&data).then(|| program_dir.to_path_buf())
+}
+
+/// Tried out, because permissions do not tell the whole story on Windows.
+fn can_write(dir: &Path) -> bool {
+    let probe = dir.join("write-test.tmp");
+    let ok = fs::write(&probe, b"").is_ok();
     let _ = fs::remove_file(probe);
-    Some(program_dir.to_path_buf())
+    ok
 }
 
 /// The program's folder if this is a portable copy.
@@ -58,6 +63,25 @@ pub fn dir(app: &AppHandle) -> io::Result<PathBuf> {
     };
     fs::create_dir_all(&d)?;
     Ok(d)
+}
+
+/// Where a downloaded kanata goes unless the user picks another folder: next to
+/// this program, or in the user's app data if that place is read-only.
+pub fn kanata_dir(app: &AppHandle) -> io::Result<PathBuf> {
+    // On macOS and Linux programs live in places nothing else belongs in.
+    let beside = (cfg!(windows) || portable_dir().is_some())
+        .then(std::env::current_exe)
+        .and_then(Result::ok)
+        .and_then(|exe| exe.parent().map(Path::to_path_buf))
+        .filter(|dir| can_write(dir));
+    let base = match beside {
+        Some(dir) => dir,
+        None => app
+            .path()
+            .app_local_data_dir()
+            .map_err(|e| io::Error::other(e.to_string()))?,
+    };
+    Ok(base.join("kanata"))
 }
 
 /// `path` relative to `base` if it is inside it, otherwise unchanged.

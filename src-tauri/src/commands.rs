@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use kanata_studio_core::{render, validate, EditError, History, Intent, Problem, Project};
+use kanata_studio_runner::download::{DownloadError, Release, Source};
 use kanata_studio_runner::{
     find_kanata, kanata_version, LaunchSpec, LogLine, RunnerError, RunnerState,
 };
@@ -9,10 +10,11 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_dialog::DialogExt as _;
 use tauri_plugin_opener::OpenerExt as _;
+use tauri_specta::Event as _;
 
 use crate::language::Language;
 use crate::settings::Settings;
-use crate::{storage, tray, AppState};
+use crate::{storage, tray, AppState, DownloadProgress};
 
 /// Where the UI sends people to get kanata itself.
 const KANATA_DOWNLOADS: &str = "https://github.com/jtroo/kanata/releases/latest";
@@ -46,6 +48,18 @@ pub enum CommandError {
     KanataNotFound,
     #[error("the config is invalid: {0}")]
     InvalidConfig(String),
+    #[error("kanata could not be downloaded: {0}")]
+    Download(String),
+}
+
+impl From<DownloadError> for CommandError {
+    fn from(e: DownloadError) -> Self {
+        match e {
+            // The folder is the problem, not the connection.
+            DownloadError::Save(e) => e.into(),
+            e => Self::Download(e.to_string()),
+        }
+    }
 }
 
 impl From<std::io::Error> for CommandError {
@@ -315,6 +329,48 @@ pub async fn pick_kanata(app: AppHandle) -> Option<String> {
     });
     let path = rx.await.ok().flatten()?.into_path().ok()?;
     Some(storage::to_stored(path).display().to_string())
+}
+
+/// Where a downloaded kanata goes unless the user picks another folder.
+#[tauri::command]
+pub fn kanata_folder(app: AppHandle) -> Result<String, CommandError> {
+    Ok(storage::kanata_dir(&app)?.display().to_string())
+}
+
+/// Let the user pick the folder for the download in a native dialog.
+#[tauri::command]
+pub async fn pick_folder(app: AppHandle) -> Option<String> {
+    let title = lock(&app.state::<AppState>().language).texts().choose_folder;
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    let mut dialog = app.dialog().file().set_title(title);
+    if let Some(w) = app.get_webview_window("main") {
+        dialog = dialog.set_parent(&w);
+    }
+    dialog.pick_folder(move |f| {
+        let _ = tx.send(f);
+    });
+    let path = rx.await.ok().flatten()?.into_path().ok()?;
+    Some(path.display().to_string())
+}
+
+/// Download the newest kanata into `folder` and return the program's path.
+/// `None` means that `installed` already is the newest version.
+#[tauri::command]
+pub async fn download_kanata(
+    app: AppHandle,
+    folder: String,
+    installed: Option<String>,
+) -> Result<Option<String>, CommandError> {
+    let release = Release::latest(&Source::default()).await?;
+    if installed.as_deref() == Some(release.version()) {
+        return Ok(None);
+    }
+    let path = release
+        .save(folder.as_ref(), |percent| {
+            let _ = DownloadProgress(percent).emit(&app);
+        })
+        .await?;
+    Ok(Some(storage::to_stored(path).display().to_string()))
 }
 
 fn open_page(app: &AppHandle, url: &str) -> Result<(), CommandError> {

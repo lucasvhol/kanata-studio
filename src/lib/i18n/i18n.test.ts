@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { KEYBOARDS } from '../layout';
+import { SIZES, STANDARDS } from '../layout';
 import { format, LOCALES, matchLocale, MESSAGES, richParts, type MessageKey } from './index.svelte';
 
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
@@ -27,9 +27,9 @@ describe.each(LOCALES.map((l) => l.id))('%s', (locale) => {
 
 describe('completeness', () => {
   it('every keyboard has a name and a description', () => {
-    for (const k of KEYBOARDS) {
-      expect(keys).toContain(`layout.${k.id}`);
-      expect(keys).toContain(`layout.${k.id}.hint`);
+    for (const name of [...STANDARDS.map((s) => `standard.${s}`), ...SIZES.map((s) => `size.${s}`)]) {
+      expect(keys).toContain(name);
+      expect(keys).toContain(`${name}.hint`);
     }
   });
 

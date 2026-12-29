@@ -18,6 +18,10 @@ class Runner {
   settings = $state<Settings | null>(null);
   kanata = $state<KanataInfo | null>(null);
   busy = $state(false);
+  /** Percent of a running kanata download. */
+  download = $state<number | null>(null);
+  /** Where the download goes. */
+  folder = $state('');
   showLogs = $state(false);
 
   active = $derived(['starting', 'running', 'restarting'].includes(this.state.status.state));
@@ -47,6 +51,10 @@ class Runner {
     this.logs = snap.logs;
     this.settings = await backend.settings();
     void this.detect();
+    await backend.onDownloadProgress((percent) => {
+      if (this.download !== null) this.download = percent;
+    });
+    this.folder = await backend.kanataFolder();
   }
 
   #setState(s: RunnerState) {
@@ -108,6 +116,27 @@ class Runner {
     let path: string | null = null;
     await this.#run(async () => (path = await backend.pickKanata()));
     if (path) await this.set({ kanataPath: path });
+  }
+
+  async pickFolder() {
+    await this.#run(async () => (this.folder = (await backend.pickFolder()) ?? this.folder));
+  }
+
+  /** Download the newest kanata and use it. */
+  async getKanata() {
+    if (this.download !== null) return;
+    this.download = 0;
+    // A newer version goes where the last download went.
+    const last = this.found ? /^(.+)[\\/]kanata-v[^\\/]+$/.exec(this.kanata?.path ?? '')?.[1] : undefined;
+    try {
+      const path = await backend.downloadKanata(last ?? this.folder, this.found ? (this.kanata?.version ?? null) : null);
+      if (path) await this.set({ kanataPath: path });
+      else ui.notify(t('engine.isNewest'));
+    } catch (e) {
+      ui.fail(e);
+    } finally {
+      this.download = null;
+    }
   }
 
   openDownloads = () => this.#run(() => backend.openKanataDownloads());
