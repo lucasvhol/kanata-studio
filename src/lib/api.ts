@@ -31,6 +31,14 @@ export interface Backend {
   detectKanata(path: string | null): Promise<KanataInfo>;
   /** Native file dialog. `null` when cancelled. */
   pickKanata(): Promise<string | null>;
+  /** Where a downloaded kanata goes unless the user picks another folder. */
+  kanataFolder(): Promise<string>;
+  /** Native folder dialog. `null` when cancelled. */
+  pickFolder(): Promise<string | null>;
+  /** Path of the newest kanata, or `null` if `installed` already is that version. */
+  downloadKanata(folder: string, installed: string | null): Promise<string | null>;
+  /** Whole percents. */
+  onDownloadProgress(cb: (percent: number) => void): Promise<() => void>;
   openKanataDownloads(): Promise<void>;
   openKanataGuide(): Promise<void>;
   /** Language of the tray menu and native dialogs. */
@@ -55,6 +63,10 @@ const nativeBackend: Backend = {
   setSettings: (s) => commands.setSettings(s),
   detectKanata: (path) => commands.detectKanata(path),
   pickKanata: () => commands.pickKanata(),
+  kanataFolder: () => commands.kanataFolder(),
+  pickFolder: () => commands.pickFolder(),
+  downloadKanata: (folder, installed) => commands.downloadKanata(folder, installed),
+  onDownloadProgress: (cb) => events.downloadProgress.listen((e) => cb(e.payload)),
   openKanataDownloads: async () => void (await commands.openKanataDownloads()),
   openKanataGuide: async () => void (await commands.openKanataGuide()),
   setLanguage: async (locale) => void (await commands.setLanguage(locale)),

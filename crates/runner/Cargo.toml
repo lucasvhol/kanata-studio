@@ -12,19 +12,22 @@ specta = ["dep:specta"]
 
 [dependencies]
 kanata-tcp-protocol.workspace = true
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "system-proxy"] }
 serde.workspace = true
 serde_json.workspace = true
+sha2 = "0.10"
 specta = { workspace = true, optional = true }
 strip-ansi-escapes = "0.2"
 thiserror.workspace = true
 tokio.workspace = true
 which = "8"
+zip = { version = "4.2", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = "0.2"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_SystemInformation", "Win32_System_Threading"] }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }

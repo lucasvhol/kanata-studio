@@ -1,0 +1,16 @@
+{
+  "id": "iso_75",
+  "name": "ISO 75% (85 keys)",
+  "kind": "keyboard",
+  "standard": "iso",
+  "size": "75",
+  "labels": {"bksl": "#", "102d": "\\"},
+  "kle": [
+    ["esc", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "f10", "f11", "f12", "prnt", "pause", "del"],
+    ["grv", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "min", "eql", {"w": 2}, "bspc", "home"],
+    [{"w": 1.5}, "tab", "q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "lbrc", "rbrc", {"x": 0.25, "w": 1.25, "h": 2, "w2": 1.5, "h2": 1, "x2": -0.25}, "ret", "pgup"],
+    [{"w": 1.75}, "caps", "a", "s", "d", "f", "g", "h", "j", "k", "l", "scln", "apos", "bksl", {"x": 1.25}, "pgdn"],
+    [{"w": 1.25}, "lsft", "102d", "z", "x", "c", "v", "b", "n", "m", "comm", ".", "/", {"w": 1.75}, "rsft", "up", "end"],
+    [{"w": 1.25}, "lctl", {"w": 1.25}, "lmet", {"w": 1.25}, "lalt", {"w": 6.25}, "spc", "ralt", {"d": true}, "fn", "rctl", "left", "down", "rght"]
+  ]
+}

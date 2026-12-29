@@ -2,6 +2,8 @@
   "id": "abnt2_106",
   "name": "ABNT2 full size (106 keys)",
   "kind": "keyboard",
+  "standard": "abnt2",
+  "size": "full",
   "labels": {"grv": "'", "lbrc": "´", "rbrc": "[", "scln": "Ç", "apos": "~", "bksl": "]", "102d": "\\", "/": ";", "ro": "/", "kp.": "Num ,"},
   "kle": [
     ["esc", {"x": 1}, "f1", "f2", "f3", "f4", {"x": 0.5}, "f5", "f6", "f7", "f8", {"x": 0.5}, "f9", "f10", "f11", "f12", {"x": 0.25}, "prnt", "slck", "pause"],

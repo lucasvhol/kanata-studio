@@ -2,6 +2,8 @@
   "id": "iso_tkl",
   "name": "ISO TKL (88 keys)",
   "kind": "keyboard",
+  "standard": "iso",
+  "size": "tkl",
   "labels": {"bksl": "#", "102d": "\\"},
   "kle": [
     ["esc", {"x": 1}, "f1", "f2", "f3", "f4", {"x": 0.5}, "f5", "f6", "f7", "f8", {"x": 0.5}, "f9", "f10", "f11", "f12", {"x": 0.25}, "prnt", "slck", "pause"],

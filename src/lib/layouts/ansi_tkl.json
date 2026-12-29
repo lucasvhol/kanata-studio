@@ -2,6 +2,8 @@
   "id": "ansi_tkl",
   "name": "ANSI TKL (87 keys)",
   "kind": "keyboard",
+  "standard": "ansi",
+  "size": "tkl",
   "kle": [
     ["esc", {"x": 1}, "f1", "f2", "f3", "f4", {"x": 0.5}, "f5", "f6", "f7", "f8", {"x": 0.5}, "f9", "f10", "f11", "f12", {"x": 0.25}, "prnt", "slck", "pause"],
     [{"y": 0.5}, "grv", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "min", "eql", {"w": 2}, "bspc", {"x": 0.25}, "ins", "home", "pgup"],

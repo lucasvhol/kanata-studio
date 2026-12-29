@@ -2,7 +2,7 @@
   import { i18n, MESSAGES, t } from '../i18n/index.svelte';
   import { parseAction } from '../kbd';
   import { codeToName, keyLabel, MOD_LABEL, MOD_ORDER, mouseButtonToName, wheelToName } from '../keys';
-  import { DEFAULT_KEYBOARD, EXTRA_KEYS, LAYOUTS, type KeyboardLayout } from '../layout';
+  import { EXTRA_KEYS, keyboardFor } from '../layout';
   import { picker } from '../picker.svelte';
   import { studio } from '../state.svelte';
   import type { Mod } from '../types';
@@ -20,7 +20,7 @@
 
   // Not the user's own keyboard, because small ones lack keys worth sending,
   // but one with the same Enter key and the same names on the keys.
-  let board = $derived(LAYOUTS.get(studio.visibleKeys.has('102d') ? 'iso_tkl' : DEFAULT_KEYBOARD) as KeyboardLayout);
+  let board = $derived(keyboardFor(studio.keyboard.standard, 'tkl'));
   let all = $derived([...new Set([...board.keys.map((k) => k.name), ...EXTRA_KEYS.flatMap((g) => g.keys)])]);
 
   /** The kanata name, the label, and the English label, which many people know. */

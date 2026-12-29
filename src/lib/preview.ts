@@ -136,6 +136,7 @@ export function previewBackend(): Backend {
     layerNames: [],
   };
   const listeners = new Set<(e: RunnerEvent) => void>();
+  const progress = new Set<(percent: number) => void>();
   const emit = (e: RunnerEvent) => listeners.forEach((l) => l(e));
   const setRunner = (patch: Partial<RunnerState>) => {
     runner = { ...runner, ...patch };
@@ -192,6 +193,20 @@ export function previewBackend(): Backend {
         ? { path, version: '1.13.0', error: null }
         : { path: null, version: null, error: 'detection needs the desktop app' },
     pickKanata: async () => 'C:\\kanata\\kanata_windows_tty_winIOv2_x64.exe',
+    kanataFolder: async () => 'C:\\Kanata Studio\\kanata',
+    pickFolder: async () => 'D:\\Tools',
+    downloadKanata: async (folder, installed) => {
+      if (installed === '1.13.0') return null;
+      for (let p = 0; p <= 100; p += 5) {
+        progress.forEach((cb) => cb(p));
+        await new Promise((r) => setTimeout(r, 40));
+      }
+      return `${folder}\\kanata-v1.13.0.exe`;
+    },
+    onDownloadProgress: async (cb) => {
+      progress.add(cb);
+      return () => progress.delete(cb);
+    },
     openKanataDownloads: async () => log('would open the download page'),
     openKanataGuide: async () => log('would open the kanata guide'),
     setLanguage: async () => {},

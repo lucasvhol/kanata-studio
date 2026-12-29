@@ -2,6 +2,7 @@
 
 use std::net::TcpListener;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU16, Ordering};
 use std::time::Duration;
 
 use kanata_studio_runner::{
@@ -11,8 +12,17 @@ use kanata_studio_runner::{
 
 const CFG: &str = "(defcfg)\n(defsrc a)\n(deflayer base a)\n(deflayer nav left)\n";
 
+/// A port of its own for every test. Below the range the system hands out by
+/// itself, so no connection made meanwhile can take it.
 fn free_port() -> u16 {
-    TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port()
+    static NEXT: AtomicU16 = AtomicU16::new(0);
+    let start = 20_000 + u16::try_from(std::process::id() % 100).unwrap() * 100;
+    loop {
+        let port = start + NEXT.fetch_add(1, Ordering::Relaxed);
+        if TcpListener::bind(("127.0.0.1", port)).is_ok() {
+            return port;
+        }
+    }
 }
 
 fn fake() -> PathBuf {
