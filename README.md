@@ -10,14 +10,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lucasvhol/katana-gui-tool/releases"><img src="https://img.shields.io/github/v/release/lucasvhol/katana-gui-tool?include_prereleases&amp;label=release" alt="Latest release"></a>
+  <a href="https://github.com/lucasvhol/katana-gui-tool/releases/latest"><img src="https://img.shields.io/github/v/release/lucasvhol/katana-gui-tool?label=release" alt="Latest release"></a>
   <a href="https://github.com/lucasvhol/katana-gui-tool/actions/workflows/ci.yml"><img src="https://github.com/lucasvhol/katana-gui-tool/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
   <a href="#installation"><img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4" alt="Windows 10 and 11"></a>
   <a href="#license"><img src="https://img.shields.io/badge/license-LGPL--3.0--only-blue" alt="LGPL-3.0-only license"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/lucasvhol/katana-gui-tool/releases"><strong>Download for Windows</strong></a>
+  <a href="https://github.com/lucasvhol/katana-gui-tool/releases/latest"><strong>Download for Windows</strong></a>
 </p>
 
 <p align="center">
@@ -42,7 +42,7 @@
 [Kanata](https://github.com/jtroo/kanata) is a powerful program that changes what your keys do, but you normally set it up by writing a configuration file. Kanata Studio gives it a window: you see your keyboard, click a key and pick what it should do. The app writes the file, checks it with kanata's own parser and runs kanata in the background.
 
 > [!NOTE]
-> Kanata Studio is in alpha. It is an independent project and does not include kanata itself. The setup on the first start helps you download it.
+> Kanata Studio is an independent project and does not include kanata itself. The setup on the first start helps you download it.
 
 ## Features
 
@@ -91,7 +91,7 @@
 
 Installers are available for **64-bit Windows 10 and Windows 11**. On Linux and macOS, [build from source](#build-from-source).
 
-1. Download the `.exe` or `.msi` installer from [Releases](https://github.com/lucasvhol/katana-gui-tool/releases) and run it.
+1. Download the `.exe` or `.msi` installer from the [latest release](https://github.com/lucasvhol/katana-gui-tool/releases/latest) and run it.
 2. Open Kanata Studio and follow the setup. It shows you which kanata file to download and where to pick it.
 3. Click a key, choose what it does, then choose **Save & apply**.
 
