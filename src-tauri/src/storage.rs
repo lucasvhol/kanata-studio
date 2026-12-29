@@ -1,9 +1,11 @@
-//! Persistence in the OS app-config directory.
+//! Persistence in the OS app-config directory, or next to the program in the
+//! portable version.
 //! Writes are atomic (temp file + rename) so kanata never reads a half file.
 
 use std::fs;
 use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use kanata_studio_core::{History, Project};
 use tauri::{AppHandle, Manager};
@@ -16,13 +18,70 @@ const DRAFT_FILE: &str = "draft.json";
 const SETTINGS_FILE: &str = "settings.json";
 pub const GENERATED_KBD: &str = "studio.generated.kbd";
 
+/// Only the portable zip has this file next to the program.
+const PORTABLE_MARKER: &str = "portable.txt";
+const PORTABLE_DATA: &str = "data";
+
+/// `program_dir` if it holds a portable copy that can store its own data.
+/// In a read-only folder the app works like an installed one instead.
+fn portable_in(program_dir: &Path) -> Option<PathBuf> {
+    if !program_dir.join(PORTABLE_MARKER).is_file() {
+        return None;
+    }
+    let data = program_dir.join(PORTABLE_DATA);
+    fs::create_dir_all(&data).ok()?;
+    let probe = data.join("write-test.tmp");
+    fs::write(&probe, b"").ok()?;
+    let _ = fs::remove_file(probe);
+    Some(program_dir.to_path_buf())
+}
+
+/// The program's folder if this is a portable copy.
+fn portable_dir() -> Option<&'static Path> {
+    static DIR: OnceLock<Option<PathBuf>> = OnceLock::new();
+    DIR.get_or_init(|| portable_in(std::env::current_exe().ok()?.parent()?))
+        .as_deref()
+}
+
+/// Where the webview keeps its data. `None` is the system's default place.
+pub fn webview_dir() -> Option<PathBuf> {
+    Some(portable_dir()?.join(PORTABLE_DATA).join("webview"))
+}
+
 pub fn dir(app: &AppHandle) -> io::Result<PathBuf> {
-    let d = app
-        .path()
-        .app_config_dir()
-        .map_err(|e| io::Error::other(e.to_string()))?;
+    let d = match portable_dir() {
+        Some(p) => p.join(PORTABLE_DATA),
+        None => app
+            .path()
+            .app_config_dir()
+            .map_err(|e| io::Error::other(e.to_string()))?,
+    };
     fs::create_dir_all(&d)?;
     Ok(d)
+}
+
+/// `path` relative to `base` if it is inside it, otherwise unchanged.
+fn relative_to(base: &Path, path: PathBuf) -> PathBuf {
+    let inside = || {
+        let (base, full) = (fs::canonicalize(base).ok()?, fs::canonicalize(&path).ok()?);
+        Some(full.strip_prefix(base).ok()?.to_path_buf())
+    };
+    inside().unwrap_or(path)
+}
+
+/// How to remember a program the user picked. A portable copy stores one from
+/// its own folder relative to it, so it is still found after the folder moves
+/// or a USB stick gets another drive letter.
+pub fn to_stored(path: PathBuf) -> PathBuf {
+    match portable_dir() {
+        Some(base) => relative_to(base, path),
+        None => path,
+    }
+}
+
+/// The reverse of [`to_stored`]. Absolute paths stay as they are.
+pub fn from_stored(path: &str) -> PathBuf {
+    portable_dir().map_or_else(|| path.into(), |base| base.join(path))
 }
 
 /// The config file kanata is started with.
@@ -112,6 +171,44 @@ mod tests {
         let h = load(&d.0);
         assert_eq!(h.project(), &Project::blank());
         assert!(!h.dirty());
+    }
+
+    #[test]
+    fn only_a_marked_folder_is_portable() {
+        let d = TempDir::new("portable");
+        assert_eq!(portable_in(&d.0), None);
+        assert!(!d.0.join(PORTABLE_DATA).exists(), "an installed copy gets no data folder");
+
+        fs::write(d.0.join(PORTABLE_MARKER), "").unwrap();
+        assert_eq!(portable_in(&d.0), Some(d.0.clone()));
+        assert_eq!(fs::read_dir(d.0.join(PORTABLE_DATA)).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn a_portable_copy_that_cannot_write_is_not_portable() {
+        let d = TempDir::new("read-only");
+        fs::write(d.0.join(PORTABLE_MARKER), "").unwrap();
+        fs::write(d.0.join(PORTABLE_DATA), "a file where the folder should be").unwrap();
+        assert_eq!(portable_in(&d.0), None);
+    }
+
+    #[test]
+    fn kanata_inside_the_portable_folder_moves_with_it() {
+        let d = TempDir::new("moves");
+        let (old, new) = (d.0.join("old"), d.0.join("new"));
+        fs::create_dir_all(old.join("kanata")).unwrap();
+        let inside = old.join("kanata").join("kanata.exe");
+        let outside = d.0.join("kanata.exe");
+        fs::write(&inside, "").unwrap();
+        fs::write(&outside, "").unwrap();
+
+        assert_eq!(relative_to(&old, outside.clone()), outside);
+        let stored = relative_to(&old, inside);
+        assert_eq!(stored, Path::new("kanata").join("kanata.exe"));
+
+        fs::rename(&old, &new).unwrap();
+        assert!(new.join(stored).is_file());
+        assert_eq!(new.join(&outside), outside);
     }
 
     #[test]

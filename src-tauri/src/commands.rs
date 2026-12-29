@@ -1,5 +1,4 @@
 use std::collections::HashMap;
-use std::path::PathBuf;
 use std::time::Duration;
 
 use kanata_studio_core::{render, validate, EditError, History, Intent, Problem, Project};
@@ -199,7 +198,7 @@ pub fn get_runner(state: State<'_, AppState>) -> RunnerSnapshot {
 }
 
 pub(crate) fn launch_spec(app: &AppHandle, settings: &Settings) -> Result<LaunchSpec, CommandError> {
-    let explicit = settings.kanata_path.as_deref().map(PathBuf::from);
+    let explicit = settings.kanata_path.as_deref().map(storage::from_stored);
     let kanata = find_kanata(explicit.as_deref()).ok_or(CommandError::KanataNotFound)?;
     let cfg = storage::kbd_path(app)?;
     if !cfg.exists() {
@@ -276,7 +275,7 @@ pub struct KanataInfo {
 /// Locate kanata (explicit path or `PATH`) and read its version.
 #[tauri::command]
 pub async fn detect_kanata(path: Option<String>) -> KanataInfo {
-    let explicit = path.filter(|p| !p.trim().is_empty()).map(PathBuf::from);
+    let explicit = path.filter(|p| !p.trim().is_empty()).map(|p| storage::from_stored(&p));
     let Some(found) = find_kanata(explicit.as_deref()) else {
         return KanataInfo {
             path: None,
@@ -315,7 +314,7 @@ pub async fn pick_kanata(app: AppHandle) -> Option<String> {
         let _ = tx.send(f);
     });
     let path = rx.await.ok().flatten()?.into_path().ok()?;
-    Some(path.display().to_string())
+    Some(storage::to_stored(path).display().to_string())
 }
 
 fn open_page(app: &AppHandle, url: &str) -> Result<(), CommandError> {

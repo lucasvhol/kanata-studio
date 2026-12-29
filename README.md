@@ -89,13 +89,15 @@
 
 ## Installation
 
-Installers are available for **64-bit Windows 10 and Windows 11**. On Linux and macOS, [build from source](#build-from-source).
+Kanata Studio runs on **64-bit Windows 10 and Windows 11**. On Linux and macOS, [build from source](#build-from-source).
 
-1. Download the `.exe` or `.msi` installer from the [latest release](https://github.com/lucasvhol/katana-gui-tool/releases/latest) and run it.
+1. Get it from the [latest release](https://github.com/lucasvhol/katana-gui-tool/releases/latest):
+   - **Installer** (recommended): download the `.exe` or `.msi` file and run it.
+   - **Portable**: download the `portable.zip` file, extract it and start `kanata-studio.exe`.
 2. Open Kanata Studio and follow the setup. It shows you which kanata file to download and where to pick it.
 3. Click a key, choose what it does, then choose **Save & apply**.
 
-The installers are not signed yet, so Windows SmartScreen may show a warning. Choose **More info**, then **Run anyway**.
+The downloads are not signed yet, so Windows SmartScreen may show a warning. Choose **More info**, then **Run anyway**.
 
 > [!TIP]
 > If your keys ever act strangely, press **Left Ctrl + Space + Esc** at the same time. Kanata stops and your keyboard is back to normal.
@@ -117,6 +119,15 @@ The experimental translations cover the whole app, but native speakers have not 
 <summary><strong>Which kanata file do I need?</strong></summary>
 
 On most Windows PCs, download `windows-binaries-x64.zip` from the [kanata releases](https://github.com/jtroo/kanata/releases), extract it and pick `kanata_windows_tty_winIOv2_x64.exe`. Do not use a `kanata_gui` build, because Kanata Studio already provides the tray icon.
+
+</details>
+
+<details>
+<summary><strong>How does the portable version work?</strong></summary>
+
+It keeps your keys and settings in a `data` folder next to the program, so you can move everything together, for example on a USB stick. If you put kanata in the same folder, it moves too.
+
+To update, quit Kanata Studio and extract the new zip over the old folder. Your `data` folder is kept. Windows 10 may also need Microsoft's [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), which the installers add for you.
 
 </details>
 

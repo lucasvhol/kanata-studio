@@ -1,8 +1,8 @@
 name: Release
 
-# Builds the Windows installers on a real Windows machine and publishes them
-# as a GitHub pre-release. Start it from the Actions tab ("Run workflow"),
-# or push a tag such as v0.1.0-alpha.2.
+# Builds the Windows installers and the portable zip on a real Windows machine
+# and publishes them as a GitHub pre-release. Start it from the Actions tab
+# ("Run workflow"), or push a tag such as v0.1.0-alpha.2.
 on:
   workflow_dispatch:
     inputs:
@@ -55,3 +55,13 @@ jobs:
           releaseDraft: false
           prerelease: ${{ github.event_name == 'push' || inputs.prerelease }}
           args: ${{ matrix.args }} --bundles nsis,msi
+
+      - name: Add the portable zip
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          $zip = ./scripts/portable.ps1
+          gh release upload $env:TAG $zip --clobber
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

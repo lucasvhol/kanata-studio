@@ -13,7 +13,7 @@ use std::sync::Mutex;
 use kanata_studio_core::History;
 use kanata_studio_runner::{Options, RunnerEvent, RunnerMode, Supervisor};
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager, RunEvent, WindowEvent};
+use tauri::{AppHandle, Manager, RunEvent, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt as _};
 use tauri_specta::{collect_commands, collect_events, Builder, Event as _};
 
@@ -106,6 +106,19 @@ fn forward_runner_events(app: &AppHandle, supervisor: &Supervisor) {
     });
 }
 
+/// Not created by Tauri itself, because the portable version has to say where
+/// the webview keeps its data first.
+fn open_main_window(app: &AppHandle) -> tauri::Result<()> {
+    for config in &app.config().app.windows {
+        let mut window = WebviewWindowBuilder::from_config(app, config)?;
+        if let Some(dir) = storage::webview_dir() {
+            window = window.data_directory(dir);
+        }
+        window.build()?;
+    }
+    Ok(())
+}
+
 /// # Panics
 /// Panics if the Tauri runtime fails to start.
 pub fn run() {
@@ -150,6 +163,7 @@ pub fn run() {
             tray::build(&handle)?;
             tray::update(&handle, &supervisor.state());
             forward_runner_events(&handle, &supervisor);
+            open_main_window(&handle)?;
 
             if std::env::args().any(|a| a == MINIMIZED_FLAG) {
                 if let Some(w) = app.get_webview_window("main") {
