@@ -133,4 +133,8 @@ Please keep these working when you change the interface:
 
 ## Making a release
 
-Open **Actions → Release → Run workflow** and enter a tag such as `v0.1.0-alpha.4`, or push a tag starting with `v`. GitHub builds the Windows installers and publishes them as a pre-release.
+1. For a new version number, change it in `Cargo.toml`, `package.json` and `src-tauri/tauri.conf.json`.
+2. Open **Actions → Release → Run workflow** and enter the tag, such as `v0.2.0`. Turn off **Mark as pre-release** for a stable version.
+3. GitHub builds the Windows installers and publishes the release right away. Then replace its text with what is new.
+
+Pushing a tag that starts with `v` also makes a release, always as a pre-release.
