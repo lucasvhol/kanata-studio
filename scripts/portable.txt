@@ -1,0 +1,21 @@
+Kanata Studio - portable version
+
+Start kanata-studio.exe. Nothing is installed, and your keys and settings stay
+in the "data" folder next to it.
+
+Keep this file: it is what makes this copy portable. Without it, or in a folder
+that cannot be written to, Kanata Studio uses your Windows user folder instead.
+
+- Extract the whole zip first. Do not start the program from inside it.
+- You also need kanata itself. The setup shows which file to download. If you
+  put it in this folder, you can move everything together, even to another PC.
+- To update, quit Kanata Studio and extract the new zip over this folder. Your
+  "data" folder is kept.
+- If you turned on starting with Windows, turn it off before you delete or move
+  this folder. After moving it, you can turn it on again.
+- Only one Kanata Studio can run at a time. If an installed one is open, quit it
+  from its tray icon first.
+- Windows 10 may need Microsoft's WebView2 Runtime (Windows 11 includes it):
+  https://developer.microsoft.com/microsoft-edge/webview2/
+
+Help: https://github.com/lucasvhol/katana-gui-tool

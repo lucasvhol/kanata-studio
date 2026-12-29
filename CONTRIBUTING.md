@@ -135,6 +135,8 @@ Please keep these working when you change the interface:
 
 1. For a new version number, change it in `Cargo.toml`, `package.json` and `src-tauri/tauri.conf.json`.
 2. Open **Actions → Release → Run workflow** and enter the tag, such as `v0.2.0`. Turn off **Mark as pre-release** for a stable version.
-3. GitHub builds the Windows installers and publishes the release right away. Then replace its text with what is new.
+3. GitHub builds the Windows installers and the portable zip, and publishes the release right away. Then replace its text with what is new.
+
+To try the portable zip yourself, run `npm run tauri build` and then `pwsh scripts/portable.ps1`. A copy is portable when `portable.txt` is next to the program.
 
 Pushing a tag that starts with `v` also makes a release, always as a pre-release.
