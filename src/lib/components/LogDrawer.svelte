@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n/index.svelte';
   import { runner } from '../runner.svelte';
 
   let box = $state<HTMLDivElement>();
@@ -13,7 +14,7 @@
       : /\b(ERROR|error|panicked)\b/.test(text)
         ? 'text-err'
         : /\bWARN/.test(text)
-          ? 'text-[oklch(72%_0.15_80)]'
+          ? 'font-semibold'
           : '';
 
   // Keep scrolled to the bottom unless the user scrolled up.
@@ -25,19 +26,25 @@
   let failure = $derived(runner.state.status.state === 'failed' ? runner.state.status.message : null);
 </script>
 
-<section class="flex h-56 shrink-0 flex-col border-t border-border bg-panel">
+<section aria-labelledby="log-title" class="flex h-56 shrink-0 flex-col border-t border-border bg-panel">
   <header class="flex items-center gap-3 border-b border-border px-3 py-1.5 text-xs">
-    <span class="font-semibold">kanata output</span>
-    <span class="text-muted">{runner.logs.length} lines</span>
-    <button class="ml-auto text-muted hover:text-fg" onclick={() => (runner.logs = [])}>Clear</button>
-    <button class="text-muted hover:text-fg" aria-label="Close logs" onclick={() => (runner.showLogs = false)}>✕</button>
+    <h2 id="log-title" class="font-semibold">{t('log.title')}</h2>
+    <span class="text-muted">{t('log.count', { count: runner.logs.length })}</span>
+    <button class="btn-quiet ml-auto" onclick={() => (runner.logs = [])}>{t('log.clear')}</button>
+    <button class="btn-quiet" aria-label={t('log.close')} onclick={() => (runner.showLogs = false)}><span aria-hidden="true">✕</span></button>
   </header>
   {#if failure}
     <pre class="border-b border-border bg-err/10 px-3 py-2 font-mono text-xs whitespace-pre-wrap text-err select-text">{failure}</pre>
   {/if}
+  <!-- Focusable, so it can be scrolled with the keyboard. -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
     bind:this={box}
-    class="flex-1 overflow-auto px-3 py-1 font-mono text-[11px] leading-5 select-text"
+    tabindex="0"
+    role="log"
+    aria-live="off"
+    aria-labelledby="log-title"
+    class="flex-1 overflow-auto px-3 py-1 font-mono text-xs leading-5 select-text"
     onscroll={() => box && (stick = box.scrollHeight - box.scrollTop - box.clientHeight < 24)}
   >
     {#each runner.logs as line, i (i)}
@@ -46,7 +53,7 @@
         <span class="whitespace-pre-wrap">{line.text}</span>
       </div>
     {:else}
-      <p class="py-4 text-center font-sans text-muted">No output yet. Start kanata to see its log here.</p>
+      <p class="py-4 text-center font-sans text-muted">{t('log.empty')}</p>
     {/each}
   </div>
 </section>

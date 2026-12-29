@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n/index.svelte';
   import { keyLabel } from '../keys';
   import type { KeySummary } from '../summary';
 
@@ -11,7 +12,7 @@
   }
 
   let {
-    summarize = (k) => ({ main: keyLabel(k), kind: 'default' }),
+    summarize = (k) => ({ main: keyLabel(k), phrase: '', kind: 'default' }),
     accentFor = () => undefined,
     selected = null,
     pressed = new Set(),
@@ -33,11 +34,10 @@
     'M100 14 C50 14 24 48 24 108 L24 210 C24 262 58 292 100 292 C142 292 176 262 176 210 L176 108 C176 48 150 14 100 14 Z';
 
   const ORDER = ['mlft', 'mrgt', 'mmid', 'mwu', 'mwd', 'mbck', 'mfwd'];
-
 </script>
 
 <div class="flex items-start gap-4">
-  <svg viewBox="0 0 200 300" class="w-36 shrink-0" aria-hidden="true">
+  <svg viewBox="0 0 200 300" class="w-32 shrink-0" aria-hidden="true">
     <path class="body" d={BODY} />
     {#each ZONES as z (z.name)}
       {@const s = summarize(z.name)}
@@ -51,12 +51,12 @@
         role="presentation"
         onclick={() => onselect?.(z.name)}
       >
-        <title>{z.name}</title>
+        <title>{keyLabel(z.name)}</title>
       </path>
     {/each}
   </svg>
 
-  <ul class="grid flex-1 gap-1 text-xs" aria-label="Mouse buttons">
+  <ul class="grid flex-1 gap-1.5 text-sm" aria-label={t('mouse.buttons')}>
     {#each ORDER as name (name)}
       {@const s = summarize(name)}
       <li>
@@ -64,13 +64,17 @@
           class="chip"
           class:selected={selected === name}
           class:pressed={pressed.has(name)}
-          class:inherited={s.inherited}
           style:--accent-key={accentFor(s)}
+          data-key={name}
           aria-pressed={selected === name}
           onclick={() => onselect?.(name)}
         >
-          <span class="text-muted">{keyLabel(name)}</span>
-          <span class="font-semibold">{s.main}{s.sub ? ` / ${s.sub}` : ''}</span>
+          <span>{keyLabel(name)}</span>
+          {#if s.kind === 'default'}
+            <span class="text-muted">{t('mouse.normal')}</span>
+          {:else}
+            <span class={s.inherited ? 'text-muted' : 'font-semibold'}>{s.phrase}</span>
+          {/if}
         </button>
       </li>
     {/each}
@@ -113,7 +117,9 @@
     border-left: 3px solid var(--accent-key, var(--border));
     border-radius: 0.5rem;
     background: var(--panel);
-    padding: 0.3rem 0.6rem;
+    min-height: 2rem;
+    align-items: center;
+    padding: 0.3rem 0.7rem;
     text-align: left;
     cursor: pointer;
   }
@@ -126,8 +132,5 @@
   }
   .chip.pressed {
     background: var(--key-pressed);
-  }
-  .chip.inherited span:last-child {
-    opacity: 0.5;
   }
 </style>

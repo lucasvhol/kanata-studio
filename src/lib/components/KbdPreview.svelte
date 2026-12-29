@@ -1,11 +1,13 @@
 <script lang="ts">
+  import { t } from '../i18n/index.svelte';
   import { studio } from '../state.svelte';
 
   let lines = $derived(studio.kbd.split('\n'));
   let errorLine = $derived(studio.problem?.line ?? null);
 </script>
 
-<section class="overflow-auto rounded-xl border border-border bg-panel font-mono text-xs leading-5 select-text">
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+<section aria-label={t('status.kbd')} tabindex="0" class="overflow-auto rounded-xl border border-border bg-panel font-mono text-xs leading-5 select-text">
   <table class="w-full border-collapse">
     <tbody>
       {#each lines as line, i (i)}

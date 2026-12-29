@@ -1,37 +1,52 @@
 <script lang="ts">
+  import { t } from '../i18n/index.svelte';
   import { keyLabel } from '../keys';
-  import type { KeyboardLayout } from '../layout';
+  import type { KeyboardLayout, KeyGeom } from '../layout';
   import type { KeySummary } from '../summary';
   import Keycap from './Keycap.svelte';
 
   interface Props {
     layout: KeyboardLayout;
-    /** Pixels per layout unit. */
-    unit?: number;
+    /** Name read out for the whole keyboard. */
+    label: string;
     summarize?: (key: string) => KeySummary;
+    /** What screen readers say for a key. */
+    spoken?: (key: string, s: KeySummary) => string;
     accentFor?: (s: KeySummary) => string | undefined;
+    /** Leave out when a click picks a key instead of selecting it. */
     selected?: string | null;
     pressed?: ReadonlySet<string>;
-    compact?: boolean;
-    onselect?: (key: string) => void;
+    onselect?: (key: string, byKeyboard: boolean) => void;
   }
 
   let {
     layout,
-    unit = 54,
-    summarize = (k) => ({ main: keyLabel(k), kind: 'default' }),
+    label,
+    summarize = (k) => ({ main: keyLabel(k), phrase: '', kind: 'default' }),
+    spoken = keyLabel,
     accentFor = () => undefined,
-    selected = null,
+    selected,
     pressed = new Set(),
-    compact = false,
     onselect,
   }: Props = $props();
 
+  /** Pixels per layout unit in the drawing. It scales to the space it gets. */
+  const UNIT = 54;
+  const px = (k: KeyGeom): KeyGeom => ({
+    ...k,
+    x: k.x * UNIT,
+    y: k.y * UNIT,
+    w: k.w * UNIT,
+    h: k.h * UNIT,
+    ...(k.extra ? { extra: { x: k.extra.x * UNIT, y: k.extra.y * UNIT, w: k.extra.w * UNIT, h: k.extra.h * UNIT } } : {}),
+  });
+
+  let keys = $derived(layout.keys.filter((k) => !k.fixed));
   let svg = $state<SVGSVGElement>();
   /** The key that receives Tab focus (roving tabindex). */
   let current = $state<string | null>(null);
   let tabStop = $derived(
-    current && layout.keys.some((k) => k.name === current) ? current : (selected ?? layout.keys[0]?.name ?? null),
+    [current, selected].find((c) => keys.some((k) => k.name === c)) ?? keys[0]?.name,
   );
 
   const DIRS: Record<string, [number, number]> = {
@@ -43,12 +58,12 @@
 
   /** Nearest key in a direction, by key centres. */
   function neighbour(from: string, [dx, dy]: [number, number]): string | undefined {
-    const k = layout.keys.find((x) => x.name === from);
+    const k = keys.find((x) => x.name === from);
     if (!k) return undefined;
     const cx = k.x + k.w / 2;
     const cy = k.y + k.h / 2;
     let best: { name: string; score: number } | undefined;
-    for (const o of layout.keys) {
+    for (const o of keys) {
       if (o === k) continue;
       const ox = o.x + o.w / 2 - cx;
       const oy = o.y + o.h / 2 - cy;
@@ -67,8 +82,8 @@
     if (!from) return;
     let next: string | undefined;
     if (dir) next = neighbour(from, dir);
-    else if (e.key === 'Home') next = layout.keys[0]?.name;
-    else if (e.key === 'End') next = layout.keys.at(-1)?.name;
+    else if (e.key === 'Home') next = keys[0]?.name;
+    else if (e.key === 'End') next = keys.at(-1)?.name;
     else return;
     e.preventDefault();
     if (!next) return;
@@ -80,25 +95,21 @@
 <svg
   bind:this={svg}
   {onkeydown}
-  viewBox="0 0 {layout.width * unit} {layout.height * unit}"
+  viewBox="0 0 {layout.width * UNIT} {layout.height * UNIT}"
   class="h-auto w-full"
   role="toolbar"
   tabindex="-1"
-  aria-label="{layout.name}. Use arrow keys to move between keys, Enter to select."
+  aria-label={t('keyboard.instructions', { name: label })}
 >
   {#each layout.keys as k (k.name)}
     {@const s = summarize(k.name)}
     <Keycap
-      name={k.name}
-      x={k.x * unit}
-      y={k.y * unit}
-      w={k.w * unit}
-      h={k.h * unit}
+      geom={px(k)}
       summary={s}
+      spoken={spoken(k.name, s)}
       accent={accentFor(s)}
-      selected={selected === k.name}
+      selected={selected === undefined ? undefined : selected === k.name}
       pressed={pressed.has(k.name)}
-      {compact}
       tabbable={tabStop === k.name}
       onfocus={(n) => (current = n)}
       {onselect}

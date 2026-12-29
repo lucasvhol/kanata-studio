@@ -1,48 +1,47 @@
 <script lang="ts">
+  import { t } from '../i18n/index.svelte';
   import { runner } from '../runner.svelte';
   import { studio } from '../state.svelte';
   import { ui } from '../ui.svelte';
 </script>
 
-<footer aria-label="Status" class="flex h-9 shrink-0 items-center gap-3 border-t border-border bg-panel px-3 text-xs">
+<footer aria-label={t('status.label')} class="flex min-h-10 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-border bg-panel px-4 py-1.5 text-xs">
   {#if !studio.native}
-    <span class="rounded bg-panel-2 px-1.5 py-0.5 text-muted" title="Validation and saving need the desktop app">Browser preview</span>
+    <span class="rounded bg-panel-2 px-1.5 py-0.5 text-muted" title={t('status.previewHint')}>{t('status.preview')}</span>
   {:else if studio.problem}
     <span class="flex min-w-0 items-center gap-1.5 text-err">
-      <span class="size-2 shrink-0 rounded-full bg-err"></span>
-      <span class="truncate">
-        {studio.problem.message}{#if studio.problem.line}&nbsp;(line {studio.problem.line}){/if}
+      <span class="size-2 shrink-0 rounded-full bg-err" aria-hidden="true"></span>
+      <span class="min-w-0 break-words select-text">
+        {t('status.problem', { message: studio.problem.message })}
+        {#if studio.problem.line}{t('status.line', { line: studio.problem.line })}{/if}
       </span>
     </span>
   {:else}
-    <span class="flex items-center gap-1.5 text-ok"><span class="size-2 rounded-full bg-ok"></span>Valid for kanata</span>
+    <span class="flex items-center gap-1.5 text-ok"><span class="size-2 rounded-full bg-ok" aria-hidden="true"></span>{t('status.ok')}</span>
   {/if}
 
-  {#if studio.error}
-    <span class="truncate text-err">{studio.error}</span>
-  {:else if studio.notice}
-    <span class="truncate text-muted">{studio.notice}</span>
-  {/if}
+  <span class={studio.dirty ? 'font-semibold text-accent' : 'text-muted'}>{studio.dirty ? t('status.unsaved') : t('status.saved')}</span>
 
-  <span class="ml-auto flex items-center gap-3">
-    {#if runner.state.status.state === 'failed'}
-      <button
-        class="text-err underline"
-        onclick={() => {
-          ui.setMode('advanced');
-          runner.showLogs = true;
-        }}>kanata failed, show details</button
-      >
-    {/if}
+  <span class="ml-auto flex flex-wrap items-center gap-4">
     {#if ui.advanced}
-    <label class="flex cursor-pointer items-center gap-1.5 text-muted">
-      <input type="checkbox" class="accent-[var(--accent)]" bind:checked={runner.showLogs} />
-      Logs
-    </label>
-    <label class="flex cursor-pointer items-center gap-1.5 text-muted">
-      <input type="checkbox" class="accent-[var(--accent)]" bind:checked={studio.showKbd} />
-      Show .kbd
-    </label>
+      <button class="text-accent underline" onclick={() => (ui.codeOpen = true)}>{t('code.title')}</button>
+      <label class="flex cursor-pointer items-center gap-1.5 text-muted">
+        <input type="checkbox" class="accent-[var(--accent)]" bind:checked={runner.showLogs} />
+        {t('status.log')}
+      </label>
+      <label class="flex cursor-pointer items-center gap-1.5 text-muted">
+        <input type="checkbox" class="accent-[var(--accent)]" bind:checked={studio.showKbd} />
+        {t('status.kbd')}
+      </label>
     {/if}
+    <label class="flex cursor-pointer items-center gap-1.5 text-muted">
+      <input
+        type="checkbox"
+        class="accent-[var(--accent)]"
+        checked={ui.advanced}
+        onchange={(e) => ui.setMode(e.currentTarget.checked ? 'advanced' : 'simple')}
+      />
+      {t('settings.advanced')}
+    </label>
   </span>
 </footer>

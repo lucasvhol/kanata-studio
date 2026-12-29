@@ -1,15 +1,23 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::time::Duration;
 
-use kanata_studio_core::{apply, render, validate, EditError, Intent, Problem, Project};
+use kanata_studio_core::{render, validate, EditError, History, Intent, Problem, Project};
 use kanata_studio_runner::{
     find_kanata, kanata_version, LaunchSpec, LogLine, RunnerError, RunnerState,
 };
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
+use tauri_plugin_dialog::DialogExt as _;
+use tauri_plugin_opener::OpenerExt as _;
 
+use crate::language::Language;
 use crate::settings::Settings;
-use crate::{storage, AppState};
+use crate::{storage, tray, AppState};
+
+/// Where the UI sends people to get kanata itself.
+const KANATA_DOWNLOADS: &str = "https://github.com/jtroo/kanata/releases/latest";
+const KANATA_GUIDE: &str = "https://github.com/jtroo/kanata/blob/main/docs/config.adoc";
 
 /// Everything the editor needs after any change, in one round trip.
 #[derive(Debug, Clone, Serialize, specta::Type)]
@@ -20,6 +28,10 @@ pub struct Snapshot {
     pub kbd: String,
     /// First problem reported by kanata's parser, if any.
     pub problem: Option<Problem>,
+    /// Edited since the last save, so kanata does not use it yet.
+    pub dirty: bool,
+    pub can_undo: bool,
+    pub can_redo: bool,
 }
 
 #[derive(Debug, thiserror::Error, Serialize, specta::Type)]
@@ -43,13 +55,22 @@ impl From<std::io::Error> for CommandError {
     }
 }
 
-fn snapshot(project: &Project) -> Snapshot {
+fn check(project: &Project) -> (String, Option<Problem>) {
     let kbd = render(project);
     let problem = validate(&kbd, HashMap::new()).err();
+    (kbd, problem)
+}
+
+fn snapshot(history: &History) -> Snapshot {
+    let project = history.project().clone();
+    let (kbd, problem) = check(&project);
     Snapshot {
-        project: project.clone(),
+        project,
         kbd,
         problem,
+        dirty: history.dirty(),
+        can_undo: history.can_undo(),
+        can_redo: history.can_redo(),
     }
 }
 
@@ -63,24 +84,49 @@ fn lock<T>(m: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 
 #[tauri::command]
 pub fn get_snapshot(state: State<'_, AppState>) -> Snapshot {
-    snapshot(&lock(&state.project))
+    snapshot(&lock(&state.history))
+}
+
+/// Change the project and remember it as a draft for the next launch.
+fn edit(app: &AppHandle, f: impl FnOnce(&mut History) -> Result<(), EditError>) -> Result<Snapshot, CommandError> {
+    let state = app.state::<AppState>();
+    let mut guard = lock(&state.history);
+    f(&mut guard)?;
+    // The draft is a safety net. Editing goes on even if the disk is full;
+    // saving reports the error.
+    let _ = storage::dir(app).and_then(|d| storage::save_draft(&d, guard.project()));
+    Ok(snapshot(&guard))
 }
 
 /// Apply an edit atomically. On error the project is left unchanged.
 #[tauri::command]
-pub fn apply_intent(state: State<'_, AppState>, intent: Intent) -> Result<Snapshot, CommandError> {
-    let mut guard = lock(&state.project);
-    let mut next = guard.clone();
-    apply(&mut next, intent)?;
-    *guard = next;
-    Ok(snapshot(&guard))
+pub fn apply_intent(app: AppHandle, intent: Intent) -> Result<Snapshot, CommandError> {
+    edit(&app, |h| h.apply(intent))
+}
+
+/// Put every key back to normal. Can be undone.
+#[tauri::command]
+pub fn reset_project(app: AppHandle) -> Result<Snapshot, CommandError> {
+    edit(&app, |h| {
+        h.reset();
+        Ok(())
+    })
 }
 
 #[tauri::command]
-pub fn reset_project(state: State<'_, AppState>) -> Snapshot {
-    let mut guard = lock(&state.project);
-    *guard = Project::starter();
-    snapshot(&guard)
+pub fn undo_edit(app: AppHandle) -> Result<Snapshot, CommandError> {
+    edit(&app, |h| {
+        h.undo();
+        Ok(())
+    })
+}
+
+#[tauri::command]
+pub fn redo_edit(app: AppHandle) -> Result<Snapshot, CommandError> {
+    edit(&app, |h| {
+        h.redo();
+        Ok(())
+    })
 }
 
 #[derive(Debug, Clone, Serialize, specta::Type)]
@@ -95,28 +141,36 @@ pub enum ReloadOutcome {
 #[derive(Debug, Clone, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct SaveOutcome {
-    pub path: String,
+    pub snapshot: Snapshot,
     pub reload: ReloadOutcome,
 }
 
 /// Write project + `.kbd` without reloading. Refuses invalid configs.
-pub(crate) fn write_config(app: &AppHandle) -> Result<PathBuf, CommandError> {
+pub(crate) fn write_config(app: &AppHandle) -> Result<Snapshot, CommandError> {
     let state = app.state::<AppState>();
-    let project = lock(&state.project).clone();
-    let snap = snapshot(&project);
-    if let Some(p) = snap.problem {
+    // Held while writing, so an edit made meanwhile cannot lose its draft.
+    let mut history = lock(&state.history);
+    let project = history.project().clone();
+    let (kbd, problem) = check(&project);
+    if let Some(p) = problem {
         return Err(CommandError::InvalidConfig(p.message));
     }
-    Ok(storage::save(app, &project, &snap.kbd)?)
+    storage::save(&storage::dir(app)?, &project, &kbd)?;
+    history.mark_saved(project);
+    Ok(snapshot(&history))
 }
+
+/// How long a save waits for a kanata that is still starting.
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// Persist the project, write the generated `.kbd` and, if kanata is
 /// running, make it reload so the change applies immediately.
 #[tauri::command]
 pub async fn save_project(app: AppHandle) -> Result<SaveOutcome, CommandError> {
-    let path = write_config(&app)?;
+    let snapshot = write_config(&app)?;
     let supervisor = app.state::<AppState>().supervisor.clone();
-    let reload = if supervisor.state().tcp_connected {
+    // Kanata may just be starting, with the file from before this save.
+    let reload = if supervisor.connected(CONNECT_TIMEOUT).await {
         match supervisor.reload().await {
             Ok(()) => ReloadOutcome::Reloaded,
             Err(e) => ReloadOutcome::Failed { message: e.to_string() },
@@ -124,10 +178,7 @@ pub async fn save_project(app: AppHandle) -> Result<SaveOutcome, CommandError> {
     } else {
         ReloadOutcome::NotRunning
     };
-    Ok(SaveOutcome {
-        path: path.display().to_string(),
-        reload,
-    })
+    Ok(SaveOutcome { snapshot, reload })
 }
 
 // ---- runner ----------------------------------------------------------------
@@ -246,4 +297,50 @@ pub async fn detect_kanata(path: Option<String>) -> KanataInfo {
         version,
         error,
     }
+}
+
+/// Let the user pick the kanata program in a native file dialog.
+#[tauri::command]
+pub async fn pick_kanata(app: AppHandle) -> Option<String> {
+    let title = lock(&app.state::<AppState>().language).texts().choose_kanata;
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    let mut dialog = app.dialog().file().set_title(title);
+    if cfg!(windows) {
+        dialog = dialog.add_filter("kanata", &["exe"]);
+    }
+    if let Some(w) = app.get_webview_window("main") {
+        dialog = dialog.set_parent(&w);
+    }
+    dialog.pick_file(move |f| {
+        let _ = tx.send(f);
+    });
+    let path = rx.await.ok().flatten()?.into_path().ok()?;
+    Some(path.display().to_string())
+}
+
+fn open_page(app: &AppHandle, url: &str) -> Result<(), CommandError> {
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|e| CommandError::Io(e.to_string()))
+}
+
+/// Open kanata's download page in the default browser.
+#[tauri::command]
+pub fn open_kanata_downloads(app: AppHandle) -> Result<(), CommandError> {
+    open_page(&app, KANATA_DOWNLOADS)
+}
+
+/// Open kanata's configuration guide in the default browser.
+#[tauri::command]
+pub fn open_kanata_guide(app: AppHandle) -> Result<(), CommandError> {
+    open_page(&app, KANATA_GUIDE)
+}
+
+/// Language for the tray and native dialogs. The frontend owns the choice and
+/// sends it on every start, so it is not stored here.
+#[tauri::command]
+pub fn set_language(app: AppHandle, language: Language) {
+    let state = app.state::<AppState>();
+    *lock(&state.language) = language;
+    tray::update(&app, &state.supervisor.state());
 }

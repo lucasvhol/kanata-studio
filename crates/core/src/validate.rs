@@ -31,6 +31,16 @@ fn line_col(text: &str, offset: usize) -> (u32, u32) {
     )
 }
 
+/// Kanata ends every explanation with the address of its guide. The app links
+/// to the guide itself, so only the explanation is kept.
+fn without_footer(help: &str) -> String {
+    help.split("\n\nFor more info, see the configuration guide")
+        .next()
+        .unwrap_or(help)
+        .trim_end()
+        .to_owned()
+}
+
 /// Validate `.kbd` text.
 ///
 /// `includes` maps file names used by `(include ...)` to their content.
@@ -71,7 +81,7 @@ pub fn validate<S: BuildHasher>(
 
     Err(Problem {
         message: report.to_string(),
-        help: diag.help().map(|h| h.to_string()),
+        help: diag.help().map(|h| without_footer(&h.to_string())),
         line,
         column,
         offset: offset.and_then(|o| u32::try_from(o).ok()),

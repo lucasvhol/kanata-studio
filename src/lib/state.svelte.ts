@@ -1,8 +1,11 @@
 import { backend } from './api';
+import { t } from './i18n/index.svelte';
 import { keyLabel } from './keys';
-import { actionText } from './summary';
+import { DEFAULT_KEYBOARD, LAYOUTS, type KeyboardLayout } from './layout';
+import { legends } from './legends.svelte';
+import { actionPhrase } from './summary';
 import { ui } from './ui.svelte';
-import type { Action, Intent, Problem, Project } from './types';
+import type { Action, Intent, Problem, Project, Snapshot } from './types';
 
 const PRESS_FLASH_MS = 160;
 
@@ -10,8 +13,10 @@ class Studio {
   project = $state<Project | null>(null);
   kbd = $state('');
   problem = $state<Problem | null>(null);
-  error = $state<string | null>(null);
-  notice = $state<string | null>(null);
+  /** Edited since the last save. */
+  dirty = $state(false);
+  canUndo = $state(false);
+  canRedo = $state(false);
 
   activeLayer = $state('base');
   selectedKey = $state<string | null>(null);
@@ -22,6 +27,18 @@ class Studio {
   showKbd = $state(false);
 
   readonly native = backend.native;
+
+  baseLayer = $derived(this.project?.layers[0]?.name ?? 'base');
+  isBase = $derived(this.activeLayer === this.baseLayer);
+
+  layouts = $derived((this.project?.layouts ?? []).map((id) => LAYOUTS.get(id)).filter((l) => l !== undefined));
+  keyboard = $derived<KeyboardLayout>(
+    this.layouts.find((l) => l.kind === 'keyboard') ?? (LAYOUTS.get(DEFAULT_KEYBOARD) as KeyboardLayout),
+  );
+  /** Every key the pictures show. */
+  visibleKeys = $derived(
+    new Set(this.layouts.flatMap((l) => (l.kind === 'mouse' ? l.buttons : l.keys.map((k) => k.name)))),
+  );
 
   selectedAction = $derived<Action | undefined>(
     this.selectedKey
@@ -34,63 +51,57 @@ class Studio {
   }
 
   async load() {
-    this.#accept(await backend.snapshot());
+    this.accept(await backend.snapshot());
   }
 
-  async apply(intent: Intent) {
+  /** Runs an edit and shows its error, if any. True on success. */
+  async #run(edit: () => Promise<Snapshot>): Promise<boolean> {
     try {
-      // Plain data, not Svelte proxies, crosses the backend boundary.
-      this.#accept(await backend.apply($state.snapshot(intent) as Intent));
-      this.error = null;
+      this.accept(await edit());
+      return true;
     } catch (e) {
-      this.error = e instanceof Error ? e.message : String(e);
+      ui.fail(e);
+      return false;
     }
+  }
+
+  /** Apply one edit. Plain data, not Svelte proxies, crosses the backend boundary. */
+  apply(intent: Intent) {
+    return this.#run(() => backend.apply($state.snapshot(intent) as Intent));
   }
 
   async setAction(action: Action | null) {
     const key = this.selectedKey;
-    if (!key) return;
-    await this.apply({ kind: 'set-action', layer: this.activeLayer, key, action });
-    if (!this.error) {
-      const what = action ? `now sends ${actionText(action, this.project ?? undefined)}` : 'is back to normal';
-      ui.announce(`${keyLabel(key)} ${what} on layer ${this.activeLayer}`);
-    } else {
-      ui.announce(this.error);
-    }
+    const layer = this.activeLayer;
+    if (!key || !(await this.apply({ kind: 'set-action', layer, key, action }))) return;
+    const does = actionPhrase(action ?? { kind: 'transparent' }, this.project ?? undefined);
+    ui.announce(t('say.changed', { key: keyLabel(key), layer, action: does }));
   }
 
-  async save() {
-    try {
-      const { path, reload } = await backend.save();
-      this.error = null;
-      switch (reload.kind) {
-        case 'reloaded':
-          this.notice = 'Saved and applied, kanata reloaded the config';
-          break;
-        case 'not-running':
-          this.notice = `Saved to ${path}`;
-          break;
-        case 'failed':
-          this.notice = null;
-          this.error = `Saved, but kanata did not apply it: ${reload.message}`;
-          break;
-      }
-    } catch (e) {
-      this.error = e instanceof Error ? e.message : String(e);
-    }
+  async undo() {
+    if (this.canUndo && (await this.#run(() => backend.undo()))) ui.announce(t('say.undone'));
   }
 
+  async redo() {
+    if (this.canRedo && (await this.#run(() => backend.redo()))) ui.announce(t('say.redone'));
+  }
+
+  /** Put every key back to normal. Can be undone. */
   async reset() {
-    this.#accept(await backend.reset());
-    this.activeLayer = this.project?.layers[0]?.name ?? 'base';
-    this.selectedKey = null;
+    if (await this.#run(() => backend.reset())) this.selectedKey = null;
+  }
+
+  /** Select a key, or deselect it when it is selected already. */
+  toggle(key: string) {
+    this.selectedKey = this.selectedKey === key ? null : key;
+    if (this.selectedKey) ui.announce(t('say.selected', { key: keyLabel(key) }));
   }
 
   press(name: string) {
     if (this.capturing) {
       this.selectedKey = name;
       this.capturing = false;
-      ui.announce(`${keyLabel(name)} selected`);
+      ui.announce(t('say.selected', { key: keyLabel(name) }));
     }
     this.pressed = new Set(this.pressed).add(name);
   }
@@ -107,13 +118,15 @@ class Studio {
     setTimeout(() => this.release(name), PRESS_FLASH_MS);
   }
 
-  #accept(s: { project: Project; kbd: string; problem: Problem | null }) {
+  accept(s: Snapshot) {
     this.project = s.project;
     this.kbd = s.kbd;
     this.problem = s.problem;
-    if (!s.project.layers.some((l) => l.name === this.activeLayer)) {
-      this.activeLayer = s.project.layers[0]?.name ?? 'base';
-    }
+    this.dirty = s.dirty;
+    this.canUndo = s.canUndo;
+    this.canRedo = s.canRedo;
+    legends.printed = this.keyboard.labels;
+    if (!s.project.layers.some((l) => l.name === this.activeLayer)) this.activeLayer = this.baseLayer;
   }
 }
 

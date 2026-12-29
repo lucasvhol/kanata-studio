@@ -12,12 +12,15 @@ export const commands = {
 	getSnapshot: (options?: InvokeOptions) => __TAURI_INVOKE<Snapshot_Serialize>("get_snapshot", undefined, options),
 	/** Apply an edit atomically. On error the project is left unchanged. */
 	applyIntent: (intent: Intent_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Snapshot_Serialize>("apply_intent", { intent }, options),
+	/** Put every key back to normal. Can be undone. */
 	resetProject: (options?: InvokeOptions) => __TAURI_INVOKE<Snapshot_Serialize>("reset_project", undefined, options),
+	undoEdit: (options?: InvokeOptions) => __TAURI_INVOKE<Snapshot_Serialize>("undo_edit", undefined, options),
+	redoEdit: (options?: InvokeOptions) => __TAURI_INVOKE<Snapshot_Serialize>("redo_edit", undefined, options),
 	/**
 	 * Persist the project, write the generated `.kbd` and, if kanata is
 	 * running, make it reload so the change applies immediately.
 	 */
-	saveProject: (options?: InvokeOptions) => __TAURI_INVOKE<SaveOutcome>("save_project", undefined, options),
+	saveProject: (options?: InvokeOptions) => __TAURI_INVOKE<SaveOutcome_Serialize>("save_project", undefined, options),
 	getRunner: (options?: InvokeOptions) => __TAURI_INVOKE<RunnerSnapshot_Serialize>("get_runner", undefined, options),
 	startKanata: (options?: InvokeOptions) => __TAURI_INVOKE<null>("start_kanata", undefined, options),
 	stopKanata: (options?: InvokeOptions) => __TAURI_INVOKE<null>("stop_kanata", undefined, options),
@@ -28,6 +31,17 @@ export const commands = {
 	setSettings: (settings: Settings_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Settings_Serialize>("set_settings", { settings }, options),
 	/** Locate kanata (explicit path or `PATH`) and read its version. */
 	detectKanata: (path: string | null, options?: InvokeOptions) => __TAURI_INVOKE<KanataInfo_Serialize>("detect_kanata", { path }, options),
+	/** Let the user pick the kanata program in a native file dialog. */
+	pickKanata: (options?: InvokeOptions) => __TAURI_INVOKE<string | null>("pick_kanata", undefined, options),
+	/** Open kanata's download page in the default browser. */
+	openKanataDownloads: (options?: InvokeOptions) => __TAURI_INVOKE<null>("open_kanata_downloads", undefined, options),
+	/** Open kanata's configuration guide in the default browser. */
+	openKanataGuide: (options?: InvokeOptions) => __TAURI_INVOKE<null>("open_kanata_guide", undefined, options),
+	/**
+	 * Language for the tray and native dialogs. The frontend owns the choice and
+	 * sends it on every start, so it is not stored here.
+	 */
+	setLanguage: (language: Language, options?: InvokeOptions) => __TAURI_INVOKE<void>("set_language", { language }, options),
 };
 
 /** Events */
@@ -86,9 +100,47 @@ export type Action_Serialize =
 /**  Escape hatch for anything the GUI cannot model. Rendered verbatim. */
 { kind: "raw"; text: string };
 
+/**
+ *  Several keys pressed at the same moment that do something of their own.
+ *  Works on every layer (`defchordsv2`).
+ */
+export type Combo = Combo_Serialize | Combo_Deserialize;
+
+/**
+ *  Several keys pressed at the same moment that do something of their own.
+ *  Works on every layer (`defchordsv2`).
+ */
+export type Combo_Deserialize = {
+	keys: string[],
+	action: Action_Deserialize,
+	/**  All keys have to go down within this time. */
+	timeoutMs: number,
+};
+
+/**
+ *  Several keys pressed at the same moment that do something of their own.
+ *  Works on every layer (`defchordsv2`).
+ */
+export type Combo_Serialize = {
+	keys: string[],
+	action: Action_Serialize,
+	/**  All keys have to go down within this time. */
+	timeoutMs: number,
+};
+
 export type CommandError = { kind: "edit"; detail: EditError } | { kind: "runner"; detail: RunnerError } | { kind: "io"; detail: string } | { kind: "kanata-not-found" } | { kind: "invalid-config"; detail: string };
 
-export type EditError = { kind: "unknown-layer"; detail: string } | { kind: "duplicate-layer"; detail: string } | { kind: "invalid-layer-name"; detail: string } | { kind: "unknown-key"; detail: string } | { kind: "cannot-remove-base" };
+export type EditError = { kind: "unknown-layer"; detail: string } | { kind: "duplicate-layer"; detail: string } | { kind: "invalid-layer-name"; detail: string } | { kind: "unknown-key"; detail: string } | { kind: "cannot-remove-base" } | { kind: "combo-too-small" } | { kind: "duplicate-combo"; detail: string };
+
+export type FailureCause = 
+/**  Another program, usually a leftover kanata, holds the TCP port. */
+"port-in-use" | 
+/**  The binary could not be started. */
+"cannot-start" | 
+/**  Kanata started but kept exiting. */
+"keeps-exiting" | 
+/**  The chosen way to run kanata does not exist on this OS. */
+"unsupported";
 
 export type Intent = Intent_Serialize | Intent_Deserialize;
 
@@ -97,14 +149,42 @@ export type Intent_Deserialize =
  *  Set or clear (`action: None` means transparent) a key on a layer.
  *  The key is appended to `defsrc` if it is not there yet.
  */
-{ kind: "set-action"; layer: string; key: string; action?: Action_Deserialize | null } | { kind: "add-layer"; name: string; color?: string | null } | { kind: "remove-layer"; name: string } | { kind: "rename-layer"; from: string; to: string } | { kind: "set-layer-color"; name: string; color?: string | null };
+{ kind: "set-action"; layer: string; key: string; action?: Action_Deserialize | null } | { kind: "add-layer"; name: string; color?: string | null } | { kind: "remove-layer"; name: string } | { kind: "rename-layer"; from: string; to: string } | { kind: "set-layer-color"; name: string; color?: string | null } | 
+/**
+ *  Choose which keyboard and mouse pictures the editor shows. This never
+ *  changes the generated `.kbd`: keys that are not on the new picture keep
+ *  their actions.
+ */
+{ kind: "set-layouts"; layouts: string[] } | 
+/**  Replace the list of key combos. */
+{ kind: "set-combos"; combos: Combo_Deserialize[] } | 
+/**  Replace the user's own `.kbd` code. */
+{ kind: "set-extra"; text: string } | 
+/**  Replace the `defcfg` entries. */
+{ kind: "set-options"; options: ([string, string])[] } | 
+/**  Several edits as one step. All of them apply, or none. */
+{ kind: "batch"; intents: Intent_Deserialize[] };
 
 export type Intent_Serialize = 
 /**
  *  Set or clear (`action: None` means transparent) a key on a layer.
  *  The key is appended to `defsrc` if it is not there yet.
  */
-{ kind: "set-action"; layer: string; key: string; action: Action_Serialize | null } | { kind: "add-layer"; name: string; color: string | null } | { kind: "remove-layer"; name: string } | { kind: "rename-layer"; from: string; to: string } | { kind: "set-layer-color"; name: string; color: string | null };
+{ kind: "set-action"; layer: string; key: string; action: Action_Serialize | null } | { kind: "add-layer"; name: string; color: string | null } | { kind: "remove-layer"; name: string } | { kind: "rename-layer"; from: string; to: string } | { kind: "set-layer-color"; name: string; color: string | null } | 
+/**
+ *  Choose which keyboard and mouse pictures the editor shows. This never
+ *  changes the generated `.kbd`: keys that are not on the new picture keep
+ *  their actions.
+ */
+{ kind: "set-layouts"; layouts: string[] } | 
+/**  Replace the list of key combos. */
+{ kind: "set-combos"; combos: Combo_Serialize[] } | 
+/**  Replace the user's own `.kbd` code. */
+{ kind: "set-extra"; text: string } | 
+/**  Replace the `defcfg` entries. */
+{ kind: "set-options"; options: ([string, string])[] } | 
+/**  Several edits as one step. All of them apply, or none. */
+{ kind: "batch"; intents: Intent_Serialize[] };
 
 export type KanataInfo = KanataInfo_Serialize | KanataInfo_Deserialize;
 
@@ -119,6 +199,8 @@ export type KanataInfo_Serialize = {
 	version: string | null,
 	error: string | null,
 };
+
+export type Language = "en" | "es" | "pt-BR" | "zh-CN";
 
 export type Layer = Layer_Serialize | Layer_Deserialize;
 
@@ -185,6 +267,10 @@ export type Project_Deserialize = {
 	src: string[],
 	layers: Layer_Deserialize[],
 	aliases: { [key in string]: Action_Deserialize },
+	/**  Keys pressed together. Older project files do not have any. */
+	combos?: Combo_Deserialize[],
+	/**  The user's own top-level `.kbd` code, added to the end of the file. */
+	extra?: string,
 };
 
 export type Project_Serialize = {
@@ -196,13 +282,17 @@ export type Project_Serialize = {
 	src: string[],
 	layers: Layer_Serialize[],
 	aliases: { [key in string]: Action_Serialize },
+	/**  Keys pressed together. Older project files do not have any. */
+	combos: Combo_Serialize[],
+	/**  The user's own top-level `.kbd` code, added to the end of the file. */
+	extra: string,
 };
 
 export type ReloadOutcome = 
 /**  Kanata is not running, nothing to reload. */
 { kind: "not-running" } | { kind: "reloaded" } | { kind: "failed"; message: string };
 
-export type RunnerError = { kind: "not-running" } | { kind: "not-connected" } | { kind: "reload-failed"; detail: string } | { kind: "reload-timeout" } | { kind: "spawn"; detail: string } | { kind: "unsupported" } | { kind: "gone" };
+export type RunnerError = { kind: "not-running" } | { kind: "not-connected" } | { kind: "reload-failed"; detail: string } | { kind: "reload-timeout" } | { kind: "port-in-use"; detail: number } | { kind: "spawn"; detail: string } | { kind: "unsupported" } | { kind: "gone" };
 
 /**  Pushed to the UI as things happen. */
 export type RunnerEvent = RunnerEvent_Serialize | RunnerEvent_Deserialize;
@@ -272,14 +362,29 @@ export type RunnerStatus = RunnerStatus_Serialize | RunnerStatus_Deserialize;
 
 export type RunnerStatus_Deserialize = { state: "stopped"; 
 /**  Why it stopped, when it was not requested from the GUI. */
-reason?: string | null } | { state: "starting" } | { state: "running"; pid?: number | null } | { state: "restarting"; attempt: number; inMs: number } | { state: "failed"; message: string };
+reason?: string | null } | { state: "starting" } | { state: "running"; pid?: number | null } | { state: "restarting"; attempt: number; inMs: number } | { state: "failed"; 
+/**  What went wrong, for the UI to explain in the user's language. */
+cause: FailureCause; 
+/**  Technical details in English, including kanata's last output. */
+message: string };
 
 export type RunnerStatus_Serialize = { state: "stopped"; 
 /**  Why it stopped, when it was not requested from the GUI. */
-reason: string | null } | { state: "starting" } | { state: "running"; pid: number | null } | { state: "restarting"; attempt: number; inMs: number } | { state: "failed"; message: string };
+reason: string | null } | { state: "starting" } | { state: "running"; pid: number | null } | { state: "restarting"; attempt: number; inMs: number } | { state: "failed"; 
+/**  What went wrong, for the UI to explain in the user's language. */
+cause: FailureCause; 
+/**  Technical details in English, including kanata's last output. */
+message: string };
 
-export type SaveOutcome = {
-	path: string,
+export type SaveOutcome = SaveOutcome_Serialize | SaveOutcome_Deserialize;
+
+export type SaveOutcome_Deserialize = {
+	snapshot: Snapshot_Deserialize,
+	reload: ReloadOutcome,
+};
+
+export type SaveOutcome_Serialize = {
+	snapshot: Snapshot_Serialize,
 	reload: ReloadOutcome,
 };
 
@@ -343,6 +448,10 @@ export type Snapshot_Deserialize = {
 	kbd: string,
 	/**  First problem reported by kanata's parser, if any. */
 	problem?: Problem_Deserialize | null,
+	/**  Edited since the last save, so kanata does not use it yet. */
+	dirty: boolean,
+	canUndo: boolean,
+	canRedo: boolean,
 };
 
 /**  Everything the editor needs after any change, in one round trip. */
@@ -352,6 +461,10 @@ export type Snapshot_Serialize = {
 	kbd: string,
 	/**  First problem reported by kanata's parser, if any. */
 	problem: Problem_Serialize | null,
+	/**  Edited since the last save, so kanata does not use it yet. */
+	dirty: boolean,
+	canUndo: boolean,
+	canRedo: boolean,
 };
 
 /* Tauri Specta runtime */

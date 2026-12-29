@@ -5,10 +5,22 @@ use std::path::PathBuf;
 use kanata_studio_core::is_known_key;
 
 fn collect_legends(v: &serde_json::Value, out: &mut Vec<String>) {
-    match v {
-        serde_json::Value::Array(items) => items.iter().for_each(|i| collect_legends(i, out)),
-        serde_json::Value::String(s) => out.push(s.clone()),
-        _ => {} // KLE property objects
+    let serde_json::Value::Array(items) = v else { return };
+    // `{"d": true}` marks the next key as a decal: drawn, but not a key
+    // kanata can see (Fn is handled inside the keyboard).
+    let mut decal = false;
+    for item in items {
+        match item {
+            serde_json::Value::String(s) => {
+                if !std::mem::take(&mut decal) {
+                    out.push(s.clone());
+                }
+            }
+            serde_json::Value::Object(props) => {
+                decal |= props.get("d").and_then(serde_json::Value::as_bool) == Some(true);
+            }
+            _ => collect_legends(item, out),
+        }
     }
 }
 

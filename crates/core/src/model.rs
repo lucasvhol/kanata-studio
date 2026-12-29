@@ -23,6 +23,24 @@ pub struct Project {
     pub src: Vec<KeyName>,
     pub layers: Vec<Layer>,
     pub aliases: BTreeMap<String, Action>,
+    /// Keys pressed together. Older project files do not have any.
+    #[serde(default)]
+    pub combos: Vec<Combo>,
+    /// The user's own top-level `.kbd` code, added to the end of the file.
+    #[serde(default)]
+    pub extra: String,
+}
+
+/// Several keys pressed at the same moment that do something of their own.
+/// Works on every layer (`defchordsv2`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+#[serde(rename_all = "camelCase")]
+pub struct Combo {
+    pub keys: Vec<KeyName>,
+    pub action: Action,
+    /// All keys have to go down within this time.
+    pub timeout_ms: u16,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -112,7 +130,26 @@ impl Action {
 }
 
 impl Project {
-    /// Minimal starter project, used for new configs and in tests.
+    /// A keyboard on which every key still works normally. New users start
+    /// here, so installing the app never remaps anything by itself.
+    #[must_use]
+    pub fn blank() -> Self {
+        Self {
+            layouts: vec!["ansi_tkl".into(), "mouse_5btn".into()],
+            defcfg: vec![("process-unmapped-keys".into(), "yes".into())],
+            src: Vec::new(),
+            layers: vec![Layer {
+                name: "base".into(),
+                color: None,
+                map: BTreeMap::new(),
+            }],
+            aliases: BTreeMap::new(),
+            combos: Vec::new(),
+            extra: String::new(),
+        }
+    }
+
+    /// Example project with a bit of everything, used in tests.
     #[must_use]
     pub fn starter() -> Self {
         let src: Vec<KeyName> = ["caps", "a", "s", "d", "f", "mbck", "mfwd"]
@@ -164,6 +201,8 @@ impl Project {
                 },
             ],
             aliases,
+            combos: Vec::new(),
+            extra: String::new(),
         }
     }
 }

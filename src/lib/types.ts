@@ -4,6 +4,7 @@
  */
 import type {
   Action_Serialize,
+  Combo_Serialize,
   Intent_Deserialize,
   KanataInfo_Serialize,
   Layer_Serialize,
@@ -16,12 +17,13 @@ import type {
   RunnerSnapshot_Serialize,
   RunnerState_Serialize,
   RunnerStatus_Serialize,
-  SaveOutcome as GenSaveOutcome,
+  SaveOutcome_Serialize,
   Settings_Serialize,
   Snapshot_Serialize,
 } from './bindings';
 
 export type Action = Action_Serialize;
+export type Combo = Combo_Serialize;
 export type Intent = Intent_Deserialize;
 export type Layer = Layer_Serialize;
 export type Mod = GenMod;
@@ -38,5 +40,5 @@ export type RunnerMode = GenRunnerMode;
 export type RunnerSnapshot = RunnerSnapshot_Serialize;
 export type RunnerState = RunnerState_Serialize;
 export type RunnerStatus = RunnerStatus_Serialize;
-export type SaveOutcome = GenSaveOutcome;
+export type SaveOutcome = SaveOutcome_Serialize;
 export type Settings = Settings_Serialize;

@@ -1,16 +1,17 @@
 <script lang="ts">
   import { tick } from 'svelte';
 
+  import { t } from '../i18n/index.svelte';
   import { TOUR } from '../tour';
   import { ui } from '../ui.svelte';
 
   const PAD = 8;
-  const CARD_W = 360;
   const GAP = 14;
 
   let index = $state(0);
   let rect = $state<DOMRect | null>(null);
   let card = $state<HTMLDivElement>();
+  let cardW = $state(360);
   let cardH = $state(200);
   let vw = $state(1280);
   let vh = $state(800);
@@ -21,7 +22,7 @@
 
   async function measure() {
     await tick();
-    const el = step.target ? document.querySelector<HTMLElement>(`[data-tour="${step.target}"]`) : null;
+    const el = document.querySelector<HTMLElement>(`[data-tour="${step}"]`);
     if (el) {
       el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       rect = el.getBoundingClientRect();
@@ -31,7 +32,10 @@
     vw = window.innerWidth;
     vh = window.innerHeight;
     await tick();
-    if (card) cardH = card.offsetHeight;
+    if (card) {
+      cardW = card.offsetWidth;
+      cardH = card.offsetHeight;
+    }
     card?.querySelector<HTMLButtonElement>('[data-primary]')?.focus();
   }
 
@@ -52,7 +56,7 @@
   });
 
   function close() {
-    ui.finishTour();
+    ui.tourOpen = false;
     // Return focus where it came from; on first launch that was the page
     // itself, so use the Help button the last step pointed to.
     const back =
@@ -67,13 +71,13 @@
 
   /** Place the card beside the highlighted area, inside the window. */
   let pos = $derived.by(() => {
-    if (!rect) return { left: (vw - CARD_W) / 2, top: Math.max(16, (vh - cardH) / 2) };
-    const clampX = (x: number) => Math.min(Math.max(16, x), vw - CARD_W - 16);
-    const clampY = (y: number) => Math.min(Math.max(16, y), vh - cardH - 16);
+    if (!rect) return { left: (vw - cardW) / 2, top: Math.max(16, (vh - cardH) / 2) };
+    const clampX = (x: number) => Math.max(16, Math.min(x, vw - cardW - 16));
+    const clampY = (y: number) => Math.max(16, Math.min(y, vh - cardH - 16));
     if (rect.bottom + GAP + cardH < vh) return { left: clampX(rect.left), top: rect.bottom + GAP };
     if (rect.top - GAP - cardH > 0) return { left: clampX(rect.left), top: rect.top - GAP - cardH };
-    if (rect.right + GAP + CARD_W < vw) return { left: rect.right + GAP, top: clampY(rect.top) };
-    return { left: Math.max(16, rect.left - GAP - CARD_W), top: clampY(rect.top) };
+    if (rect.right + GAP + cardW < vw) return { left: rect.right + GAP, top: clampY(rect.top) };
+    return { left: Math.max(16, rect.left - GAP - cardW), top: clampY(rect.top) };
   });
 
   function onkeydown(e: KeyboardEvent) {
@@ -121,10 +125,9 @@
 
   <div
     bind:this={card}
-    class="fixed z-50 rounded-2xl border border-border-strong bg-panel p-5 text-fg shadow-2xl"
+    class="fixed z-50 w-[23rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-border-strong bg-panel p-5 text-fg shadow-2xl"
     style:left="{pos.left}px"
     style:top="{pos.top}px"
-    style:width="{CARD_W}px"
     role="dialog"
     aria-modal="true"
     aria-labelledby="tour-title"
@@ -132,9 +135,9 @@
     tabindex="-1"
     {onkeydown}
   >
-    <p class="text-xs text-muted">Step {index + 1} of {TOUR.length}</p>
-    <h2 id="tour-title" class="mt-1 text-lg font-semibold">{step.title}</h2>
-    <p id="tour-body" class="mt-2 text-sm leading-relaxed">{step.body}</p>
+    <p class="text-xs text-muted">{t('tour.progress', { step: index + 1, total: TOUR.length })}</p>
+    <h2 id="tour-title" class="mt-1 text-lg font-semibold">{t(`tour.${step}.title`)}</h2>
+    <p id="tour-body" class="mt-2 text-sm leading-relaxed">{t(`tour.${step}.body`)}</p>
 
     <div class="mt-3 flex gap-1" aria-hidden="true">
       {#each TOUR as _, i (i)}
@@ -143,15 +146,15 @@
     </div>
 
     <div class="mt-4 flex items-center gap-2">
-      <button class="text-sm text-muted underline hover:text-fg" onclick={close}>{last ? 'Close' : 'Skip tour'}</button>
+      <button class="text-sm text-muted underline hover:text-fg" onclick={close}>{last ? t('common.close') : t('tour.skip')}</button>
       <span class="ml-auto"></span>
       {#if index > 0}
         <button class="min-h-9 rounded-lg border border-border-strong px-3 text-sm hover:border-accent" onclick={() => go(index - 1)}
-          >Back</button
+          >{t('common.back')}</button
         >
       {/if}
       <button data-primary class="min-h-9 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-fg" onclick={next}>
-        {last ? 'Finish' : index === 0 ? 'Start' : 'Next'}
+        {last ? t('tour.finish') : t('common.next')}
       </button>
     </div>
   </div>

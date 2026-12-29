@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n/index.svelte';
   import { runner } from '../runner.svelte';
   import { ui } from '../ui.svelte';
 
@@ -7,15 +8,15 @@
   let label = $derived.by(() => {
     switch (status.state) {
       case 'stopped':
-        return 'Stopped';
+        return t('runner.stopped');
       case 'starting':
-        return runner.state.mode === 'external' ? 'Waiting for kanata' : 'Starting';
+        return runner.state.mode === 'external' ? t('runner.waiting') : t('runner.starting');
       case 'running':
-        return runner.state.tcpConnected ? 'Running' : 'Connecting';
+        return runner.state.tcpConnected ? t('runner.running') : t('runner.connecting');
       case 'restarting':
-        return `Restarting (${status.attempt})`;
+        return t('runner.restarting');
       case 'failed':
-        return 'Failed';
+        return t('runner.failed');
     }
   });
 
@@ -28,64 +29,34 @@
           ? 'bg-muted'
           : 'bg-accent animate-pulse',
   );
-
-  let title = $derived(
-    status.state === 'failed'
-      ? status.message
-      : status.state === 'stopped' && status.reason
-        ? status.reason
-        : runner.kanata?.path
-          ? `kanata ${runner.kanata.version ?? ''} at ${runner.kanata.path}`
-          : 'kanata not found',
-  );
 </script>
 
-<div class="flex items-center gap-1.5">
-  {#snippet pill()}
+<div class="flex flex-wrap items-center gap-1.5">
+  <div class="flex min-h-9 items-center gap-2 rounded-lg border border-border bg-panel-2 px-2.5 text-sm" role="status">
     <span class="size-2.5 rounded-full {tone}" aria-hidden="true"></span>
     <span class="font-medium">kanata</span>
     <span class="text-muted">{label}</span>
-    {#if runner.state.activeLayer}
-      <span class="rounded bg-panel px-1.5 font-mono text-[10px]">{runner.state.activeLayer}</span>
+    {#if ui.advanced && runner.state.activeLayer}
+      <span class="text-xs text-muted">{t('runner.onLayer', { layer: runner.state.activeLayer })}</span>
     {/if}
-  {/snippet}
-  {#if ui.advanced}
-    <button
-      class="flex items-center gap-2 rounded-lg border border-border-strong bg-panel-2 px-2.5 py-1.5 text-xs"
-      {title}
-      aria-label="kanata {label}{runner.state.activeLayer ? `, layer ${runner.state.activeLayer}` : ''}. Show logs"
-      onclick={() => (runner.showLogs = !runner.showLogs)}
-    >
-      {@render pill()}
-    </button>
-  {:else}
-    <div class="flex items-center gap-2 rounded-lg border border-border bg-panel-2 px-2.5 py-1.5 text-xs" {title} role="status">
-      {@render pill()}
-    </div>
-  {/if}
+  </div>
 
   <button
-    class="rounded-lg border px-2.5 py-1 text-xs font-medium disabled:opacity-50 {runner.active
-      ? 'border-border hover:border-err hover:text-err'
-      : 'border-ok text-ok hover:bg-ok hover:text-[var(--bg)]'}"
+    class="btn {runner.active ? '' : '!border-ok !text-ok'}"
     disabled={runner.busy}
-    onclick={runner.toggle}
+    onclick={() => (runner.missing ? (ui.engineOpen = true) : runner.toggle())}
   >
-    {runner.active ? '■ Stop kanata' : '▶ Start kanata'}
+    <span aria-hidden="true">{runner.active ? '■' : '▶'}</span>
+    {runner.active ? t('runner.stop') : t('runner.start')}
   </button>
 
-  <button
-    class="rounded-lg border border-border px-2 py-1 text-xs hover:border-accent disabled:opacity-40"
-    disabled={!runner.state.tcpConnected || runner.busy}
-    title="Make kanata re-read the saved config"
-    aria-label="Reload kanata"
-    onclick={runner.reload}>⟳</button
-  >
-
-  <button
-    class="rounded-lg border border-border px-2 py-1 text-xs hover:border-accent"
-    title="Settings"
-    aria-label="Settings"
-    onclick={() => (runner.showSettings = true)}>⚙</button
-  >
+  {#if ui.advanced}
+    <button
+      class="btn"
+      disabled={!runner.state.tcpConnected || runner.busy}
+      title={t('runner.reload')}
+      aria-label={t('runner.reload')}
+      onclick={runner.reload}><span aria-hidden="true">⟳</span></button
+    >
+  {/if}
 </div>

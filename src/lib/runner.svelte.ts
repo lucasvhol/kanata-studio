@@ -1,5 +1,7 @@
 import { backend } from './api';
+import { t } from './i18n/index.svelte';
 import { studio } from './state.svelte';
+import { ui } from './ui.svelte';
 import type { KanataInfo, LogLine, RunnerState, Settings } from './types';
 
 const MAX_LOG = 1000;
@@ -17,9 +19,14 @@ class Runner {
   kanata = $state<KanataInfo | null>(null);
   busy = $state(false);
   showLogs = $state(false);
-  showSettings = $state(false);
 
   active = $derived(['starting', 'running', 'restarting'].includes(this.state.status.state));
+  /** A program that answered like kanata was found. */
+  found = $derived(!!this.kanata?.path && !!this.kanata.version);
+  /** Kanata still has to be set up. False while that is not known yet. */
+  missing = $derived(
+    this.settings !== null && this.settings.mode !== 'external' && this.kanata !== null && !this.found && !this.active,
+  );
 
   async init() {
     await backend.onRunnerEvent((e) => {
@@ -60,19 +67,19 @@ class Runner {
     this.busy = true;
     try {
       await f();
-      studio.error = null;
     } catch (e) {
-      studio.error = e instanceof Error ? e.message : String(e);
+      ui.fail(e);
     } finally {
       this.busy = false;
     }
   }
 
-  toggle = () => this.#run(() => (this.active ? backend.stop() : backend.start()));
+  start = () => this.#run(() => backend.start());
+  toggle = () => (this.active ? this.#run(() => backend.stop()) : this.start());
   reload = () =>
     this.#run(async () => {
       await backend.reload();
-      studio.notice = 'kanata reloaded the config';
+      ui.notify(t('runner.reloaded'));
     });
   changeLayer = (l: string) => this.#run(() => backend.changeLayer(l));
 
@@ -80,12 +87,30 @@ class Runner {
     this.kanata = await backend.detectKanata(path);
   }
 
-  async saveSettings(s: Settings) {
+  /** Change some settings. They apply immediately. */
+  async set(patch: Partial<Settings>) {
+    if (!this.settings) return;
+    const next = { ...$state.snapshot(this.settings), ...patch };
     await this.#run(async () => {
-      this.settings = await backend.setSettings(s);
-      await this.detect();
+      try {
+        this.settings = await backend.setSettings(next);
+      } catch (e) {
+        // They may be stored even though kanata failed to restart with them.
+        this.settings = await backend.settings();
+        throw e;
+      }
     });
+    if ('kanataPath' in patch) await this.detect();
   }
+
+  /** Let the user choose the kanata program. */
+  async pick() {
+    let path: string | null = null;
+    await this.#run(async () => (path = await backend.pickKanata()));
+    if (path) await this.set({ kanataPath: path });
+  }
+
+  openDownloads = () => this.#run(() => backend.openKanataDownloads());
 }
 
 export const runner = new Runner();

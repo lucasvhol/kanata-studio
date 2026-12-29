@@ -6,11 +6,13 @@
     <title>Kanata Studio</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
     <script>
-      // Apply the theme before first paint to avoid a light/dark flash.
+      // Apply theme and text size before first paint to avoid a flash.
       try {
         const t = localStorage.getItem('ks-theme') ?? 'system';
         const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        const size = JSON.parse(localStorage.getItem('ks-ui') ?? '{}').textSize;
+        if (size) document.documentElement.style.fontSize = `${size}%`;
       } catch {}
     </script>
   </head>
