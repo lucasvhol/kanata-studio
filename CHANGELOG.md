@@ -4,22 +4,18 @@ What is new in each version of Kanata Studio. The release page and the update wi
 
 ## 0.2.0
 
-Your keyboard can now work differently in some programs, for example with extra shortcuts in Word and completely normal in games.
+Your keyboard can now work differently in some programs, for example with extra shortcuts in Word and completely normal in games. Kanata Studio can also update itself now, so this is the last version that you have to download by hand.
 
-### New
+### Different keys per app
 
-- **Different keys per app.** Choose one or more programs and what your keyboard does in them: use other keys, or turn kanata off. It switches by itself when you change windows. Turn it on in **Settings** or start it from **Explore**.
+- **You choose the programs and what happens there.** Use other keys, or turn kanata off. It switches by itself when you change windows. Turn it on in **Settings** or start it from **Explore**.
 - **Easy to choose.** Open programs are listed with their icon and window title, games first, and you can search the list.
 - **Only what you change is different.** All other keys work as usual in these programs, and you decide whether key combos work there too.
 - **Careful with games.** For games, the app suggests turning kanata off, because some online games do not allow changed keys. Kanata stops while the game is in front and starts again afterwards.
 
-## 0.1.2
+### Updates in the app
 
-Kanata Studio can now update itself. This is the last version that you have to download by hand.
-
-### New
-
-- **Updates in the app.** Choose **Check for updates** in Settings. You see what is new, and one click installs it and opens Kanata Studio again. Your keys and settings stay as they are. This works for the installed and the portable version.
+- **One click to update.** Choose **Check for updates** in Settings. You see what is new, and one click installs it and opens Kanata Studio again. Your keys and settings stay as they are. This works for the installed and the portable version.
 - **Hear about new versions.** If you turn it on, the app looks for a new version once a day. It is off at first, and nothing is installed until you say so.
 
 ## 0.1.1
