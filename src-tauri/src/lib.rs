@@ -7,7 +7,9 @@ mod language;
 mod settings;
 mod storage;
 mod tray;
+mod update;
 
+use std::sync::atomic::AtomicBool;
 use std::sync::Mutex;
 
 use kanata_studio_core::History;
@@ -28,13 +30,15 @@ pub struct AppState {
     pub settings: Mutex<Settings>,
     pub language: Mutex<Language>,
     pub supervisor: Supervisor,
+    /// This is the first start after an update.
+    pub updated: AtomicBool,
 }
 
 /// Runner updates pushed to the frontend.
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type, tauri_specta::Event)]
 pub struct RunnerEventMsg(pub RunnerEvent);
 
-/// Whole percents of a running kanata download.
+/// Whole percents of the running download: kanata, or an update of this app.
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type, tauri_specta::Event)]
 pub struct DownloadProgress(pub u8);
 
@@ -63,6 +67,10 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             commands::download_kanata,
             commands::open_kanata_downloads,
             commands::open_kanata_guide,
+            commands::open_releases,
+            commands::check_update,
+            commands::install_update,
+            commands::was_updated,
             commands::set_language,
         ])
         .events(collect_events![RunnerEventMsg, DownloadProgress])
@@ -151,6 +159,7 @@ pub fn run() {
         // to open files or URLs itself.
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
             builder.mount_events(app).map_err(|e| format!("event registry: {e:?}"))?;
@@ -159,20 +168,26 @@ pub fn run() {
             let settings = storage::load_settings(&handle);
             let history = storage::load(&storage::dir(&handle)?);
             let supervisor = Supervisor::spawn(tauri::async_runtime::handle().inner(), Options::default());
-            let start_on_launch = settings.start_on_launch;
+            let updated = update::finish(&handle);
+            let start_on_launch =
+                settings.start_on_launch || updated.as_ref().is_some_and(|u| u.kanata_was_running);
 
             app.manage(AppState {
                 history: Mutex::new(history),
                 settings: Mutex::new(settings),
                 language: Mutex::new(Language::default()),
                 supervisor: supervisor.clone(),
+                updated: AtomicBool::new(updated.is_some()),
             });
+            app.manage(update::Pending::default());
             tray::build(&handle)?;
             tray::update(&handle, &supervisor.state());
             forward_runner_events(&handle, &supervisor);
             open_main_window(&handle)?;
 
-            if std::env::args().any(|a| a == MINIMIZED_FLAG) {
+            // An update passes the old arguments on, but whoever clicked "Update"
+            // wants to see the app again.
+            if updated.is_none() && std::env::args().any(|a| a == MINIMIZED_FLAG) {
                 if let Some(w) = app.get_webview_window("main") {
                     let _ = w.hide();
                 }

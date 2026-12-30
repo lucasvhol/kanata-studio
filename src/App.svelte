@@ -26,6 +26,7 @@
   import StatusBar from './lib/components/StatusBar.svelte';
   import Toast from './lib/components/Toast.svelte';
   import Tour from './lib/components/Tour.svelte';
+  import UpdateDialog from './lib/components/UpdateDialog.svelte';
   import { hasMessage, i18n, t } from './lib/i18n/index.svelte';
   import { codeToName, keyLabel, mouseButtonToName, wheelToName } from './lib/keys';
   import type { Layout } from './lib/layout';
@@ -34,6 +35,7 @@
   import { spokenLabel, summarize, type KeySummary } from './lib/summary';
   import { theme } from './lib/theme.svelte';
   import { ui } from './lib/ui.svelte';
+  import { updates } from './lib/updates.svelte';
 
   theme.apply();
 
@@ -51,6 +53,7 @@
     try {
       await studio.load();
       await runner.init();
+      await updates.init();
     } catch (e) {
       ui.fail(e);
     }
@@ -286,6 +289,7 @@
 <Toast timed />
 
 <SettingsDialog />
+<UpdateDialog />
 <HelpDialog />
 <KeyboardDialog />
 <EngineDialog />

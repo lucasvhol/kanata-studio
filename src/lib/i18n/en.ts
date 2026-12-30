@@ -439,6 +439,20 @@ export const en = {
   'picker.code': 'Or write kanata code',
 
   // ---- kanata setup ----
+  'update.version': 'You have Kanata Studio {version}.',
+  'update.check': 'Check for updates',
+  'update.checking': 'Checking…',
+  'update.none': 'You have the newest version, {version}.',
+  'update.available': 'Version {version} is available',
+  'update.show': 'What is new?',
+  'update.about': 'Kanata Studio closes for a moment and opens again. Your keys and settings stay as they are.',
+  'update.install': 'Update now',
+  'update.later': 'Later',
+  'update.page': 'Download page',
+  'update.downloading': 'Downloading the update…',
+  'update.installing': 'Installing the update. Kanata Studio opens again by itself.',
+  'update.done': 'Kanata Studio was updated to version {version}.',
+
   'engine.title': 'Set up kanata',
   'engine.what': 'Kanata is the free program that does the work in the background. Kanata Studio is the window where you tell it what to do, so you need both.',
   'engine.ready': 'Kanata {version} is ready.',
@@ -519,6 +533,9 @@ export const en = {
   'settings.textSize': 'Text size',
   'settings.advanced': 'Show advanced options',
   'settings.advancedHint': 'Timing, kanata code, the log and the generated file.',
+  'settings.updates': 'Updates',
+  'settings.checkUpdates': 'Tell me about new versions',
+  'settings.checkUpdatesHint': 'Looks on GitHub once a day. Nothing is downloaded or installed until you say so.',
   'settings.engine': 'Kanata program',
   'settings.behaviour': 'Starting and closing',
   'settings.startOnLaunch': 'Start kanata when Kanata Studio opens',
@@ -578,6 +595,7 @@ export const en = {
   'error.kanata-not-found': 'Kanata was not found. Set it up first.',
   'error.invalid-config': 'Not saved, because kanata would reject it: {detail}',
   'error.download': 'Kanata could not be downloaded. Check your internet connection and try again, or download it yourself. ({detail})',
+  'error.update': 'The update did not work. Check your internet connection and try again, or get the new version from the download page. ({detail})',
   'error.io': 'The file could not be read or written: {detail}',
 
   // ---- guided tour ----

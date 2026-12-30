@@ -28,6 +28,7 @@ const DEFAULT_SETTINGS: Settings = {
   launchAtLogin: false,
   closeToTray: true,
   followActiveLayer: true,
+  checkUpdates: false,
 };
 
 /** Same shape as the errors from Rust. */
@@ -209,6 +210,20 @@ export function previewBackend(): Backend {
     },
     openKanataDownloads: async () => log('would open the download page'),
     openKanataGuide: async () => log('would open the kanata guide'),
+    version: async () => '0.1.0',
+    wasUpdated: async () => false,
+    checkUpdate: async () => ({
+      version: '0.2.0',
+      notes: 'This is only a preview.\n\n### New\n\n- **Something new.** With a short explanation.\n\n### Fixed\n\n- Something that did not work.',
+    }),
+    installUpdate: async () => {
+      for (let p = 0; p < 100; p += 5) {
+        progress.forEach((cb) => cb(p));
+        await new Promise((r) => setTimeout(r, 40));
+      }
+      throw { kind: 'update', detail: 'browser preview' };
+    },
+    openReleases: async () => log('would open the releases page'),
     setLanguage: async () => {},
   };
 }

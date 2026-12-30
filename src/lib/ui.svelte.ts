@@ -66,6 +66,7 @@ class Ui {
   engineOpen = $state(false);
   exploreOpen = $state(false);
   codeOpen = $state(false);
+  updateOpen = $state(false);
   /** The combo being edited: its place in the list, or -1 for a new one. */
   comboOpen = $state<number | null>(null);
   /** Chosen in the overview: the key settings open here once a key is selected. */

@@ -5,10 +5,12 @@
   import { runner } from '../runner.svelte';
   import { theme, type ThemeChoice } from '../theme.svelte';
   import { TEXT_SIZES, ui } from '../ui.svelte';
+  import { updates } from '../updates.svelte';
   import type { RunnerMode } from '../types';
   import EngineSetup from './EngineSetup.svelte';
   import Modal from './Modal.svelte';
   import Segmented from './Segmented.svelte';
+  import UpdateToggle from './UpdateToggle.svelte';
 
   const THEMES: readonly ThemeChoice[] = ['light', 'dark', 'system'];
   const MODES: readonly RunnerMode[] =
@@ -82,6 +84,19 @@
           </label>
         {/each}
       </section>
+
+      {#if updates.supported}
+        <section class="space-y-3">
+          <h3 class="heading">{t('settings.updates')}</h3>
+          <div class="flex flex-wrap items-center gap-3 text-sm">
+            <span>{t('update.version', { version: updates.version })}</span>
+            <button class="btn" disabled={updates.checking || updates.progress !== null} onclick={() => updates.check()}
+              >{updates.checking ? t('update.checking') : t('update.check')}</button
+            >
+          </div>
+          <UpdateToggle />
+        </section>
+      {/if}
 
       {#if ui.advanced}
         <section class="space-y-3">

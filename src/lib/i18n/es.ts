@@ -437,6 +437,20 @@ export const es: Messages = {
   'picker.code': 'O escribe código de kanata',
 
   // ---- kanata setup ----
+  'update.version': 'Tienes Kanata Studio {version}.',
+  'update.check': 'Buscar actualizaciones',
+  'update.checking': 'Buscando…',
+  'update.none': 'Tienes la versión más reciente, {version}.',
+  'update.available': 'La versión {version} está disponible',
+  'update.show': '¿Qué hay de nuevo?',
+  'update.about': 'Kanata Studio se cierra un momento y se vuelve a abrir. Tus teclas y ajustes se quedan como están.',
+  'update.install': 'Actualizar ahora',
+  'update.later': 'Más tarde',
+  'update.page': 'Página de descarga',
+  'update.downloading': 'Descargando la actualización…',
+  'update.installing': 'Instalando la actualización. Kanata Studio se volverá a abrir solo.',
+  'update.done': 'Kanata Studio se actualizó a la versión {version}.',
+
   'engine.title': 'Configurar kanata',
   'engine.what': 'Kanata es el programa gratuito que hace el trabajo en segundo plano. Kanata Studio es la ventana donde le dices qué hacer. Por eso necesitas los dos.',
   'engine.ready': 'Kanata {version} está listo.',
@@ -517,6 +531,9 @@ export const es: Messages = {
   'settings.textSize': 'Tamaño del texto',
   'settings.advanced': 'Mostrar opciones avanzadas',
   'settings.advancedHint': 'Tiempos, código de kanata, registro y archivo generado.',
+  'settings.updates': 'Actualizaciones',
+  'settings.checkUpdates': 'Avísame cuando haya una versión nueva',
+  'settings.checkUpdatesHint': 'Lo comprueba en GitHub una vez al día. No se descarga ni se instala nada hasta que tú lo digas.',
   'settings.engine': 'Programa kanata',
   'settings.behaviour': 'Al abrir y cerrar',
   'settings.startOnLaunch': 'Iniciar kanata cuando se abra Kanata Studio',
@@ -576,6 +593,7 @@ export const es: Messages = {
   'error.kanata-not-found': 'No se encontró kanata. Configúralo primero.',
   'error.invalid-config': 'No se guardó, porque kanata no lo aceptaría: {detail}',
   'error.download': 'No se pudo descargar kanata. Comprueba tu conexión a internet e inténtalo de nuevo, o descárgalo por tu cuenta. ({detail})',
+  'error.update': 'La actualización no funcionó. Comprueba tu conexión a internet e inténtalo de nuevo, o descarga la versión nueva desde la página de descarga. ({detail})',
   'error.io': 'No se pudo leer o escribir el archivo: {detail}',
 
   // ---- guided tour ----

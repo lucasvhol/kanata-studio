@@ -10,14 +10,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lucasvhol/katana-gui-tool/releases/latest"><img src="https://img.shields.io/github/v/release/lucasvhol/katana-gui-tool?label=release" alt="Latest release"></a>
-  <a href="https://github.com/lucasvhol/katana-gui-tool/actions/workflows/ci.yml"><img src="https://github.com/lucasvhol/katana-gui-tool/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://github.com/lucasvhol/kanata-studio/releases/latest"><img src="https://img.shields.io/github/v/release/lucasvhol/kanata-studio?label=release" alt="Latest release"></a>
+  <a href="https://github.com/lucasvhol/kanata-studio/actions/workflows/ci.yml"><img src="https://github.com/lucasvhol/kanata-studio/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
   <a href="#installation"><img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4" alt="Windows 10 and 11"></a>
   <a href="#license"><img src="https://img.shields.io/badge/license-LGPL--3.0--only-blue" alt="LGPL-3.0-only license"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/lucasvhol/katana-gui-tool/releases/latest"><strong>Download for Windows</strong></a>
+  <a href="https://github.com/lucasvhol/kanata-studio/releases/latest"><strong>Download for Windows</strong></a>
 </p>
 
 <p align="center">
@@ -70,6 +70,7 @@
 - Applies changes as soon as you save.
 - Shows the active layer and lets you switch it from the app or the tray icon.
 - Can open when you sign in and keep running in the tray.
+- Updates itself with one click when you want, in the installed and the portable version.
 
 ### Accessible
 
@@ -91,7 +92,7 @@
 
 Kanata Studio runs on **64-bit Windows 10 and Windows 11**. On Linux and macOS, [build from source](#build-from-source).
 
-1. Get it from the [latest release](https://github.com/lucasvhol/katana-gui-tool/releases/latest):
+1. Get it from the [latest release](https://github.com/lucasvhol/kanata-studio/releases/latest):
    - **Installer** (recommended): download the `.exe` or `.msi` file and run it.
    - **Portable**: download the `portable.zip` file, extract it and start `kanata-studio.exe`.
 2. Open Kanata Studio and follow the setup. It can download kanata for you.
@@ -111,16 +112,27 @@ The downloads are not signed yet, so Windows SmartScreen may show a warning. Cho
 | Português (Brasil) | Experimental |
 | Español | Experimental |
 
-The experimental translations cover the whole app, but native speakers have not reviewed them yet. If something sounds wrong or unclear, please [open an issue](https://github.com/lucasvhol/katana-gui-tool/issues) or [send a correction](CONTRIBUTING.md#improving-a-translation). Small fixes are welcome too.
+The experimental translations cover the whole app, but native speakers have not reviewed them yet. If something sounds wrong or unclear, please [open an issue](https://github.com/lucasvhol/kanata-studio/issues) or [send a correction](CONTRIBUTING.md#improving-a-translation). Small fixes are welcome too.
 
 ## FAQ
 
 <details>
 <summary><strong>How do I get kanata?</strong></summary>
 
-Choose **Download kanata** in the setup or in Settings. Kanata Studio gets the newest version from the [kanata releases](https://github.com/jtroo/kanata/releases), checks that the file arrived intact and saves it in a `kanata` folder next to the app. You can choose another folder. The app only goes online when you ask it to.
+Choose **Download kanata** in the setup or in Settings. Kanata Studio gets the newest version from the [kanata releases](https://github.com/jtroo/kanata/releases), checks that the file arrived intact and saves it in a `kanata` folder next to the app. You can choose another folder.
 
 To do it yourself on most Windows PCs, download `windows-binaries-x64.zip` from the [kanata releases](https://github.com/jtroo/kanata/releases), extract it and pick `kanata_windows_tty_winIOv2_x64.exe`. Do not use a `kanata_gui` build, because Kanata Studio already provides the tray icon.
+
+</details>
+
+<details>
+<summary><strong>How do I update Kanata Studio?</strong></summary>
+
+Choose **Check for updates** in Settings. You see what is new and can install it with one click. Kanata Studio closes for a moment and opens again, and your keys and settings stay as they are. Every update is signed, and the app refuses files that do not come from this project.
+
+The app only goes online when you ask it to. If you turn on **Tell me about new versions**, it also looks on GitHub once a day, but still installs nothing by itself.
+
+Version 0.1.1 and older cannot do this yet. Download the [latest release](https://github.com/lucasvhol/kanata-studio/releases/latest) once and install it over the old version.
 
 </details>
 
@@ -129,7 +141,7 @@ To do it yourself on most Windows PCs, download `windows-binaries-x64.zip` from 
 
 It keeps your keys and settings in a `data` folder next to the program, so you can move everything together, for example on a USB stick. The setup downloads kanata into the same folder, so it moves too.
 
-To update, quit Kanata Studio and extract the new zip over the old folder. Your `data` folder is kept. Windows 10 may also need Microsoft's [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), which the installers add for you.
+It updates itself like the installed version. You can also quit Kanata Studio and extract a new zip over the old folder. Your `data` folder is kept either way. Windows 10 may also need Microsoft's [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), which the installers add for you.
 
 </details>
 
@@ -167,8 +179,8 @@ Yes. Under **How kanata runs** in Settings you can choose between:
 You need [Rust](https://rustup.rs) 1.80 or later, [Node.js](https://nodejs.org) 22 or later and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your system.
 
 ```bash
-git clone https://github.com/lucasvhol/katana-gui-tool.git
-cd katana-gui-tool
+git clone https://github.com/lucasvhol/kanata-studio.git
+cd kanata-studio
 npm install
 npm run tauri dev      # run the app with hot reload
 npm run tauri build    # build the app and its installers
@@ -180,8 +192,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the tests, the code structure and how
 
 Contributions are welcome, including translations, keyboards, bug fixes and documentation.
 
-- [Report a bug or request a feature](https://github.com/lucasvhol/katana-gui-tool/issues).
-- [Submit a pull request](https://github.com/lucasvhol/katana-gui-tool/pulls).
+- [Report a bug or request a feature](https://github.com/lucasvhol/kanata-studio/issues).
+- [Submit a pull request](https://github.com/lucasvhol/kanata-studio/pulls).
 
 ## Acknowledgments
 
