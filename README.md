@@ -156,7 +156,7 @@ Yes, on Windows. Turn on **Different keys per app** in Settings, then choose **A
 
 Some online games do not allow changed keys or automatic key presses, so check their rules first. Turning kanata off is the safest choice, but Kanata Studio cannot promise what a game accepts.
 
-Kanata Studio only looks at the file name of the program in front. It cannot tell websites in a browser apart.
+To switch, Kanata Studio only looks at the file name of the program in front. It cannot tell websites in a browser apart.
 
 </details>
 

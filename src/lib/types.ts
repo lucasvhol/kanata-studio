@@ -13,7 +13,7 @@ import type {
   Layer_Serialize,
   LogLine as GenLogLine,
   Mod as GenMod,
-  OpenProgram as GenOpenProgram,
+  OpenProgram_Serialize,
   Problem_Serialize,
   Project_Serialize,
   RunnerEvent_Serialize,
@@ -31,7 +31,7 @@ export type UpdateInfo = GenUpdateInfo;
 export type AppProfile = AppProfile_Serialize;
 export type AppProgram = AppProgram_Serialize;
 export type FrontApp = GenFrontApp;
-export type OpenProgram = GenOpenProgram;
+export type OpenProgram = OpenProgram_Serialize;
 export type Action = Action_Serialize;
 export type Combo = Combo_Serialize;
 export type Intent = Intent_Deserialize;

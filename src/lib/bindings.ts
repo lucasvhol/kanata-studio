@@ -57,9 +57,9 @@ export const commands = {
 	/** The program in front, if it has keys of its own. */
 	getFrontApp: (options?: InvokeOptions) => __TAURI_INVOKE<FrontApp | null>("get_front_app", undefined, options),
 	/** Programs with a window, to choose from. */
-	openPrograms: (options?: InvokeOptions) => __TAURI_INVOKE<OpenProgram[]>("open_programs", undefined, options),
+	openPrograms: (options?: InvokeOptions) => __TAURI_INVOKE<OpenProgram_Serialize[]>("open_programs", undefined, options),
 	/** Let the user choose a program that is not open. `None` when cancelled. */
-	pickProgram: (options?: InvokeOptions) => __TAURI_INVOKE<OpenProgram | null>("pick_program", undefined, options),
+	pickProgram: (options?: InvokeOptions) => __TAURI_INVOKE<OpenProgram_Serialize | null>("pick_program", undefined, options),
 	/**
 	 * Language for the tray and native dialogs. The frontend owns the choice and
 	 * sends it on every start, so it is not stored here.
@@ -336,7 +336,10 @@ export type LogStream = "stdout" | "stderr" |
 export type Mod = "ctrl" | "shift" | "alt" | "altgr" | "meta";
 
 /**  A program the user can choose. */
-export type OpenProgram = {
+export type OpenProgram = OpenProgram_Serialize | OpenProgram_Deserialize;
+
+/**  A program the user can choose. */
+export type OpenProgram_Deserialize = {
 	/**  File name such as `chrome.exe`. */
 	exe: string,
 	/**  What its maker calls it, such as "Google Chrome". */
@@ -345,6 +348,22 @@ export type OpenProgram = {
 	title: string,
 	/**  Probably a game, judging by its folder. */
 	game: boolean,
+	/**  Its icon as a `data:` address, if it has one. */
+	icon?: string | null,
+};
+
+/**  A program the user can choose. */
+export type OpenProgram_Serialize = {
+	/**  File name such as `chrome.exe`. */
+	exe: string,
+	/**  What its maker calls it, such as "Google Chrome". */
+	name: string,
+	/**  Title of its window. Empty for a program that was picked as a file. */
+	title: string,
+	/**  Probably a game, judging by its folder. */
+	game: boolean,
+	/**  Its icon as a `data:` address, if it has one. */
+	icon: string | null,
 };
 
 /**  A parser diagnostic mapped to 1-based line/column for the editor. */

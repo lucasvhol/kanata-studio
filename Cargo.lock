@@ -2256,8 +2256,10 @@ dependencies = [
 name = "kanata-studio-runner"
 version = "0.2.0"
 dependencies = [
+ "base64 0.23.1",
  "kanata-tcp-protocol",
  "libc",
+ "png",
  "reqwest",
  "serde",
  "serde_json",

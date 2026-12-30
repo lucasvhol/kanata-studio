@@ -103,6 +103,10 @@ function applyIntent(p: Project, intent: Intent): void {
   }
 }
 
+/** Made up, because real icons belong to their makers. */
+const icon = (colour: string, path: string) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="${colour}"/><path d="${path}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`)}`;
+
 export function previewBackend(): Backend {
   let current = blank();
   let undo: Project[] = [];
@@ -222,14 +226,14 @@ export function previewBackend(): Backend {
     openPrograms: async () => {
       await new Promise((r) => setTimeout(r, 150));
       return [
-        { exe: 'cs2.exe', name: 'Counter-Strike 2', title: 'Counter-Strike 2', game: true },
-        { exe: 'FortniteClient-Win64-Shipping.exe', name: 'Fortnite', title: 'Fortnite', game: true },
-        { exe: 'chrome.exe', name: 'Google Chrome', title: 'New Tab - Google Chrome', game: false },
-        { exe: 'EXCEL.EXE', name: 'Microsoft Excel', title: 'Budget.xlsx - Excel', game: false },
-        { exe: 'WINWORD.EXE', name: 'Microsoft Word', title: 'Letter.docx - Word', game: false },
+        { exe: 'cs2.exe', name: 'Counter-Strike 2', title: 'Counter-Strike 2', game: true, icon: icon('#c2410c', 'M12 4v16M4 12h16') },
+        { exe: 'FortniteClient-Win64-Shipping.exe', name: 'Fortnite', title: 'Fortnite', game: true, icon: icon('#6d28d9', 'M8 5h9M8 5v14M8 12h7') },
+        { exe: 'chrome.exe', name: 'Google Chrome', title: 'New Tab - Google Chrome', game: false, icon: icon('#0f766e', 'M12 8a4 4 0 1 0 .01 0') },
+        { exe: 'EXCEL.EXE', name: 'Microsoft Excel', title: 'Budget.xlsx - Excel', game: false, icon: icon('#15803d', 'M7 7l10 10M17 7L7 17') },
+        { exe: 'WINWORD.EXE', name: 'Microsoft Word', title: 'Letter.docx - Word', game: false, icon: icon('#1d4ed8', 'M5 7l3 10 4-9 4 9 3-10') },
       ];
     },
-    pickProgram: async () => ({ exe: 'notepad.exe', name: 'Notepad', title: '', game: false }),
+    pickProgram: async () => ({ exe: 'notepad.exe', name: 'Notepad', title: '', game: false, icon: null }),
     version: async () => '0.1.0',
     wasUpdated: async () => false,
     checkUpdate: async () => ({

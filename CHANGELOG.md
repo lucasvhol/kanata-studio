@@ -9,6 +9,7 @@ Your keyboard can now work differently in some programs, for example with extra 
 ### New
 
 - **Different keys per app.** Choose one or more programs and what your keyboard does in them: use other keys, or turn kanata off. It switches by itself when you change windows. Turn it on in **Settings** or start it from **Explore**.
+- **Easy to choose.** Open programs are listed with their icon and window title, games first, and you can search the list.
 - **Only what you change is different.** All other keys work as usual in these programs, and you decide whether key combos work there too.
 - **Careful with games.** For games, the app suggests turning kanata off, because some online games do not allow changed keys. Kanata stops while the game is in front and starts again afterwards.
 

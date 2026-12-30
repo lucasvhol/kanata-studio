@@ -4,6 +4,10 @@
   import { t } from '../i18n/index.svelte';
   import { studio } from '../state.svelte';
   import { ui } from '../ui.svelte';
+  import ProgramIcon from './ProgramIcon.svelte';
+
+  /** More would push the text away. */
+  const MAX_ICONS = 3;
 
   let apps = $derived(studio.project?.apps ?? []);
 </script>
@@ -17,12 +21,22 @@
     <button class="btn" onclick={() => (ui.appOpen = -1)}><span aria-hidden="true">+</span> {t('apps.new')}</button>
   </div>
   {#if apps.length}
-    <ul class="mt-3 flex flex-wrap gap-2">
+    <ul class="mt-3 grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-3">
       {#each apps as a, i (a.name + i)}
+        {@const names = a.programs.map((p) => p.name).join(', ')}
         <li>
-          <button class="btn text-left" onclick={() => (ui.appOpen = i)}>
-            {a.name} <span aria-hidden="true">→</span>
-            <b>{a.keys.kind === 'off' ? t('apps.isOff') : t('apps.isLayer', { layer: a.keys.layer })}</b>
+          <button
+            class="flex h-full w-full cursor-pointer items-center gap-3 rounded-xl border-2 border-border-strong p-3 text-left text-sm hover:border-accent"
+            onclick={() => (ui.appOpen = i)}
+          >
+            <span class="flex shrink-0 -space-x-2">
+              {#each a.programs.slice(0, MAX_ICONS) as p (p.exe)}<ProgramIcon exe={p.exe} name={p.name} small={a.programs.length > 1} />{/each}
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block font-semibold break-words">{a.name}</span>
+              {#if names !== a.name}<span class="line-clamp-2 text-xs break-words text-muted">{names}</span>{/if}
+              <span class="mt-0.5 block text-xs text-accent">{a.keys.kind === 'off' ? t('apps.isOff') : t('apps.isLayer', { layer: a.keys.layer })}</span>
+            </span>
           </button>
         </li>
       {/each}

@@ -22,6 +22,8 @@ pub struct OpenProgram {
     pub title: String,
     /// Probably a game, judging by its folder.
     pub game: bool,
+    /// Its icon as a `data:` address, if it has one.
+    pub icon: Option<String>,
 }
 
 /// Folders where the big shops put games, in lower case.
@@ -44,6 +46,18 @@ const NOT_GAMES: &[&str] = &["\\epic games\\launcher\\", "\\riot games\\riot cli
 fn is_game(path: &str) -> bool {
     let path = path.to_lowercase().replace('/', "\\");
     GAME_FOLDERS.iter().any(|f| path.contains(f)) && !NOT_GAMES.iter().any(|f| path.contains(f))
+}
+
+/// Adds the title of the window. Many games only have a file name such as `cs2`,
+/// and their title says it better.
+#[cfg(any(windows, test))]
+fn with_title(mut program: OpenProgram, title: String) -> OpenProgram {
+    let file = program.exe.rsplit_once('.').map_or(program.exe.as_str(), |(stem, _)| stem);
+    if program.game && program.name.eq_ignore_ascii_case(file) && !title.trim().is_empty() {
+        title.trim().clone_into(&mut program.name);
+    }
+    program.title = title;
+    program
 }
 
 #[cfg(not(windows))]
@@ -84,6 +98,10 @@ mod os {
     use windows_sys::core::BOOL;
     use windows_sys::Win32::Foundation::{CloseHandle, HWND, INVALID_HANDLE_VALUE, LPARAM};
     use windows_sys::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
+    use windows_sys::Win32::Graphics::Gdi::{
+        DeleteObject, GetDC, GetDIBits, ReleaseDC, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS, HBITMAP,
+        HDC,
+    };
     use windows_sys::Win32::Storage::FileSystem::{
         GetFileVersionInfoSizeW, GetFileVersionInfoW, VerQueryValueW,
     };
@@ -95,11 +113,12 @@ mod os {
     };
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        EnumChildWindows, EnumWindows, GetForegroundWindow, GetWindowLongW, GetWindowTextW,
-        GetWindowThreadProcessId, IsWindowVisible, GWL_EXSTYLE, WS_EX_TOOLWINDOW,
+        DestroyIcon, EnumChildWindows, EnumWindows, GetForegroundWindow, GetIconInfo, GetShellWindow,
+        GetWindowLongW, GetWindowTextW, GetWindowThreadProcessId, IsWindowVisible, PrivateExtractIconsW,
+        GWL_EXSTYLE, HICON, ICONINFO, WS_EX_TOOLWINDOW,
     };
 
-    use super::{is_game, OpenProgram};
+    use super::{is_game, with_title, OpenProgram};
 
     /// Apps from the Microsoft Store live inside a window of this program.
     const STORE_FRAME: &str = "applicationframehost.exe";
@@ -247,6 +266,92 @@ mod os {
         }
     }
 
+    /// Sharp on screens with a scale of up to 160%.
+    const ICON_SIZE: i32 = 64;
+    const ICON_PIXELS: usize = (ICON_SIZE * ICON_SIZE) as usize;
+
+    /// Colours of a picture as blue, green, red and alpha, from the top.
+    fn pixels(screen: HDC, picture: HBITMAP) -> Option<Vec<u8>> {
+        let mut bytes = vec![0u8; ICON_PIXELS * 4];
+        // SAFETY: the header asks for exactly as many bytes as there are.
+        let lines = unsafe {
+            let mut info: BITMAPINFO = std::mem::zeroed();
+            info.bmiHeader = BITMAPINFOHEADER {
+                biSize: u32::try_from(size_of::<BITMAPINFOHEADER>()).ok()?,
+                biWidth: ICON_SIZE,
+                biHeight: -ICON_SIZE,
+                biPlanes: 1,
+                biBitCount: 32,
+                biCompression: BI_RGB,
+                ..std::mem::zeroed()
+            };
+            GetDIBits(
+                screen,
+                picture,
+                0,
+                ICON_SIZE.unsigned_abs(),
+                bytes.as_mut_ptr().cast(),
+                &raw mut info,
+                DIB_RGB_COLORS,
+            )
+        };
+        (lines == ICON_SIZE).then_some(bytes)
+    }
+
+    fn icon_pixels(icon: HICON) -> Option<Vec<u8>> {
+        // SAFETY: both pictures belong to us after `GetIconInfo` and are
+        // deleted, as is the screen that is only needed for the conversion.
+        let (colour, mask) = unsafe {
+            let mut info: ICONINFO = std::mem::zeroed();
+            if GetIconInfo(icon, &raw mut info) == 0 {
+                return None;
+            }
+            let screen = GetDC(null_mut());
+            let result = (pixels(screen, info.hbmColor), pixels(screen, info.hbmMask));
+            ReleaseDC(null_mut(), screen);
+            DeleteObject(info.hbmColor);
+            DeleteObject(info.hbmMask);
+            result
+        };
+        let mut rgba = colour?;
+        // Old icons have no alpha. What is black in the mask is visible.
+        let old = rgba.chunks_exact(4).all(|p| p[3] == 0);
+        let mask = mask.filter(|_| old);
+        for (i, p) in rgba.chunks_exact_mut(4).enumerate() {
+            p.swap(0, 2);
+            if let Some(mask) = &mask {
+                p[3] = if mask[i * 4] == 0 { 255 } else { 0 };
+            }
+        }
+        rgba.chunks_exact(4).any(|p| p[3] != 0).then_some(rgba)
+    }
+
+    fn icon_of(path: &Path) -> Option<String> {
+        use base64::prelude::{Engine as _, BASE64_STANDARD};
+
+        let path = wide(path.as_os_str());
+        let mut icon: HICON = null_mut();
+        let mut id = 0;
+        // SAFETY: room for one icon is given and one is asked for.
+        let found = unsafe {
+            PrivateExtractIconsW(path.as_ptr(), 0, ICON_SIZE, ICON_SIZE, &raw mut icon, &raw mut id, 1, 0)
+        };
+        if found != 1 || icon.is_null() {
+            return None;
+        }
+        let rgba = icon_pixels(icon);
+        // SAFETY: the icon was made for us above and is not used again.
+        unsafe { DestroyIcon(icon) };
+
+        let mut file = Vec::new();
+        let size = ICON_SIZE.unsigned_abs();
+        let mut png = png::Encoder::new(&mut file, size, size);
+        png.set_color(png::ColorType::Rgba);
+        png.set_depth(png::BitDepth::Eight);
+        png.write_header().ok()?.write_image_data(&rgba?).ok()?;
+        Some(format!("data:image/png;base64,{}", BASE64_STANDARD.encode(file)))
+    }
+
     #[must_use]
     pub fn describe(path: &Path) -> Option<OpenProgram> {
         let exe = file_name(path);
@@ -255,6 +360,7 @@ mod os {
             name: description(path).unwrap_or(stem),
             title: String::new(),
             game: is_game(&path.to_string_lossy()),
+            icon: icon_of(path),
             exe,
         })
     }
@@ -267,7 +373,9 @@ mod os {
         let mut cloaked = 0u32;
         // SAFETY: only reads from a window; `cloaked` has the size given.
         unsafe {
-            IsWindowVisible(window) != 0
+            // The desktop is a window too.
+            window != GetShellWindow()
+                && IsWindowVisible(window) != 0
                 && i64::from(GetWindowLongW(window, GWL_EXSTYLE)) & i64::from(WS_EX_TOOLWINDOW) == 0
                 && (DwmGetWindowAttribute(window, CLOAKED, (&raw mut cloaked).cast(), 4) != 0
                     || cloaked == 0)
@@ -312,12 +420,13 @@ mod os {
                     name: title.clone(),
                     title: String::new(),
                     game: false,
+                    icon: None,
                     exe,
                 })
             });
             if let Some(p) = program {
                 // Windows come in front to back, so the first title is the latest.
-                found.entry(p.exe.to_lowercase()).or_insert(OpenProgram { title, ..p });
+                found.entry(p.exe.to_lowercase()).or_insert_with(|| with_title(p, title));
             }
         }
         let mut programs: Vec<_> = found.into_values().collect();
@@ -350,6 +459,28 @@ mod tests {
         }
     }
 
+    #[test]
+    fn a_game_without_a_proper_name_is_called_like_its_window() {
+        let named = |name: &str, game, title: &str| {
+            let p = OpenProgram {
+                exe: "cs2.exe".into(),
+                name: name.into(),
+                title: String::new(),
+                game,
+                icon: None,
+            };
+            let p = with_title(p, title.into());
+            assert_eq!(p.title, title);
+            p.name
+        };
+        assert_eq!(named("cs2", true, "Counter-Strike 2"), "Counter-Strike 2");
+        assert_eq!(named("CS2", true, " Counter-Strike 2 "), "Counter-Strike 2");
+        assert_eq!(named("Counter-Strike", true, "Loading"), "Counter-Strike");
+        assert_eq!(named("cs2", true, " "), "cs2");
+        // Elsewhere the title is often a document or a web page.
+        assert_eq!(named("cs2", false, "Letter"), "cs2");
+    }
+
     #[cfg(windows)]
     #[test]
     fn programs_have_the_name_from_their_properties() {
@@ -357,6 +488,9 @@ mod tests {
         let cmd = describe(&std::path::Path::new(&windows).join(r"System32\cmd.exe")).unwrap();
         assert_eq!(cmd.exe, "cmd.exe");
         assert_ne!(cmd.name, "cmd", "the description is missing");
+        let icon = cmd.icon.expect("an icon");
+        // Every PNG starts like this, and an empty picture would be smaller.
+        assert!(icon.starts_with("data:image/png;base64,iVBORw0KGgo") && icon.len() > 500, "{}", icon.len());
         let test = describe(&std::env::current_exe().unwrap()).unwrap();
         assert!(test.exe.starts_with(&test.name), "{test:?}");
     }
