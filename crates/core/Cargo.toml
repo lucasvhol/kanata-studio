@@ -20,4 +20,6 @@ thiserror.workspace = true
 
 [dev-dependencies]
 insta = "1"
+# The key engine inside kanata, to press keys in tests.
+kanata-keyberon = "=1.1130.0"
 serde_json.workspace = true

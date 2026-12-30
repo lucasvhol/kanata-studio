@@ -15,6 +15,7 @@ function blank(layouts: string[] = ['ansi_tkl', 'mouse_5btn']): Project {
     aliases: {},
     combos: [],
     extra: '',
+    apps: [],
     layers: [{ name: 'base', color: null, map: {} }],
   };
 }
@@ -28,6 +29,7 @@ const DEFAULT_SETTINGS: Settings = {
   launchAtLogin: false,
   closeToTray: true,
   followActiveLayer: true,
+  perApp: false,
   checkUpdates: false,
 };
 
@@ -62,10 +64,12 @@ function applyIntent(p: Project, intent: Intent): void {
     case 'remove-layer':
       if (p.layers[0]?.name === layer(intent.name).name) throw editError('cannot-remove-base');
       p.layers = p.layers.filter((l) => l.name !== intent.name);
+      p.apps = p.apps.filter((a) => a.keys.kind !== 'layer' || a.keys.layer !== intent.name);
       break;
     case 'rename-layer':
       checkName(intent.to);
       layer(intent.from).name = intent.to;
+      for (const { keys } of p.apps) if (keys.kind === 'layer' && keys.layer === intent.from) keys.layer = intent.to;
       break;
     case 'set-layer-color':
       layer(intent.name).color = intent.color ?? null;
@@ -84,6 +88,9 @@ function applyIntent(p: Project, intent: Intent): void {
       p.combos = intent.combos as Project['combos'];
       break;
     }
+    case 'set-apps':
+      p.apps = intent.apps as Project['apps'];
+      break;
     case 'set-extra':
       p.extra = intent.text;
       break;
@@ -210,6 +217,19 @@ export function previewBackend(): Backend {
     },
     openKanataDownloads: async () => log('would open the download page'),
     openKanataGuide: async () => log('would open the kanata guide'),
+    frontApp: async () => null,
+    onFrontApp: async () => () => {},
+    openPrograms: async () => {
+      await new Promise((r) => setTimeout(r, 150));
+      return [
+        { exe: 'cs2.exe', name: 'Counter-Strike 2', title: 'Counter-Strike 2', game: true },
+        { exe: 'FortniteClient-Win64-Shipping.exe', name: 'Fortnite', title: 'Fortnite', game: true },
+        { exe: 'chrome.exe', name: 'Google Chrome', title: 'New Tab - Google Chrome', game: false },
+        { exe: 'EXCEL.EXE', name: 'Microsoft Excel', title: 'Budget.xlsx - Excel', game: false },
+        { exe: 'WINWORD.EXE', name: 'Microsoft Word', title: 'Letter.docx - Word', game: false },
+      ];
+    },
+    pickProgram: async () => ({ exe: 'notepad.exe', name: 'Notepad', title: '', game: false }),
     version: async () => '0.1.0',
     wasUpdated: async () => false,
     checkUpdate: async () => ({

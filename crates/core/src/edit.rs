@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
 
-use crate::model::{Action, Combo, KeyName, Layer, Project};
+use crate::model::{Action, AppKeys, AppProfile, Combo, KeyName, Layer, Project};
 use crate::validate::is_known_key;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -44,6 +44,10 @@ pub enum Intent {
     SetCombos {
         combos: Vec<Combo>,
     },
+    /// Replace the list of programs with keys of their own.
+    SetApps {
+        apps: Vec<AppProfile>,
+    },
     /// Replace the user's own `.kbd` code.
     SetExtra {
         text: String,
@@ -76,6 +80,10 @@ pub enum EditError {
     ComboTooSmall,
     #[error("the keys `{0}` are already a combo")]
     DuplicateCombo(String),
+    #[error("a name and at least one program are needed")]
+    IncompleteApp,
+    #[error("`{0}` is already used by another entry")]
+    DuplicateProgram(String),
 }
 
 fn valid_layer_name(name: &str) -> bool {
@@ -215,6 +223,27 @@ fn check_combos(combos: &[Combo]) -> Result<(), EditError> {
     Ok(())
 }
 
+fn check_apps(p: &Project, apps: &[AppProfile]) -> Result<(), EditError> {
+    let mut seen = BTreeSet::new();
+    for app in apps {
+        if app.name.trim().is_empty() || app.programs.is_empty() || app.programs.iter().any(|x| x.exe.is_empty()) {
+            return Err(EditError::IncompleteApp);
+        }
+        if let Some(layer) = app.layer() {
+            // The first layer is what every other program gets.
+            if !p.layers.iter().skip(1).any(|l| l.name == layer) {
+                return Err(EditError::UnknownLayer(layer.to_owned()));
+            }
+        }
+        for x in &app.programs {
+            if !seen.insert(x.exe.to_lowercase()) {
+                return Err(EditError::DuplicateProgram(x.name.clone()));
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Apply one intent.
 ///
 /// # Errors
@@ -266,6 +295,8 @@ pub fn apply(p: &mut Project, intent: Intent) -> Result<(), EditError> {
             // Dangling references would make kanata reject the config.
             for_each_action(p, |a| clear_refs(a, &name));
             p.extra = map_layer_in_text(&p.extra, &name, None);
+            // Without its keys, there is nothing left to do in these programs.
+            p.apps.retain(|a| a.layer() != Some(&name));
         }
         Intent::RenameLayer { from, to } => {
             if !valid_layer_name(&to) {
@@ -277,6 +308,13 @@ pub fn apply(p: &mut Project, intent: Intent) -> Result<(), EditError> {
             to.clone_into(&mut layer_mut(p, &from)?.name);
             for_each_action(p, |a| rename_refs(a, &from, &to));
             p.extra = map_layer_in_text(&p.extra, &from, Some(&to));
+            for app in &mut p.apps {
+                if let AppKeys::Layer { layer, .. } = &mut app.keys {
+                    if *layer == from {
+                        layer.clone_from(&to);
+                    }
+                }
+            }
         }
         Intent::SetLayerColor { name, color } => layer_mut(p, &name)?.color = color,
         Intent::SetLayouts { layouts } => p.layouts = layouts,
@@ -289,6 +327,10 @@ pub fn apply(p: &mut Project, intent: Intent) -> Result<(), EditError> {
                 }
             }
             p.combos = combos;
+        }
+        Intent::SetApps { apps } => {
+            check_apps(p, &apps)?;
+            p.apps = apps;
         }
         Intent::SetExtra { text } => p.extra = text,
         Intent::SetOptions { options } => p.defcfg = options,
@@ -306,6 +348,7 @@ pub fn apply(p: &mut Project, intent: Intent) -> Result<(), EditError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::model::AppProgram;
 
     #[test]
     fn setting_a_new_key_extends_defsrc() {
@@ -414,6 +457,47 @@ mod tests {
             set(vec![combo(&["j", "k"]), combo(&["k", "j"])]),
             Err(EditError::DuplicateCombo("k + j".into()))
         );
+    }
+
+    fn app(exe: &str, layer: Option<&str>) -> AppProfile {
+        AppProfile {
+            name: "Work".into(),
+            programs: vec![AppProgram {
+                exe: exe.into(),
+                name: exe.into(),
+                game: false,
+            }],
+            keys: layer.map_or(AppKeys::Off, |l| AppKeys::Layer {
+                layer: l.into(),
+                combos: true,
+            }),
+        }
+    }
+
+    #[test]
+    fn apps_are_checked() {
+        let set = |apps| apply(&mut Project::starter(), Intent::SetApps { apps });
+        assert_eq!(set(vec![app("a.exe", Some("nav")), app("b.exe", Some("nav")), app("c.exe", None)]), Ok(()));
+        assert_eq!(set(vec![app("a.exe", Some("nope"))]), Err(EditError::UnknownLayer("nope".into())));
+        assert_eq!(set(vec![app("a.exe", Some("base"))]), Err(EditError::UnknownLayer("base".into())));
+        assert_eq!(
+            set(vec![app("a.exe", None), app("A.EXE", Some("nav"))]),
+            Err(EditError::DuplicateProgram("A.EXE".into()))
+        );
+        assert_eq!(set(vec![app("", None)]), Err(EditError::IncompleteApp));
+        assert_eq!(set(vec![AppProfile { name: " ".into(), ..app("a.exe", None) }]), Err(EditError::IncompleteApp));
+        assert_eq!(set(vec![AppProfile { programs: vec![], ..app("a.exe", None) }]), Err(EditError::IncompleteApp));
+    }
+
+    #[test]
+    fn apps_follow_their_layer() {
+        let mut p = Project::starter();
+        let apps = vec![app("a.exe", Some("nav")), app("b.exe", None)];
+        apply(&mut p, Intent::SetApps { apps }).unwrap();
+        apply(&mut p, Intent::RenameLayer { from: "nav".into(), to: "work".into() }).unwrap();
+        assert_eq!(p.apps, [app("a.exe", Some("work")), app("b.exe", None)]);
+        apply(&mut p, Intent::RemoveLayer { name: "work".into() }).unwrap();
+        assert_eq!(p.apps, [app("b.exe", None)]);
     }
 
     #[test]

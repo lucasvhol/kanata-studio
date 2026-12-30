@@ -29,6 +29,74 @@ pub struct Project {
     /// The user's own top-level `.kbd` code, added to the end of the file.
     #[serde(default)]
     pub extra: String,
+    /// Programs in which the keyboard works differently. Kanata itself knows
+    /// nothing about programs, so the app acts on these.
+    #[serde(default)]
+    pub apps: Vec<AppProfile>,
+}
+
+/// What happens while one of some programs is in front.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+#[serde(rename_all = "camelCase")]
+pub struct AppProfile {
+    /// Free text for people, such as "Games".
+    pub name: String,
+    pub programs: Vec<AppProgram>,
+    pub keys: AppKeys,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+#[serde(rename_all = "camelCase")]
+pub struct AppProgram {
+    /// File name such as `chrome.exe`. Not the path, because updates move
+    /// programs around.
+    pub exe: String,
+    /// What people call it, such as "Google Chrome".
+    pub name: String,
+    /// Probably a game, whose rules may not allow changed keys.
+    #[serde(default)]
+    pub game: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+#[serde(tag = "kind", rename_all = "kebab-case")]
+pub enum AppKeys {
+    /// This layer takes the place of the first one. Keys it does not change
+    /// work as on the first one.
+    Layer {
+        layer: String,
+        /// Whether key combos work there as well.
+        combos: bool,
+    },
+    /// Kanata does not run at all.
+    Off,
+}
+
+impl AppProfile {
+    /// The layer it uses, if any.
+    #[must_use]
+    pub fn layer(&self) -> Option<&str> {
+        match &self.keys {
+            AppKeys::Layer { layer, .. } => Some(layer),
+            AppKeys::Off => None,
+        }
+    }
+
+    /// `exe` is the file name of a program, in any case.
+    #[must_use]
+    pub fn matches(&self, exe: &str) -> bool {
+        self.programs.iter().any(|p| p.same_file(exe))
+    }
+}
+
+impl AppProgram {
+    #[must_use]
+    pub fn same_file(&self, exe: &str) -> bool {
+        self.exe.to_lowercase() == exe.to_lowercase()
+    }
 }
 
 /// Several keys pressed at the same moment that do something of their own.
@@ -146,6 +214,7 @@ impl Project {
             aliases: BTreeMap::new(),
             combos: Vec::new(),
             extra: String::new(),
+            apps: Vec::new(),
         }
     }
 
@@ -203,6 +272,7 @@ impl Project {
             aliases,
             combos: Vec::new(),
             extra: String::new(),
+            apps: Vec::new(),
         }
     }
 }

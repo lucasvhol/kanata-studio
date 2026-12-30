@@ -85,6 +85,26 @@
         {/each}
       </section>
 
+      {#if os === 'windows'}
+        <section class="space-y-3">
+          <h3 class="heading">{t('apps.title')}</h3>
+          <label class="flex cursor-pointer gap-2.5 text-sm">
+            <input
+              type="checkbox"
+              class="mt-0.5 size-4 accent-[var(--accent)]"
+              checked={runner.settings?.perApp ?? false}
+              disabled={!runner.settings}
+              aria-describedby="per-app-hint"
+              onchange={(e) => runner.set({ perApp: e.currentTarget.checked })}
+            />
+            <span
+              ><span class="block font-medium">{t('settings.perApp')}</span>
+              <span id="per-app-hint" class="block text-xs text-muted">{t('settings.perAppHint')}</span></span
+            >
+          </label>
+        </section>
+      {/if}
+
       {#if updates.supported}
         <section class="space-y-3">
           <h3 class="heading">{t('settings.updates')}</h3>
