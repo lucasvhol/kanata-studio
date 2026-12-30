@@ -29,6 +29,7 @@ fn same_config(a: &Project, b: &Project) -> bool {
         aliases,
         combos,
         extra,
+        apps,
     } = a;
     *defcfg == b.defcfg
         && *src == b.src
@@ -36,6 +37,7 @@ fn same_config(a: &Project, b: &Project) -> bool {
         && *aliases == b.aliases
         && *combos == b.combos
         && *extra == b.extra
+        && *apps == b.apps
 }
 
 impl History {
@@ -53,6 +55,12 @@ impl History {
     #[must_use]
     pub const fn project(&self) -> &Project {
         &self.current
+    }
+
+    /// What kanata uses, without the edits since the last save.
+    #[must_use]
+    pub const fn saved(&self) -> &Project {
+        &self.saved
     }
 
     #[must_use]

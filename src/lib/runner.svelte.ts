@@ -2,7 +2,8 @@ import { backend } from './api';
 import { t } from './i18n/index.svelte';
 import { studio } from './state.svelte';
 import { ui } from './ui.svelte';
-import type { KanataInfo, LogLine, RunnerState, Settings } from './types';
+import { appsUsing } from './layers';
+import type { FrontApp, KanataInfo, LogLine, RunnerState, Settings } from './types';
 
 const MAX_LOG = 1000;
 
@@ -17,6 +18,8 @@ class Runner {
   logs = $state<LogLine[]>([]);
   settings = $state<Settings | null>(null);
   kanata = $state<KanataInfo | null>(null);
+  /** The program in front, if it has keys of its own. */
+  frontApp = $state<FrontApp | null>(null);
   busy = $state(false);
   /** Percent of a running kanata download. */
   download = $state<number | null>(null);
@@ -51,6 +54,8 @@ class Runner {
     this.logs = snap.logs;
     this.settings = await backend.settings();
     void this.detect();
+    await backend.onFrontApp((app) => (this.frontApp = app));
+    this.frontApp = await backend.frontApp();
     await backend.onDownloadProgress((percent) => {
       if (this.download !== null) this.download = percent;
     });
@@ -60,9 +65,14 @@ class Runner {
   #setState(s: RunnerState) {
     const prevLayer = this.state.activeLayer;
     this.state = s;
-    // Follow kanata's active layer in the editor.
+    // Follow kanata's active layer in the editor. Not when kanata has only just
+    // started, and not the layers that belong to programs: changing windows
+    // would leave the layer that is being edited.
+    const ofApp = (layer: string | null) => !!layer && !!studio.project && appsUsing(studio.project, layer).length > 0;
+    if (this.frontApp || ofApp(s.activeLayer) || ofApp(prevLayer)) return;
     if (
       this.settings?.followActiveLayer &&
+      prevLayer &&
       s.activeLayer &&
       s.activeLayer !== prevLayer &&
       studio.project?.layers.some((l) => l.name === s.activeLayer)

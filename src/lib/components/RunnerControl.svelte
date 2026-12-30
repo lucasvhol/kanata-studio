@@ -8,7 +8,7 @@
   let label = $derived.by(() => {
     switch (status.state) {
       case 'stopped':
-        return t('runner.stopped');
+        return runner.frontApp?.paused ? t('runner.offIn', { name: runner.frontApp.name }) : t('runner.stopped');
       case 'starting':
         return runner.state.mode === 'external' ? t('runner.waiting') : t('runner.starting');
       case 'running':

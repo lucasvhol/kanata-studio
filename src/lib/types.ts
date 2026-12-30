@@ -4,12 +4,16 @@
  */
 import type {
   Action_Serialize,
+  AppProfile_Serialize,
+  AppProgram_Serialize,
   Combo_Serialize,
+  FrontApp as GenFrontApp,
   Intent_Deserialize,
   KanataInfo_Serialize,
   Layer_Serialize,
   LogLine as GenLogLine,
   Mod as GenMod,
+  OpenProgram_Serialize,
   Problem_Serialize,
   Project_Serialize,
   RunnerEvent_Serialize,
@@ -24,6 +28,10 @@ import type {
 } from './bindings';
 
 export type UpdateInfo = GenUpdateInfo;
+export type AppProfile = AppProfile_Serialize;
+export type AppProgram = AppProgram_Serialize;
+export type FrontApp = GenFrontApp;
+export type OpenProgram = OpenProgram_Serialize;
 export type Action = Action_Serialize;
 export type Combo = Combo_Serialize;
 export type Intent = Intent_Deserialize;

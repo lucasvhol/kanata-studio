@@ -4,6 +4,7 @@
 
 mod commands;
 mod language;
+mod per_app;
 mod settings;
 mod storage;
 mod tray;
@@ -32,6 +33,8 @@ pub struct AppState {
     pub supervisor: Supervisor,
     /// This is the first start after an update.
     pub updated: AtomicBool,
+    /// The program in front, if it has keys of its own.
+    pub front_app: Mutex<Option<per_app::FrontApp>>,
 }
 
 /// Runner updates pushed to the frontend.
@@ -71,9 +74,12 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             commands::check_update,
             commands::install_update,
             commands::was_updated,
+            commands::get_front_app,
+            commands::open_programs,
+            commands::pick_program,
             commands::set_language,
         ])
-        .events(collect_events![RunnerEventMsg, DownloadProgress])
+        .events(collect_events![RunnerEventMsg, DownloadProgress, per_app::FrontAppChanged])
 }
 
 pub(crate) fn show_main(app: &AppHandle) {
@@ -178,11 +184,13 @@ pub fn run() {
                 language: Mutex::new(Language::default()),
                 supervisor: supervisor.clone(),
                 updated: AtomicBool::new(updated.is_some()),
+                front_app: Mutex::new(None),
             });
             app.manage(update::Pending::default());
             tray::build(&handle)?;
             tray::update(&handle, &supervisor.state());
             forward_runner_events(&handle, &supervisor);
+            per_app::spawn(handle.clone());
             open_main_window(&handle)?;
 
             // An update passes the old arguments on, but whoever clicked "Update"

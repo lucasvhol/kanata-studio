@@ -54,6 +54,12 @@ export const commands = {
 	installUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<null>("install_update", undefined, options),
 	/** Whether this is the first start after an update. Only true once. */
 	wasUpdated: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("was_updated", undefined, options),
+	/** The program in front, if it has keys of its own. */
+	getFrontApp: (options?: InvokeOptions) => __TAURI_INVOKE<FrontApp | null>("get_front_app", undefined, options),
+	/** Programs with a window, to choose from. */
+	openPrograms: (options?: InvokeOptions) => __TAURI_INVOKE<OpenProgram_Serialize[]>("open_programs", undefined, options),
+	/** Let the user choose a program that is not open. `None` when cancelled. */
+	pickProgram: (options?: InvokeOptions) => __TAURI_INVOKE<OpenProgram_Serialize | null>("pick_program", undefined, options),
 	/**
 	 * Language for the tray and native dialogs. The frontend owns the choice and
 	 * sends it on every start, so it is not stored here.
@@ -64,6 +70,7 @@ export const commands = {
 /** Events */
 export const events = {
 	downloadProgress: makeEvent<DownloadProgress, DownloadProgress>("download-progress"),
+	frontAppChanged: makeEvent<FrontAppChanged_Serialize, FrontAppChanged_Deserialize>("front-app-changed"),
 	runnerEventMsg: makeEvent<RunnerEventMsg_Serialize, RunnerEventMsg_Deserialize>("runner-event-msg"),
 };
 
@@ -118,6 +125,62 @@ export type Action_Serialize =
 /**  Escape hatch for anything the GUI cannot model. Rendered verbatim. */
 { kind: "raw"; text: string };
 
+export type AppKeys = 
+/**
+ *  This layer takes the place of the first one. Keys it does not change
+ *  work as on the first one.
+ */
+{ kind: "layer"; layer: string; 
+/**  Whether key combos work there as well. */
+combos: boolean } | 
+/**  Kanata does not run at all. */
+{ kind: "off" };
+
+/**  What happens while one of some programs is in front. */
+export type AppProfile = AppProfile_Serialize | AppProfile_Deserialize;
+
+/**  What happens while one of some programs is in front. */
+export type AppProfile_Deserialize = {
+	/**  Free text for people, such as "Games". */
+	name: string,
+	programs: AppProgram_Deserialize[],
+	keys: AppKeys,
+};
+
+/**  What happens while one of some programs is in front. */
+export type AppProfile_Serialize = {
+	/**  Free text for people, such as "Games". */
+	name: string,
+	programs: AppProgram_Serialize[],
+	keys: AppKeys,
+};
+
+export type AppProgram = AppProgram_Serialize | AppProgram_Deserialize;
+
+export type AppProgram_Deserialize = {
+	/**
+	 *  File name such as `chrome.exe`. Not the path, because updates move
+	 *  programs around.
+	 */
+	exe: string,
+	/**  What people call it, such as "Google Chrome". */
+	name: string,
+	/**  Probably a game, whose rules may not allow changed keys. */
+	game?: boolean,
+};
+
+export type AppProgram_Serialize = {
+	/**
+	 *  File name such as `chrome.exe`. Not the path, because updates move
+	 *  programs around.
+	 */
+	exe: string,
+	/**  What people call it, such as "Google Chrome". */
+	name: string,
+	/**  Probably a game, whose rules may not allow changed keys. */
+	game: boolean,
+};
+
 /**
  *  Several keys pressed at the same moment that do something of their own.
  *  Works on every layer (`defchordsv2`).
@@ -151,7 +214,7 @@ export type CommandError = { kind: "edit"; detail: EditError } | { kind: "runner
 /**  Whole percents of the running download: kanata, or an update of this app. */
 export type DownloadProgress = number;
 
-export type EditError = { kind: "unknown-layer"; detail: string } | { kind: "duplicate-layer"; detail: string } | { kind: "invalid-layer-name"; detail: string } | { kind: "unknown-key"; detail: string } | { kind: "cannot-remove-base" } | { kind: "combo-too-small" } | { kind: "duplicate-combo"; detail: string };
+export type EditError = { kind: "unknown-layer"; detail: string } | { kind: "duplicate-layer"; detail: string } | { kind: "invalid-layer-name"; detail: string } | { kind: "unknown-key"; detail: string } | { kind: "cannot-remove-base" } | { kind: "combo-too-small" } | { kind: "duplicate-combo"; detail: string } | { kind: "incomplete-app" } | { kind: "duplicate-program"; detail: string };
 
 export type FailureCause = 
 /**  Another program, usually a leftover kanata, holds the TCP port. */
@@ -162,6 +225,20 @@ export type FailureCause =
 "keeps-exiting" | 
 /**  The chosen way to run kanata does not exist on this OS. */
 "unsupported";
+
+/**  The entry whose program is in front, for the window and the tray. */
+export type FrontApp = {
+	/**  Name of the entry, such as "Games". */
+	name: string,
+	/**  Kanata was turned off for it and comes back afterwards. */
+	paused: boolean,
+};
+
+export type FrontAppChanged = FrontAppChanged_Serialize | FrontAppChanged_Deserialize;
+
+export type FrontAppChanged_Deserialize = FrontApp | null;
+
+export type FrontAppChanged_Serialize = FrontApp | null;
 
 export type Intent = Intent_Serialize | Intent_Deserialize;
 
@@ -179,6 +256,8 @@ export type Intent_Deserialize =
 { kind: "set-layouts"; layouts: string[] } | 
 /**  Replace the list of key combos. */
 { kind: "set-combos"; combos: Combo_Deserialize[] } | 
+/**  Replace the list of programs with keys of their own. */
+{ kind: "set-apps"; apps: AppProfile_Deserialize[] } | 
 /**  Replace the user's own `.kbd` code. */
 { kind: "set-extra"; text: string } | 
 /**  Replace the `defcfg` entries. */
@@ -200,6 +279,8 @@ export type Intent_Serialize =
 { kind: "set-layouts"; layouts: string[] } | 
 /**  Replace the list of key combos. */
 { kind: "set-combos"; combos: Combo_Serialize[] } | 
+/**  Replace the list of programs with keys of their own. */
+{ kind: "set-apps"; apps: AppProfile_Serialize[] } | 
 /**  Replace the user's own `.kbd` code. */
 { kind: "set-extra"; text: string } | 
 /**  Replace the `defcfg` entries. */
@@ -254,6 +335,37 @@ export type LogStream = "stdout" | "stderr" |
 
 export type Mod = "ctrl" | "shift" | "alt" | "altgr" | "meta";
 
+/**  A program the user can choose. */
+export type OpenProgram = OpenProgram_Serialize | OpenProgram_Deserialize;
+
+/**  A program the user can choose. */
+export type OpenProgram_Deserialize = {
+	/**  File name such as `chrome.exe`. */
+	exe: string,
+	/**  What its maker calls it, such as "Google Chrome". */
+	name: string,
+	/**  Title of its window. Empty for a program that was picked as a file. */
+	title: string,
+	/**  Probably a game, judging by its folder. */
+	game: boolean,
+	/**  Its icon as a `data:` address, if it has one. */
+	icon?: string | null,
+};
+
+/**  A program the user can choose. */
+export type OpenProgram_Serialize = {
+	/**  File name such as `chrome.exe`. */
+	exe: string,
+	/**  What its maker calls it, such as "Google Chrome". */
+	name: string,
+	/**  Title of its window. Empty for a program that was picked as a file. */
+	title: string,
+	/**  Probably a game, judging by its folder. */
+	game: boolean,
+	/**  Its icon as a `data:` address, if it has one. */
+	icon: string | null,
+};
+
 /**  A parser diagnostic mapped to 1-based line/column for the editor. */
 export type Problem = Problem_Serialize | Problem_Deserialize;
 
@@ -292,6 +404,11 @@ export type Project_Deserialize = {
 	combos?: Combo_Deserialize[],
 	/**  The user's own top-level `.kbd` code, added to the end of the file. */
 	extra?: string,
+	/**
+	 *  Programs in which the keyboard works differently. Kanata itself knows
+	 *  nothing about programs, so the app acts on these.
+	 */
+	apps?: AppProfile_Deserialize[],
 };
 
 export type Project_Serialize = {
@@ -307,6 +424,11 @@ export type Project_Serialize = {
 	combos: Combo_Serialize[],
 	/**  The user's own top-level `.kbd` code, added to the end of the file. */
 	extra: string,
+	/**
+	 *  Programs in which the keyboard works differently. Kanata itself knows
+	 *  nothing about programs, so the app acts on these.
+	 */
+	apps: AppProfile_Serialize[],
 };
 
 export type ReloadOutcome = 
@@ -435,6 +557,8 @@ export type Settings_Deserialize = {
 	closeToTray?: boolean,
 	/**  Switch the editor to the layer kanata reports as active. */
 	followActiveLayer?: boolean,
+	/**  Act on the programs in the project (`Project::apps`). */
+	perApp?: boolean,
 	/**  Look for a new version of this app once a day. */
 	checkUpdates?: boolean,
 };
@@ -459,6 +583,8 @@ export type Settings_Serialize = {
 	closeToTray: boolean,
 	/**  Switch the editor to the layer kanata reports as active. */
 	followActiveLayer: boolean,
+	/**  Act on the programs in the project (`Project::apps`). */
+	perApp: boolean,
 	/**  Look for a new version of this app once a day. */
 	checkUpdates: boolean,
 };

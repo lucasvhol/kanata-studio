@@ -4,7 +4,8 @@
 //! own process. This crate starts, stops and restarts it (hidden, no console
 //! window), and follows its TCP server for the active layer and reloads.
 
-// Unsafe is denied everywhere except `orphan` and `arch`, which need OS calls.
+// Unsafe is denied everywhere except `orphan`, `arch` and `programs`, which
+// need OS calls.
 #![deny(unsafe_code)]
 #![warn(clippy::pedantic)]
 #![allow(clippy::missing_errors_doc)]
@@ -13,6 +14,7 @@ mod arch;
 pub mod download;
 mod orphan;
 mod process;
+pub mod programs;
 mod supervisor;
 pub mod systemd;
 mod tcp;

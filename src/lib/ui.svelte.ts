@@ -69,6 +69,8 @@ class Ui {
   updateOpen = $state(false);
   /** The combo being edited: its place in the list, or -1 for a new one. */
   comboOpen = $state<number | null>(null);
+  /** The same for the programs with keys of their own. */
+  appOpen = $state<number | null>(null);
   /** Chosen in the overview: the key settings open here once a key is selected. */
   wanted = $state<Wanted | null>(null);
 

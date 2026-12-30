@@ -124,7 +124,10 @@ pub fn update(app: &AppHandle, s: &RunnerState) {
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     let t = lang.texts();
-    let status = lang.status(s);
+    let paused = crate::commands::lock(&app.state::<AppState>().front_app)
+        .as_ref()
+        .is_some_and(|a| a.paused);
+    let status = if paused { t.paused.to_owned() } else { lang.status(s) };
     let _ = tray.status.set_text(&status);
     let _ = tray.toggle.set_text(if s.status.is_active() { t.stop } else { t.start });
     let _ = tray.reload.set_text(t.reload);

@@ -14,6 +14,7 @@ const project: Project = {
   src: ['caps', 'a', 'mbck'],
   combos: [],
   extra: '',
+  apps: [],
   aliases: { back: { kind: 'key', name: 'mbck', mods: [] } },
   layers: [
     {

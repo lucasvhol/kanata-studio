@@ -60,10 +60,11 @@ crates/core/          # no GUI dependencies; all logic, unit tested
   src/history.rs      # undo, redo, unsaved changes
   src/render.rs       # Project -> .kbd (stable, snapshot tested)
   src/validate.rs     # kanata_parser -> Problem { message, line, column }
-  tests/              # layouts and special actions against kanata's parser
-crates/runner/        # kanata supervisor (actor), download, TCP client, systemd, orphan guard
+  tests/              # layouts, special actions and programs against kanata's parser and engine
+crates/runner/        # kanata supervisor (actor), download, TCP client, systemd, orphan guard, open programs
   src/bin/fake_kanata.rs  # test double used by the integration tests
 src-tauri/            # thin shell: state, commands, settings, tray, storage, updates, native texts
+  src/per_app.rs      # changes the layer, or stops kanata, for the program in front
 src/
   lib/bindings.ts     # generated
   lib/api.ts          # native backend, or the in-memory one in preview.ts in a browser
@@ -88,6 +89,7 @@ Design rules:
 Known limitations:
 
 - macOS cannot stop kanata automatically if the app crashes. The port guard then reports the leftover kanata instead of starting a second one.
+- Different keys per app only work on Windows, because `crates/runner/src/programs.rs` has no code for other systems yet.
 - The systemd mode has unit tests for its unit file, but is not tested end to end in CI.
 
 ## Adding a keyboard

@@ -2,6 +2,7 @@
      the place where it is set up. -->
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
+  import { os } from '../platform';
   import type { RecipeId } from '../recipes';
   import { studio } from '../state.svelte';
   import { ui, type Wanted } from '../ui.svelte';
@@ -9,7 +10,7 @@
   import Modal from './Modal.svelte';
   import Rich from './Rich.svelte';
 
-  type Place = 'key' | 'shortcut' | 'tapHold' | 'layer' | 'combo' | 'code';
+  type Place = 'key' | 'shortcut' | 'tapHold' | 'layer' | 'combo' | 'app' | 'code';
   type Item = `explore.${Place}` | `recipe.${RecipeId}`;
 
   const LEVELS: readonly { id: 'level1' | 'level2' | 'level3'; items: readonly Item[] }[] = [
@@ -25,7 +26,7 @@
       id: 'level3',
       items: [
         'recipe.text', 'recipe.sequence', 'recipe.repeat', 'recipe.record', 'recipe.play', 'recipe.pointer',
-        'recipe.scroll', 'explore.code',
+        'recipe.scroll', ...(os === 'windows' ? (['explore.app'] as const) : []), 'explore.code',
       ],
     },
   ];
@@ -37,6 +38,7 @@
   function start(item: Item) {
     close();
     if (item === 'explore.combo') ui.comboOpen = -1;
+    else if (item === 'explore.app') ui.appOpen = -1;
     else if (item === 'explore.code') ui.codeOpen = true;
     else {
       const wanted: Wanted =

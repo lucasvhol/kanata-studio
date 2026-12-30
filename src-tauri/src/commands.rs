@@ -4,6 +4,7 @@ use std::time::Duration;
 
 use kanata_studio_core::{render, validate, EditError, History, Intent, Problem, Project};
 use kanata_studio_runner::download::{DownloadError, Release, Source};
+use kanata_studio_runner::programs::{self, OpenProgram};
 use kanata_studio_runner::{
     find_kanata, kanata_version, LaunchSpec, LogLine, RunnerError, RunnerState,
 };
@@ -14,6 +15,7 @@ use tauri_plugin_opener::OpenerExt as _;
 use tauri_specta::Event as _;
 
 use crate::language::Language;
+use crate::per_app::FrontApp;
 use crate::settings::Settings;
 use crate::update::{self, UpdateError, UpdateInfo};
 use crate::{storage, tray, AppState, DownloadProgress};
@@ -327,10 +329,16 @@ pub async fn detect_kanata(path: Option<String>) -> KanataInfo {
 #[tauri::command]
 pub async fn pick_kanata(app: AppHandle) -> Option<String> {
     let title = lock(&app.state::<AppState>().language).texts().choose_kanata;
+    let path = pick_file(&app, title, "kanata").await?;
+    Some(storage::to_stored(path).display().to_string())
+}
+
+/// `kind` names the files in the dialog's list of file types.
+async fn pick_file(app: &AppHandle, title: &str, kind: &str) -> Option<std::path::PathBuf> {
     let (tx, rx) = tokio::sync::oneshot::channel();
     let mut dialog = app.dialog().file().set_title(title);
     if cfg!(windows) {
-        dialog = dialog.add_filter("kanata", &["exe"]);
+        dialog = dialog.add_filter(kind, &["exe"]);
     }
     if let Some(w) = app.get_webview_window("main") {
         dialog = dialog.set_parent(&w);
@@ -338,8 +346,7 @@ pub async fn pick_kanata(app: AppHandle) -> Option<String> {
     dialog.pick_file(move |f| {
         let _ = tx.send(f);
     });
-    let path = rx.await.ok().flatten()?.into_path().ok()?;
-    Some(storage::to_stored(path).display().to_string())
+    rx.await.ok().flatten()?.into_path().ok()
 }
 
 /// Where a downloaded kanata goes unless the user picks another folder.
@@ -406,6 +413,30 @@ pub fn open_kanata_guide(app: AppHandle) -> Result<(), CommandError> {
 #[tauri::command]
 pub fn open_releases(app: AppHandle) -> Result<(), CommandError> {
     open_page(&app, RELEASES)
+}
+
+// ---- programs with keys of their own ---------------------------------------
+
+/// The program in front, if it has keys of its own.
+#[tauri::command]
+pub fn get_front_app(state: State<'_, AppState>) -> Option<FrontApp> {
+    lock(&state.front_app).clone()
+}
+
+/// Programs with a window, to choose from.
+#[tauri::command]
+pub async fn open_programs() -> Vec<OpenProgram> {
+    // Reads a file per program, which can take a moment.
+    tauri::async_runtime::spawn_blocking(programs::open_programs)
+        .await
+        .unwrap_or_default()
+}
+
+/// Let the user choose a program that is not open. `None` when cancelled.
+#[tauri::command]
+pub async fn pick_program(app: AppHandle) -> Option<OpenProgram> {
+    let title = lock(&app.state::<AppState>().language).texts().choose_program;
+    programs::describe(&pick_file(&app, title, "exe").await?)
 }
 
 // ---- updates of this app ---------------------------------------------------
