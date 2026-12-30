@@ -9,7 +9,7 @@ import { commands, events } from './bindings';
 import { toError } from './errors';
 import type { Locale } from './i18n/index.svelte';
 import { previewBackend } from './preview';
-import type { Intent, KanataInfo, RunnerEvent, RunnerSnapshot, SaveOutcome, Settings, Snapshot, UpdateInfo } from './types';
+import type { FrontApp, Intent, KanataInfo, OpenProgram, RunnerEvent, RunnerSnapshot, SaveOutcome, Settings, Snapshot, UpdateInfo } from './types';
 
 export interface Backend {
   readonly native: boolean;
@@ -42,6 +42,13 @@ export interface Backend {
   onDownloadProgress(cb: (percent: number) => void): Promise<() => void>;
   openKanataDownloads(): Promise<void>;
   openKanataGuide(): Promise<void>;
+  /** The program in front, if it has keys of its own. */
+  frontApp(): Promise<FrontApp | null>;
+  onFrontApp(cb: (app: FrontApp | null) => void): Promise<() => void>;
+  /** Programs with a window. */
+  openPrograms(): Promise<OpenProgram[]>;
+  /** Native file dialog. `null` when cancelled. */
+  pickProgram(): Promise<OpenProgram | null>;
   /** Version of this app. */
   version(): Promise<string>;
   /** Whether this is the first start after an update. Only true once. */
@@ -79,6 +86,10 @@ const nativeBackend: Backend = {
   onDownloadProgress: (cb) => events.downloadProgress.listen((e) => cb(e.payload)),
   openKanataDownloads: async () => void (await commands.openKanataDownloads()),
   openKanataGuide: async () => void (await commands.openKanataGuide()),
+  frontApp: () => commands.getFrontApp(),
+  onFrontApp: (cb) => events.frontAppChanged.listen((e) => cb(e.payload)),
+  openPrograms: () => commands.openPrograms(),
+  pickProgram: () => commands.pickProgram(),
   version: () => getVersion(),
   wasUpdated: () => commands.wasUpdated(),
   checkUpdate: () => commands.checkUpdate(),

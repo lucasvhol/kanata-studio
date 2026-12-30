@@ -4,6 +4,8 @@
   import { saveAndApply } from './lib/actions';
   import { backend } from './lib/api';
   import ActionPanel from './lib/components/ActionPanel.svelte';
+  import AppDialog from './lib/components/AppDialog.svelte';
+  import Apps from './lib/components/Apps.svelte';
   import Banner from './lib/components/Banner.svelte';
   import CodeDialog from './lib/components/CodeDialog.svelte';
   import ComboDialog from './lib/components/ComboDialog.svelte';
@@ -30,6 +32,7 @@
   import { hasMessage, i18n, t } from './lib/i18n/index.svelte';
   import { codeToName, keyLabel, mouseButtonToName, wheelToName } from './lib/keys';
   import type { Layout } from './lib/layout';
+  import { os } from './lib/platform';
   import { runner } from './lib/runner.svelte';
   import { studio } from './lib/state.svelte';
   import { spokenLabel, summarize, type KeySummary } from './lib/summary';
@@ -268,6 +271,7 @@
         {#if layout.kind === 'keyboard'}
           <OffKeyboard summarize={summary} />
           <Combos />
+          {#if runner.settings?.perApp && os === 'windows'}<Apps />{/if}
         {/if}
       {/each}
 
@@ -296,6 +300,7 @@
 <ExploreDialog />
 <CodeDialog />
 <ComboDialog />
+<AppDialog />
 <KeyPickerDialog />
 <SetupWizard />
 <Tour />

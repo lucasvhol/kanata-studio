@@ -220,7 +220,7 @@ function layerOf(a: Action): string | undefined {
   return undefined;
 }
 
-/** True if some key opens `layer`. Custom actions are searched as text. */
+/** True if some key or program opens `layer`. Custom actions are searched as text. */
 export function isReachable(project: Project, layer: string): boolean {
   const opens = (a: Action): boolean => {
     switch (a.kind) {
@@ -239,6 +239,7 @@ export function isReachable(project: Project, layer: string): boolean {
         return false;
     }
   };
+  if (project.apps.some((a) => a.keys.kind === 'layer' && a.keys.layer === layer)) return true;
   return [
     ...project.layers.flatMap((l) => Object.values(l.map)),
     ...Object.values(project.aliases),

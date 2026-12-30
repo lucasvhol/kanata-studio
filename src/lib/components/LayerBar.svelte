@@ -1,15 +1,12 @@
 <!-- Choose, add, rename, colour and delete layers, above the keyboard. -->
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
+  import { appsUsing, nextColor, toLayerName } from '../layers';
   import { runner } from '../runner.svelte';
   import { studio } from '../state.svelte';
   import { isReachable } from '../summary';
   import { ui } from '../ui.svelte';
   import Rich from './Rich.svelte';
-
-  // Okabe-Ito: distinguishable with the common forms of colour blindness.
-  // Layer names are always shown as text too, so colour is never the only cue.
-  const PALETTE = ['#0072B2', '#E69F00', '#009E73', '#CC79A7', '#D55E00', '#56B4E9', '#F0E442'];
 
   let editing = $state<'none' | 'add' | 'rename'>('none');
   let draft = $state('');
@@ -17,6 +14,7 @@
 
   let layers = $derived(studio.project?.layers ?? []);
   let active = $derived(studio.activeLayer);
+  let apps = $derived(studio.project ? appsUsing(studio.project, active) : []);
   let unreachable = $derived(!studio.isBase && !!studio.project && !isReachable(studio.project, active));
 
   function edit(what: 'add' | 'rename') {
@@ -31,12 +29,10 @@
   }
 
   async function submit() {
-    // Kanata separates words by spaces, so a layer name cannot contain any.
-    const name = draft.trim().replace(/\s+/g, '-');
+    const name = toLayerName(draft);
     if (!name) return;
     if (editing === 'add') {
-      const color = PALETTE[(layers.length - 1) % PALETTE.length] ?? null;
-      if (!(await studio.apply({ kind: 'add-layer', name, color }))) return;
+      if (!(await studio.apply({ kind: 'add-layer', name, color: nextColor(studio.project) }))) return;
       studio.activeLayer = name;
     } else if (name !== active) {
       const from = active;
@@ -114,6 +110,8 @@
     <p class="min-w-0 flex-1 basis-80 text-sm text-muted">
       {#if studio.isBase}
         <Rich key="layers.explainBase" params={{ layer: active }} />
+      {:else if apps.length}
+        <Rich key="layers.explainApp" params={{ layer: active, apps: apps.map((a) => a.name).join(', '), base: studio.baseLayer }} />
       {:else if unreachable}
         <Rich key="layers.unreachable" params={{ base: studio.baseLayer }} />
       {:else}

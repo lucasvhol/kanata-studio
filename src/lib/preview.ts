@@ -15,6 +15,7 @@ function blank(layouts: string[] = ['ansi_tkl', 'mouse_5btn']): Project {
     aliases: {},
     combos: [],
     extra: '',
+    apps: [],
     layers: [{ name: 'base', color: null, map: {} }],
   };
 }
@@ -28,6 +29,7 @@ const DEFAULT_SETTINGS: Settings = {
   launchAtLogin: false,
   closeToTray: true,
   followActiveLayer: true,
+  perApp: false,
   checkUpdates: false,
 };
 
@@ -62,10 +64,12 @@ function applyIntent(p: Project, intent: Intent): void {
     case 'remove-layer':
       if (p.layers[0]?.name === layer(intent.name).name) throw editError('cannot-remove-base');
       p.layers = p.layers.filter((l) => l.name !== intent.name);
+      p.apps = p.apps.filter((a) => a.keys.kind !== 'layer' || a.keys.layer !== intent.name);
       break;
     case 'rename-layer':
       checkName(intent.to);
       layer(intent.from).name = intent.to;
+      for (const { keys } of p.apps) if (keys.kind === 'layer' && keys.layer === intent.from) keys.layer = intent.to;
       break;
     case 'set-layer-color':
       layer(intent.name).color = intent.color ?? null;
@@ -84,6 +88,9 @@ function applyIntent(p: Project, intent: Intent): void {
       p.combos = intent.combos as Project['combos'];
       break;
     }
+    case 'set-apps':
+      p.apps = intent.apps as Project['apps'];
+      break;
     case 'set-extra':
       p.extra = intent.text;
       break;
@@ -95,6 +102,10 @@ function applyIntent(p: Project, intent: Intent): void {
       break;
   }
 }
+
+/** Made up, because real icons belong to their makers. */
+const icon = (colour: string, path: string) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="${colour}"/><path d="${path}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`)}`;
 
 export function previewBackend(): Backend {
   let current = blank();
@@ -210,6 +221,19 @@ export function previewBackend(): Backend {
     },
     openKanataDownloads: async () => log('would open the download page'),
     openKanataGuide: async () => log('would open the kanata guide'),
+    frontApp: async () => null,
+    onFrontApp: async () => () => {},
+    openPrograms: async () => {
+      await new Promise((r) => setTimeout(r, 150));
+      return [
+        { exe: 'cs2.exe', name: 'Counter-Strike 2', title: 'Counter-Strike 2', game: true, icon: icon('#c2410c', 'M12 4v16M4 12h16') },
+        { exe: 'FortniteClient-Win64-Shipping.exe', name: 'Fortnite', title: 'Fortnite', game: true, icon: icon('#6d28d9', 'M8 5h9M8 5v14M8 12h7') },
+        { exe: 'chrome.exe', name: 'Google Chrome', title: 'New Tab - Google Chrome', game: false, icon: icon('#0f766e', 'M12 8a4 4 0 1 0 .01 0') },
+        { exe: 'EXCEL.EXE', name: 'Microsoft Excel', title: 'Budget.xlsx - Excel', game: false, icon: icon('#15803d', 'M7 7l10 10M17 7L7 17') },
+        { exe: 'WINWORD.EXE', name: 'Microsoft Word', title: 'Letter.docx - Word', game: false, icon: icon('#1d4ed8', 'M5 7l3 10 4-9 4 9 3-10') },
+      ];
+    },
+    pickProgram: async () => ({ exe: 'notepad.exe', name: 'Notepad', title: '', game: false, icon: null }),
     version: async () => '0.1.0',
     wasUpdated: async () => false,
     checkUpdate: async () => ({

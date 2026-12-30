@@ -2,7 +2,7 @@
 
 use std::fmt::Write as _;
 
-use crate::model::{Action, Combo, Layer, Project};
+use crate::model::{Action, AppKeys, Combo, Layer, Project};
 
 /// Keys per row when laying out `defsrc` / `deflayer` bodies.
 const KEYS_PER_ROW: usize = 12;
@@ -66,10 +66,18 @@ fn write_rows(out: &mut String, cells: &[String]) {
 }
 
 fn render_layer(out: &mut String, project: &Project, layer: &Layer) {
+    // In a program, the layer takes the place of the first one. For kanata, a
+    // transparent key would then be the plain key, not what the first layer
+    // makes of it, so its actions are written out.
+    let in_app = project.apps.iter().any(|a| a.layer() == Some(&layer.name));
+    let below = project.layers.first().filter(|_| in_app);
     let cells: Vec<String> = project
         .src
         .iter()
-        .map(|k| layer.map.get(k).map_or_else(|| "_".into(), render_action))
+        .map(|k| {
+            let action = layer.map.get(k).or_else(|| below?.map.get(k));
+            action.map_or_else(|| "_".into(), render_action)
+        })
         .collect();
     let _ = writeln!(out, "(deflayer {}", layer.name);
     write_rows(out, &cells);
@@ -79,12 +87,26 @@ fn render_layer(out: &mut String, project: &Project, layer: &Layer) {
 /// kanata refuses combos without this option.
 const COMBO_OPTION: &str = "concurrent-tap-hold";
 
-fn render_combos(out: &mut String, combos: &[Combo]) {
+fn render_combos(out: &mut String, project: &Project, combos: &[Combo]) {
+    // A layer can belong to several programs. One without combos is enough,
+    // because an unwanted combo is worse than a missing one.
+    let without: Vec<&str> = project
+        .layers
+        .iter()
+        .map(|l| l.name.as_str())
+        .filter(|name| {
+            project
+                .apps
+                .iter()
+                .any(|a| matches!(&a.keys, AppKeys::Layer { layer, combos: false } if layer == name))
+        })
+        .collect();
+    let without = without.join(" ");
     out.push_str("\n(defchordsv2\n");
     for c in combos {
         let _ = writeln!(
             out,
-            "  ({}) {} {} first-release ()",
+            "  ({}) {} {} first-release ({without})",
             c.keys.join(" "),
             render_action(&c.action),
             c.timeout_ms
@@ -125,7 +147,7 @@ pub fn render(project: &Project) -> String {
         render_layer(&mut out, project, layer);
     }
     if !project.combos.is_empty() {
-        render_combos(&mut out, &project.combos);
+        render_combos(&mut out, project, &project.combos);
     }
     let extra = project.extra.trim();
     if !extra.is_empty() {

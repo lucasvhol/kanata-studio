@@ -60,6 +60,7 @@
 - **Key combos** — press two or more keys together to get something new.
 - **14 special actions** — type a text, count taps, record and play keys, move the mouse and more.
 - **Mouse too** — change the side buttons, middle click and wheel.
+- **Different keys per app** — for example, extra shortcuts in Word and a normal keyboard in games. Optional, and it switches by itself.
 - **Your own kanata code** — for everything else. Mistakes are explained, with the line they are on.
 
 **Explore**, at the top of the window, shows all of this with examples, from first steps to power tools.
@@ -142,6 +143,20 @@ Version 0.1.1 and older cannot do this yet. Download the [latest release](https:
 It keeps your keys and settings in a `data` folder next to the program, so you can move everything together, for example on a USB stick. The setup downloads kanata into the same folder, so it moves too.
 
 It updates itself like the installed version. You can also quit Kanata Studio and extract a new zip over the old folder. Your `data` folder is kept either way. Windows 10 may also need Microsoft's [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), which the installers add for you.
+
+</details>
+
+<details>
+<summary><strong>Can my keys be different in some programs or games?</strong></summary>
+
+Yes, on Windows. Turn on **Different keys per app** in Settings, then choose **Add programs** below the keyboard. For each entry you pick one or more programs and what happens in them:
+
+- **Use other keys** — you choose which keys are different, and all others work as usual.
+- **Turn kanata off** — kanata stops while the program is in front and starts again afterwards.
+
+Some online games do not allow changed keys or automatic key presses, so check their rules first. Turning kanata off is the safest choice, but Kanata Studio cannot promise what a game accepts.
+
+To switch, Kanata Studio only looks at the file name of the program in front. It cannot tell websites in a browser apart.
 
 </details>
 
