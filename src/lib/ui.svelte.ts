@@ -6,6 +6,7 @@
 
 import type { PickTab } from './picker.svelte';
 import type { RecipeId } from './recipes';
+import type { AtRisk } from './types';
 
 const KEY = 'ks-ui';
 
@@ -68,6 +69,8 @@ class Ui {
   exploreOpen = $state(false);
   advancedOpen = $state<AdvancedView | null>(null);
   updateOpen = $state(false);
+  /** Quitting was asked for, and would lose this. */
+  quitAsked = $state<AtRisk | null>(null);
   /** The selected combo: its place in the list, or -1 for a new one. */
   comboOpen = $state<number | null>(null);
   /** The same for the programs with keys of their own. */

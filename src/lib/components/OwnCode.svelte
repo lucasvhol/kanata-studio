@@ -1,5 +1,7 @@
 <!-- The user's own kanata code and options, for what the app has no buttons for. -->
 <script lang="ts">
+  import { onDestroy } from 'svelte';
+
   import { backend } from '../api';
   import { EXAMPLES } from '../examples';
   import { t } from '../i18n/index.svelte';
@@ -19,6 +21,10 @@
   let edited = $derived(extra.trimEnd() !== (studio.project?.extra ?? '').trimEnd() || tidy(options) !== tidy(lines(studio.project?.defcfg)));
   /** There is text that is only here. */
   export const isEdited = () => edited;
+  // The window can be hidden in the tray, where quitting has to ask as well.
+  const tell = (there: boolean) => void backend.setUnaddedText(there).catch(ui.fail.bind(ui));
+  $effect(() => tell(edited));
+  onDestroy(() => tell(false));
   // Opened from a message about this code, it says the same here.
   let problem = $state(studio.problem && studio.problemAt?.kind === 'code' ? explain(studio.problem) : '');
 

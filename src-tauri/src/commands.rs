@@ -470,3 +470,17 @@ pub fn set_language(app: AppHandle, language: Language) {
     *lock(&state.language) = language;
     tray::update(&app, &state.supervisor.state());
 }
+
+// ---- quitting ---------------------------------------------------------------
+
+/// Text that is only in the window, so the tray has to ask before it quits.
+#[tauri::command]
+pub fn set_unadded_text(state: State<'_, AppState>, there: bool) {
+    *lock(&state.unadded_text) = there;
+}
+
+/// The user was asked, and wants to quit anyway.
+#[tauri::command]
+pub async fn quit_app(app: AppHandle) {
+    crate::quit(&app).await;
+}

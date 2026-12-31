@@ -264,7 +264,7 @@ Current layer: Pane background, semibold name, a 3px line below in the colour of
 
 ### Dialogs
 
-Pane background, 0.75rem corners, Lift, at most 94 % of the window height. The title and the buttons stay while the content scrolls. A dialog whose changes apply at once has only an X and no footer. A dialog has a solid button only when that button applies something. If closing one would lose text, it asks first, and the answer that keeps the text has the focus. Offers inside, such as ready-made changes, are rows with a thin line below, not cards.
+Pane background, 0.75rem corners, Lift, at most 94 % of the window height. The title and the buttons stay while the content scrolls. A dialog whose changes apply at once has only an X and no footer. A dialog has a solid button only when that button applies something. If closing one would lose text, it asks first, and the answer that keeps the text has the focus. **Quit** in the tray asks in the same way, and only if something would be lost: unsaved changes are kept for the next start. Offers inside, such as ready-made changes, are rows with a thin line below, not cards.
 
 ### Motion
 

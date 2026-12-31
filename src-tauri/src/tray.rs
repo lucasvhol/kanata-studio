@@ -105,7 +105,7 @@ fn on_menu(app: &AppHandle, event: MenuEvent) {
                 let _ = sup.reload().await;
             }
             "open" => crate::show_main(&app),
-            "quit" => crate::quit(&app).await,
+            "quit" => crate::quit::from_tray(&app).await,
             other => {
                 if let Some(layer) = other.strip_prefix("layer:") {
                     let _ = sup.change_layer(layer.to_owned()).await;

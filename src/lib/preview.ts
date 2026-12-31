@@ -274,5 +274,8 @@ export function previewBackend(): Backend {
     },
     openReleases: async () => log('would open the releases page'),
     setLanguage: async () => {},
+    setUnaddedText: async () => {},
+    onQuitAsked: async () => () => {},
+    quit: async () => log('would quit'),
   };
 }

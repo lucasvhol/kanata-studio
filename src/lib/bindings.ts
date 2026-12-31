@@ -65,12 +65,17 @@ export const commands = {
 	 * sends it on every start, so it is not stored here.
 	 */
 	setLanguage: (language: Language, options?: InvokeOptions) => __TAURI_INVOKE<void>("set_language", { language }, options),
+	/** Text that is only in the window, so the tray has to ask before it quits. */
+	setUnaddedText: (there: boolean, options?: InvokeOptions) => __TAURI_INVOKE<void>("set_unadded_text", { there }, options),
+	/** The user was asked, and wants to quit anyway. */
+	quitApp: (options?: InvokeOptions) => __TAURI_INVOKE<void>("quit_app", undefined, options),
 };
 
 /** Events */
 export const events = {
 	downloadProgress: makeEvent<DownloadProgress, DownloadProgress>("download-progress"),
 	frontAppChanged: makeEvent<FrontAppChanged_Serialize, FrontAppChanged_Deserialize>("front-app-changed"),
+	quitAsked: makeEvent<QuitAsked, QuitAsked>("quit-asked"),
 	runnerEventMsg: makeEvent<RunnerEventMsg_Serialize, RunnerEventMsg_Deserialize>("runner-event-msg"),
 };
 
@@ -179,6 +184,14 @@ export type AppProgram_Serialize = {
 	name: string,
 	/**  Probably a game, whose rules may not allow changed keys. */
 	game: boolean,
+};
+
+/**  What would be gone after quitting. */
+export type AtRisk = {
+	/**  Text in the window that was not added to the changes. */
+	text: boolean,
+	/**  Unsaved changes that could not be kept for the next start. */
+	changes: boolean,
 };
 
 /**
@@ -430,6 +443,9 @@ export type Project_Serialize = {
 	 */
 	apps: AppProfile_Serialize[],
 };
+
+/**  The user wants to quit, but has to be asked first. */
+export type QuitAsked = AtRisk;
 
 export type ReloadOutcome = 
 /**  Kanata is not running, nothing to reload. */

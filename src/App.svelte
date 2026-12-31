@@ -23,6 +23,7 @@
   import Mouse from './lib/components/Mouse.svelte';
   import OffKeyboard from './lib/components/OffKeyboard.svelte';
   import PickerDialog from './lib/components/PickerDialog.svelte';
+  import QuitDialog from './lib/components/QuitDialog.svelte';
   import SettingsDialog from './lib/components/SettingsDialog.svelte';
   import SetupWizard from './lib/components/SetupWizard.svelte';
   import Toast from './lib/components/Toast.svelte';
@@ -53,6 +54,9 @@
   onMount(async () => {
     if (!ui.setupDone) ui.setupOpen = true;
     try {
+      // Nothing is being written yet, also after the page was loaded again.
+      await backend.setUnaddedText(false);
+      await backend.onQuitAsked((risk) => (ui.quitAsked = risk));
       await studio.load();
       await runner.init();
       await updates.init();
@@ -297,6 +301,7 @@
 <PickerDialog />
 <SetupWizard />
 <Tour />
+<QuitDialog />
 
 <style>
   .scroller {

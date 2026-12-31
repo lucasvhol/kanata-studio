@@ -9,7 +9,7 @@ import { commands, events } from './bindings';
 import { toError } from './errors';
 import type { Locale } from './i18n/index.svelte';
 import { previewBackend } from './preview';
-import type { FrontApp, Intent, KanataInfo, OpenProgram, RunnerEvent, RunnerSnapshot, SaveOutcome, Settings, Snapshot, UpdateInfo } from './types';
+import type { AtRisk, FrontApp, Intent, KanataInfo, OpenProgram, RunnerEvent, RunnerSnapshot, SaveOutcome, Settings, Snapshot, UpdateInfo } from './types';
 
 export interface Backend {
   readonly native: boolean;
@@ -60,6 +60,12 @@ export interface Backend {
   openReleases(): Promise<void>;
   /** Language of the tray menu and native dialogs. */
   setLanguage(locale: Locale): Promise<void>;
+  /** Whether there is text that was not added to the changes, so that the tray asks before it quits. */
+  setUnaddedText(there: boolean): Promise<void>;
+  /** Somebody wants to quit from the tray, and would lose this. */
+  onQuitAsked(cb: (risk: AtRisk) => void): Promise<() => void>;
+  /** Quit without asking again. */
+  quit(): Promise<void>;
 }
 
 const nativeBackend: Backend = {
@@ -96,6 +102,9 @@ const nativeBackend: Backend = {
   installUpdate: async () => void (await commands.installUpdate()),
   openReleases: async () => void (await commands.openReleases()),
   setLanguage: async (locale) => void (await commands.setLanguage(locale)),
+  setUnaddedText: async (there) => void (await commands.setUnaddedText(there)),
+  onQuitAsked: (cb) => events.quitAsked.listen((e) => cb(e.payload)),
+  quit: async () => void (await commands.quitApp()),
 };
 
 /** Makes every rejected call reject with a message the user can read. */

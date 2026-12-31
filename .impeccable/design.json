@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-31T07:52:16Z",
+  "generatedAt": "2026-12-31T07:56:01Z",
   "title": "Design System: Kanata Studio",
   "extensions": {
     "colorMeta": {
@@ -488,6 +488,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "0625cf8aa91ac373fa7195d1cf51a86906350af6b48135a04d639a07a1f68c07"
+    "digest": "df30ae87cc1cc4f43a5aee05608273df4fd9134aff15ca79e1537081fa9f1067"
   }
 }
