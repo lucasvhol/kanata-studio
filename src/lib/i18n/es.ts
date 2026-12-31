@@ -20,6 +20,10 @@ export const es: Messages = {
   'find.whileRunning': 'Kanata está funcionando. Por eso, si ya cambiaste una tecla, aparece la tecla que envía ahora.',
   'header.more': 'Más',
   'changes.save': 'Guardar y aplicar',
+  'changes.one': '1 cambio sin guardar',
+  'changes.count': '{count} cambios sin guardar',
+  'changes.label': 'Cambios que aún no se guardaron',
+  'changes.desktopOnly': 'Para guardar, usa la aplicación de escritorio',
 
   // ---- kanata status ----
   'runner.stopped': 'Detenido',
@@ -532,7 +536,6 @@ export const es: Messages = {
   'help.word.combo': 'Combinación',
   'help.word.comboBody': 'Teclas que presionas a la vez para hacer algo nuevo.',
   'help.keysTitle': 'Atajos de teclado',
-  'help.key.save': 'Guardar y aplicar',
   'help.key.move': 'Moverte entre las teclas de la imagen',
   'help.key.select': 'Seleccionar la tecla',
   'help.key.textSize': 'Texto más grande, más pequeño o normal',
@@ -619,7 +622,7 @@ export const es: Messages = {
   'tour.skip': 'Omitir recorrido',
   'tour.finish': 'Terminar',
   'tour.keyboard.title': 'Tu teclado',
-  'tour.keyboard.body': 'Haz clic en cualquier tecla para cambiar lo que hace. Las teclas cambiadas son azules. Si la imagen no se parece a tu teclado, elige otro en Configuración.',
+  'tour.keyboard.body': 'Haz clic en cualquier tecla para cambiar lo que hace. Las teclas cambiadas son azules. Tu teclado real sigue igual hasta que haces clic en **Guardar y aplicar**, que aparece abajo.',
   'tour.panel.title': 'Elige qué hace',
   'tour.panel.body': 'Aquí decides qué hace la tecla seleccionada: presiona la tecla que quieras o elígela de una lista.',
   'tour.layers.title': 'Capas',
@@ -629,5 +632,5 @@ export const es: Messages = {
   'tour.runner.title': 'Enciéndelo y apágalo',
   'tour.runner.body': 'Kanata hace que los cambios funcionen en segundo plano. Detenlo aquí y tu teclado vuelve a ser normal.',
   'tour.more.title': 'Todo lo demás',
-  'tour.more.body': 'En este menú encuentras cambios listos para usar, una forma de buscar una tecla presionándola, la configuración y ayuda por si una tecla se queda atascada.',
+  'tour.more.body': 'En este menú encuentras cambios listos para usar, una forma de buscar una tecla presionándola, el tipo de teclado y otros ajustes, y ayuda por si una tecla se queda atascada.',
 };

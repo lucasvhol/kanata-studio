@@ -13,8 +13,8 @@ class Studio {
   project = $state<Project | null>(null);
   kbd = $state('');
   problem = $state<Problem | null>(null);
-  /** Edited since the last save. */
-  dirty = $state(false);
+  /** Keys, combos and so on that are not saved yet. */
+  changes = $state(0);
   canUndo = $state(false);
   canRedo = $state(false);
 
@@ -128,7 +128,7 @@ class Studio {
     this.project = s.project;
     this.kbd = s.kbd;
     this.problem = s.problem;
-    this.dirty = s.dirty;
+    this.changes = s.changes;
     this.canUndo = s.canUndo;
     this.canRedo = s.canRedo;
     legends.printed = this.keyboard.labels;

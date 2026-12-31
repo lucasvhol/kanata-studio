@@ -103,6 +103,26 @@ function applyIntent(p: Project, intent: Intent): void {
   }
 }
 
+/** Mirrors `crates/core/src/history.rs`, without renamed layers. */
+function countChanges(a: Project, b: Project): number {
+  const missing = (from: readonly unknown[], other: readonly unknown[]) => {
+    const known = new Set(other.map((x) => JSON.stringify(x)));
+    return from.filter((x) => !known.has(JSON.stringify(x))).length;
+  };
+  const lists = (x: readonly unknown[], y: readonly unknown[]) => Math.max(missing(x, y), missing(y, x));
+  const parts = (p: Project) => ({
+    keys: p.layers.flatMap((l) => Object.entries(l.map).map(([key, action]) => [l.name, key, action])),
+    layers: p.layers.map((l) => [l.name, l.color]),
+  });
+  const keyOf = (x: unknown[]) => `${x[0]} ${x[1]}`;
+  const [now, old] = [parts(a), parts(b)];
+  const removed = old.keys.filter((k) => !now.keys.some((x) => keyOf(x) === keyOf(k))).length;
+  return (
+    missing(now.keys, old.keys) + removed + lists(now.layers, old.layers) + lists(a.combos, b.combos) +
+    lists(a.defcfg, b.defcfg) + lists(a.apps, b.apps) + Number(a.extra !== b.extra)
+  );
+}
+
 /** Made up, because real icons belong to their makers. */
 const icon = (colour: string, path: string) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="${colour}"/><path d="${path}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`)}`;
@@ -112,13 +132,14 @@ export function previewBackend(): Backend {
   let undo: Project[] = [];
   let redo: Project[] = [];
   const config = ({ layouts: _, ...rest }: Project) => JSON.stringify(rest);
-  const saved = config(current);
+  const saved = blank();
 
   const snap = async (): Promise<Snapshot> => ({
     project: structuredClone(current),
     kbd: ';; Browser preview: .kbd rendering and validation run in the Rust core.\n;; Start the desktop app with `npm run tauri dev`.\n',
     problem: null,
-    dirty: config(current) !== saved,
+    dirty: config(current) !== config(saved),
+    changes: config(current) === config(saved) ? 0 : Math.max(1, countChanges(current, saved)),
     canUndo: undo.length > 0,
     canRedo: redo.length > 0,
   });

@@ -601,6 +601,8 @@ export type Snapshot_Deserialize = {
 	problem?: Problem_Deserialize | null,
 	/**  Edited since the last save, so kanata does not use it yet. */
 	dirty: boolean,
+	/**  How many keys, combos and so on that are. */
+	changes: number,
 	canUndo: boolean,
 	canRedo: boolean,
 };
@@ -614,6 +616,8 @@ export type Snapshot_Serialize = {
 	problem: Problem_Serialize | null,
 	/**  Edited since the last save, so kanata does not use it yet. */
 	dirty: boolean,
+	/**  How many keys, combos and so on that are. */
+	changes: number,
 	canUndo: boolean,
 	canRedo: boolean,
 };

@@ -15,8 +15,9 @@
   ] as const;
 
   let shortcuts = $derived([
-    { keys: ['Ctrl+S'], does: t('help.key.save') },
-    { keys: ['Ctrl+Z', 'Ctrl+Y'], does: `${t('common.undo')}, ${t('common.redo')}` },
+    { keys: ['Ctrl+S'], does: t('changes.save') },
+    { keys: ['Ctrl+Z'], does: t('common.undo') },
+    { keys: ['Ctrl+Shift+Z'], does: t('common.redo') },
     { keys: [t('help.key.arrows')], does: t('help.key.move') },
     { keys: ['Enter'], does: t('help.key.select') },
     { keys: ['Ctrl++', 'Ctrl+-', 'Ctrl+0'], does: t('help.key.textSize') },

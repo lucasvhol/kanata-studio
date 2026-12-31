@@ -26,7 +26,11 @@
 </script>
 
 <!-- Always present, because screen readers only watch regions that exist. -->
-<div class="pointer-events-none fixed inset-x-0 bottom-14 z-30 flex justify-center px-4" role={toast?.tone === 'error' ? 'alert' : 'status'}>
+<div
+  class="pointer-events-none fixed inset-x-0 z-30 flex justify-center px-4"
+  style:bottom="calc({timed ? ui.barHeight : 0}px + 1rem)"
+  role={toast?.tone === 'error' ? 'alert' : 'status'}
+>
   {#if toast}
     {#key toast.id}
       <div

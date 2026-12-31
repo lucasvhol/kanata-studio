@@ -7,6 +7,7 @@
   import AdvancedDialog from './lib/components/AdvancedDialog.svelte';
   import AppDialog from './lib/components/AppDialog.svelte';
   import Apps from './lib/components/Apps.svelte';
+  import ChangesBar from './lib/components/ChangesBar.svelte';
   import ComboDialog from './lib/components/ComboDialog.svelte';
   import Combos from './lib/components/Combos.svelte';
   import EngineDialog from './lib/components/EngineDialog.svelte';
@@ -200,7 +201,7 @@
   </header>
 
   <div class="workspace" class:editing={!!studio.selectedKey}>
-    <main class="@container/main min-w-0 px-5 pt-1 pb-6" aria-label={t('app.main')}>
+    <main class="@container/main min-w-0 px-5 pt-1 pb-6 outline-none" tabindex="-1" aria-label={t('app.main')}>
       <div class="mx-auto flex flex-col gap-3" style:max-width="{Math.max(60, studio.keyboard.width * 3.75)}rem">
         <LayerBar />
         <Messages />
@@ -244,6 +245,8 @@
 
     {#if studio.selectedKey}<ActionPanel />{/if}
   </div>
+
+  <ChangesBar />
 
 </div>
 

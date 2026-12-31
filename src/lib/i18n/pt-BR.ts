@@ -20,6 +20,10 @@ export const ptBR: Messages = {
   'find.whileRunning': 'O kanata está rodando. Por isso, se você já mudou uma tecla, aparece a tecla que ela envia agora.',
   'header.more': 'Mais',
   'changes.save': 'Salvar e aplicar',
+  'changes.one': '1 mudança não salva',
+  'changes.count': '{count} mudanças não salvas',
+  'changes.label': 'Mudanças que ainda não foram salvas',
+  'changes.desktopOnly': 'Para salvar, use o aplicativo para computador',
 
   // ---- kanata status ----
   'runner.stopped': 'Parado',
@@ -532,7 +536,6 @@ export const ptBR: Messages = {
   'help.word.combo': 'Combo',
   'help.word.comboBody': 'Teclas que você aperta ao mesmo tempo para fazer algo novo.',
   'help.keysTitle': 'Atalhos de teclado',
-  'help.key.save': 'Salvar e aplicar',
   'help.key.move': 'Andar entre as teclas na imagem',
   'help.key.select': 'Selecionar a tecla',
   'help.key.textSize': 'Texto maior, menor ou normal',
@@ -619,7 +622,7 @@ export const ptBR: Messages = {
   'tour.skip': 'Pular tour',
   'tour.finish': 'Concluir',
   'tour.keyboard.title': 'Seu teclado',
-  'tour.keyboard.body': 'Clique em qualquer tecla para mudar o que ela faz. As teclas alteradas ficam azuis. Se a imagem não parece com o seu teclado, escolha outro em Configurações.',
+  'tour.keyboard.body': 'Clique em qualquer tecla para mudar o que ela faz. As teclas alteradas ficam azuis. Seu teclado de verdade continua igual até você clicar em **Salvar e aplicar**, que aparece embaixo.',
   'tour.panel.title': 'Escolha o que ela faz',
   'tour.panel.body': 'Aqui você decide o que a tecla selecionada faz: aperte a tecla que você quer ou escolha de uma lista.',
   'tour.layers.title': 'Camadas',
@@ -629,5 +632,5 @@ export const ptBR: Messages = {
   'tour.runner.title': 'Ligue e desligue',
   'tour.runner.body': 'O kanata faz as mudanças funcionarem em segundo plano. Pare o kanata aqui e seu teclado volta ao normal.',
   'tour.more.title': 'Todo o resto',
-  'tour.more.body': 'Este menu tem mudanças prontas, um jeito de achar uma tecla apertando, as configurações e ajuda para quando uma tecla travar.',
+  'tour.more.body': 'Este menu tem mudanças prontas, um jeito de achar uma tecla apertando, o tipo de teclado e outras configurações, e ajuda para quando uma tecla travar.',
 };

@@ -22,6 +22,10 @@ export const en = {
   'find.whileRunning': 'Kanata is running, so a key you already changed shows up as what it sends now.',
   'header.more': 'More',
   'changes.save': 'Save & apply',
+  'changes.one': '1 change not saved',
+  'changes.count': '{count} changes not saved',
+  'changes.label': 'Changes that are not saved yet',
+  'changes.desktopOnly': 'Saving needs the desktop app',
 
   // ---- kanata status ----
   'runner.stopped': 'Stopped',
@@ -534,7 +538,6 @@ export const en = {
   'help.word.combo': 'Combo',
   'help.word.comboBody': 'Keys you press at the same moment to get something new.',
   'help.keysTitle': 'Keyboard shortcuts',
-  'help.key.save': 'Save & apply',
   'help.key.move': 'Move between keys in the picture',
   'help.key.select': 'Select the key',
   'help.key.textSize': 'Larger, smaller or normal text',
@@ -621,7 +624,7 @@ export const en = {
   'tour.skip': 'Skip tour',
   'tour.finish': 'Finish',
   'tour.keyboard.title': 'Your keyboard',
-  'tour.keyboard.body': 'Click any key to change what it does. Changed keys are blue. If the picture does not look like your keyboard, choose another one in Settings.',
+  'tour.keyboard.body': 'Click any key to change what it does. Changed keys are blue. Your real keyboard stays as it is until you click **Save & apply**, which appears at the bottom.',
   'tour.panel.title': 'Choose what it does',
   'tour.panel.body': 'Here you decide what the selected key does: press the key you want, or choose it from a list.',
   'tour.layers.title': 'Layers',
@@ -631,5 +634,5 @@ export const en = {
   'tour.runner.title': 'Turn it on and off',
   'tour.runner.body': 'Kanata makes the changes work in the background. Stop it here and your keyboard is normal again.',
   'tour.more.title': 'Everything else',
-  'tour.more.body': 'This menu has ready-made changes, a way to find a key by pressing it, your settings, and help for when a key gets stuck.',
+  'tour.more.body': 'This menu has ready-made changes, a way to find a key by pressing it, your keyboard layout and other settings, and help for when a key gets stuck.',
 } as const satisfies Record<string, string>;

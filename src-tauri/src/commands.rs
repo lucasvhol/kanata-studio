@@ -36,6 +36,8 @@ pub struct Snapshot {
     pub problem: Option<Problem>,
     /// Edited since the last save, so kanata does not use it yet.
     pub dirty: bool,
+    /// How many keys, combos and so on that are.
+    pub changes: u32,
     pub can_undo: bool,
     pub can_redo: bool,
 }
@@ -95,6 +97,7 @@ fn snapshot(history: &History) -> Snapshot {
         kbd,
         problem,
         dirty: history.dirty(),
+        changes: history.changes(),
         can_undo: history.can_undo(),
         can_redo: history.can_redo(),
     }

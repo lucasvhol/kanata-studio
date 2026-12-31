@@ -4,6 +4,7 @@
   import { t } from '../i18n/index.svelte';
   import { TOUR } from '../tour';
   import { ui } from '../ui.svelte';
+  import Rich from './Rich.svelte';
 
   const PAD = 8;
   const GAP = 14;
@@ -137,7 +138,7 @@
   >
     <p class="text-xs text-muted">{t('tour.progress', { step: index + 1, total: TOUR.length })}</p>
     <h2 id="tour-title" class="mt-1 text-lg font-semibold">{t(`tour.${step}.title`)}</h2>
-    <p id="tour-body" class="mt-2 text-sm leading-relaxed">{t(`tour.${step}.body`)}</p>
+    <p id="tour-body" class="mt-2 text-sm leading-relaxed"><Rich key={`tour.${step}.body`} /></p>
 
     <div class="mt-3 flex gap-1" aria-hidden="true">
       {#each TOUR as _, i (i)}
