@@ -43,7 +43,7 @@
     display: flex;
     flex-shrink: 0;
     justify-content: center;
-    padding: 0.5rem 1.25rem 1rem;
+    padding: 0.5rem 1.5rem 1rem;
   }
   .bar {
     display: flex;
@@ -57,6 +57,15 @@
     padding: 0.5rem 0.5rem 0.5rem 1rem;
     box-shadow: var(--lift);
     animation: rise 160ms ease-out;
+  }
+  /* Very low, for example at 200% zoom. */
+  @media (max-height: 30rem) {
+    .row {
+      padding-block: 0 0.25rem;
+    }
+    .bar {
+      padding-block: 0.25rem;
+    }
   }
   @keyframes rise {
     from {

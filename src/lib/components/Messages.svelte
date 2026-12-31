@@ -50,7 +50,8 @@
   );
 </script>
 
-<div role="status" class="space-y-2 empty:hidden">
+<!-- Always there, so that a new message is read out. -->
+<div role="status" class="space-y-2 *:last:mb-4">
   {#if studio.capturing}
     <div class="banner">
       <Icon name="find" class="size-5" />

@@ -16,8 +16,6 @@
     selected?: string | null;
     pressed?: ReadonlySet<string>;
     onselect?: (key: string, byKeyboard: boolean) => void;
-    /** Largest width of a normal key in rem, so letters never outgrow the rest. */
-    largest?: number;
   }
 
   let {
@@ -28,7 +26,6 @@
     selected,
     pressed = new Set(),
     onselect,
-    largest = 3.75,
   }: Props = $props();
 
   /** Pixels per layout unit in the drawing. It scales to the space it gets. */
@@ -42,15 +39,11 @@
     ...(k.extra ? { extra: { x: k.extra.x * UNIT, y: k.extra.y * UNIT, w: k.extra.w * UNIT, h: k.extra.h * UNIT } } : {}),
   });
 
-  /** In a low window it leaves room for what is around it. */
-  let widest = $derived(
-    `min(${layout.width * largest}rem, max(40rem, (100vh - 12rem) * ${layout.width / layout.height}))`,
-  );
-
-  /** Nobody can read smaller text, however small the keyboard gets. In CSS pixels. */
-  const SMALLEST = 11;
   let shown = $state(0);
-  let smallest = $derived(shown ? (SMALLEST * layout.width * UNIT) / shown : SMALLEST);
+  /** In the smallest window. It only gets narrower when everything is magnified, and the text with it. */
+  const NARROWEST = 896;
+  /** One CSS pixel in the units of the drawing, for text that has to stay readable. */
+  let pixel = $derived(shown ? (layout.width * UNIT) / Math.max(shown, NARROWEST) : 1);
 
   let keys = $derived(layout.keys.filter((k) => !k.fixed));
   let svg = $state<SVGSVGElement>();
@@ -103,7 +96,7 @@
   }
 </script>
 
-<div class="case" style:max-width={widest}>
+<div class="case">
   <div bind:clientWidth={shown}>
     <svg
       bind:this={svg}
@@ -120,7 +113,7 @@
           geom={px(k)}
           summary={s}
           spoken={spoken(k.name, s)}
-          {smallest}
+          {pixel}
           selected={selected === undefined ? undefined : selected === k.name}
           pressed={pressed.has(k.name)}
           tabbable={tabStop === k.name}
@@ -135,10 +128,9 @@
 <style>
   .case {
     width: 100%;
-    margin-inline: auto;
     border-radius: 0.875rem;
     background: var(--case);
-    padding: 0.625rem;
+    padding: 0.5rem;
   }
   @media (forced-colors: active) {
     .case {

@@ -43,7 +43,7 @@
 <style>
   .value {
     width: 100%;
-    min-height: 2.75rem;
+    min-height: 2.5rem;
     cursor: pointer;
     transition: background-color 120ms ease;
   }

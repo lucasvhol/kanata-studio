@@ -32,7 +32,7 @@
   onclick={(e) => onclick(e.detail === 0)}
 >
   {#if summary.main === undefined}
-    <span class="new">{keyLabel(name)}</span>
+    <span class="new own">{keyLabel(name)}</span>
   {:else}
     <span class="old">{keyLabel(name)}</span>
     <span class="new">{#if summary.icon}<Icon name={summary.icon} class="mx-auto size-5" /><span class="sr-only">{summary.main}</span>{:else}{summary.main}{/if}</span>
@@ -60,8 +60,12 @@
       transform 70ms ease;
   }
   .old {
+    overflow: hidden;
+    max-width: 100%;
     grid-column: 1 / -1;
     justify-self: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: var(--text-xs);
     font-weight: 500;
   }
@@ -71,6 +75,10 @@
     grid-column: 2;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* Nothing above it, so there is room for a second line. */
+  .own {
+    white-space: normal;
   }
   .corner {
     overflow: hidden;

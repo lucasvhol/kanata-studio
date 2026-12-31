@@ -80,11 +80,13 @@
     document.getElementById('panel-title')?.focus();
   }
 
-  // The settings may open over the key or make the keyboard smaller.
+  let editing = $derived(ui.view === 'combos' ? ui.comboOpen !== null : !!studio.selectedKey);
+
+  // The settings may open over what was selected, or make the keyboard smaller.
   $effect(() => {
-    const key = studio.selectedKey;
-    if (!key) return;
-    void tick().then(() => document.querySelector(`main [data-key="${CSS.escape(key)}"]`)?.scrollIntoView({ block: 'nearest' }));
+    if (!editing) return;
+    void [studio.selectedKey, ui.comboOpen];
+    void tick().then(() => document.querySelector('main :is([data-key], [data-combo])[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' }));
   });
 
   function find() {
@@ -194,21 +196,25 @@
 >
 
 <div class="@container/app flex h-full flex-col">
-  <header class="topbar">
-    <div class="flex items-center gap-2.5">
-      <img src={icon} alt="" class="size-7" />
-      <h1 class="text-sm font-semibold whitespace-nowrap">Kanata Studio</h1>
-    </div>
-    <div class="flex items-center gap-2">
-      <KanataButton />
-      <div data-tour="more"><Menu label={t('header.more')} items={menu} button="btn size-9 !p-0" /></div>
-    </div>
-  </header>
+  <!-- Everything is in one scrolling area, so all of it has the same edges even
+       while there is a scrollbar. -->
+  <div class="scroller" class:editing style:--ratio={studio.keyboard.width / studio.keyboard.height}>
+    <header class="topbar">
+      <div class="frame flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <img src={icon} alt="" class="size-7" />
+          <h1 class="text-sm font-semibold whitespace-nowrap">Kanata Studio</h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <KanataButton />
+          <div data-tour="more"><Menu label={t('header.more')} items={menu} button="btn size-9 !p-0" /></div>
+        </div>
+      </div>
+    </header>
 
-  <div class="workspace" class:editing={ui.view === 'combos' ? ui.comboOpen !== null : !!studio.selectedKey}>
-    <main class="@container/main min-w-0 px-5 pt-1 pb-6 outline-none" tabindex="-1" aria-label={t('app.main')}>
-      <div class="mx-auto flex flex-col gap-3" style:max-width="{Math.max(60, studio.keyboard.width * 3.75)}rem">
-        <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+    <div class="frame workspace">
+      <main class="flex min-w-0 flex-col pb-6 outline-none" tabindex="-1" aria-label={t('app.main')}>
+        <div class="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           {#if ui.view === 'combos'}
             <button class="btn" data-combo="-1" onclick={(e) => selectCombo(-1, e.detail === 0)}><Icon name="plus" />{t('combos.new')}</button>
           {:else}
@@ -244,16 +250,15 @@
         {:else}
           <Combos onselect={selectCombo} />
         {/if}
-      </div>
-    </main>
+      </main>
 
-    {#if ui.view !== 'combos'}
-      {#if studio.selectedKey}<KeyPanel />{/if}
-    {:else if ui.comboOpen !== null}<ComboPanel />{/if}
+      {#if ui.view !== 'combos'}
+        {#if studio.selectedKey}<KeyPanel />{/if}
+      {:else if ui.comboOpen !== null}<ComboPanel />{/if}
+    </div>
   </div>
 
   <ChangesBar />
-
 </div>
 
 <div class="sr-only" role="status" aria-live="polite">{ui.message}</div>
@@ -272,38 +277,69 @@
 <Tour />
 
 <style>
-  .topbar {
-    display: flex;
-    min-height: 3.25rem;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.375rem 1.25rem;
-  }
-
-  /* Narrow: one column that scrolls, with the key settings at the bottom. */
-  .workspace {
+  .scroller {
+    --edge: 1.5rem;
+    /* Wide enough for every keyboard. In a low window it is narrower, so that the
+       whole keyboard fits, and everything else keeps the same edges. */
+    --frame: min(90rem, max(60rem, (100vh - 13rem) * var(--ratio)));
     display: flex;
     min-height: 0;
     flex: 1;
     flex-direction: column;
     overflow-y: auto;
+    scroll-padding-block: 4rem 0.5rem;
+  }
+  .frame {
+    width: min(100% - 2 * var(--edge), var(--frame));
+    margin-inline: auto;
+  }
+  .topbar {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    flex-shrink: 0;
+    background: var(--bg);
+    padding-block: 0.5rem;
+  }
+
+  /* Narrow: one column, with the settings of a key at the bottom. */
+  .workspace {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
   }
   .workspace main {
     flex: 1 0 auto;
   }
   .editing {
-    scroll-padding-bottom: 54cqh;
+    scroll-padding-bottom: calc(45vh + 0.5rem);
   }
-  @container app (min-width: 66rem) {
+  @container app (max-width: 40rem) {
+    .scroller {
+      --edge: 1rem;
+    }
+  }
+  /* The settings of a key start on the line of the layers. */
+  @container app (min-width: 79.5rem) {
     .workspace {
       flex-direction: row;
-      overflow: hidden;
+      align-items: flex-start;
+      gap: 1.5rem;
     }
     .workspace main {
       flex: 1 1 0;
-      overflow-y: auto;
+    }
+    .editing {
+      scroll-padding-bottom: 0.5rem;
+    }
+  }
+  /* Very low, for example at 200% zoom: every line counts. */
+  @media (max-height: 30rem) {
+    .topbar {
+      position: static;
+    }
+    .scroller {
+      scroll-padding-top: 0.5rem;
     }
   }
 </style>

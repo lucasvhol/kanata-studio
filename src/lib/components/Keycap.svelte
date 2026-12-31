@@ -16,8 +16,8 @@
     summary: KeySummary;
     /** What screen readers say. */
     spoken: string;
-    /** Smallest size for text in the same units, so that it stays readable on the screen. */
-    smallest: number;
+    /** One CSS pixel in the same units. */
+    pixel: number;
     /** Undefined when keys are plain buttons, not toggles. */
     selected?: boolean | undefined;
     pressed?: boolean;
@@ -28,17 +28,21 @@
     onfocus?: (name: string) => void;
   }
 
-  let { geom, summary, spoken, smallest, selected, pressed = false, tabbable = false, onselect, onfocus }: Props = $props();
+  let { geom, summary, spoken, pixel, selected, pressed = false, tabbable = false, onselect, onfocus }: Props = $props();
 
   // A key is a face on a body that shows around it, most of all at the bottom,
   // as in the app icon.
   const BODY = { side: 2.5, top: 2.5, bottom: 2.5 };
   const FACE = { side: 5, top: 4.5, bottom: 8 };
   const RING = { side: -0.5, top: -0.5, bottom: -0.5 };
+  /** Nobody can read smaller text, however small the keyboard gets. */
+  let smallest = $derived(11 * pixel);
+  /** Text grows with the key, but not beyond the size of titles. */
+  const limit = (units: number, largest: number) => Math.max(Math.min(units, largest * pixel), smallest);
   /** Letters are read as signs, words as text. */
-  const LETTER = 18;
-  const WORD = 13.5;
-  const SMALL = 11.5;
+  let letter = $derived(limit(18, 22));
+  let word = $derived(limit(13.5, 15));
+  let small = $derived(limit(11.5, 13));
   const LINE = 1.1;
   const DOT = 4.5;
   /** From the baseline up to the middle of capitals. */
@@ -52,7 +56,6 @@
   let left = $derived(FACE.side + 1.5);
   let right = $derived(geom.w - FACE.side - 1.5);
   let low = $derived(geom.h - FACE.bottom);
-  let small = $derived(Math.max(SMALL, smallest));
 
   let old = $derived(replaced ? fitLine([keyLabel(name)], right - left + 1, small, smallest) : null);
 
@@ -71,7 +74,7 @@
     if (summary.main === undefined) return null;
     const room = right - left - taken;
     const sign = [...summary.main].length === 1;
-    const { text, size } = fitLine([summary.main, ...(summary.short ? [summary.short] : [])], room, Math.max(sign ? 17 : WORD, smallest), smallest);
+    const { text, size } = fitLine([summary.main, ...(summary.short ? [summary.short] : [])], room, sign ? limit(17, 21) : word, smallest);
     const width = summary.icon ? 20 : textWidth(text) * size;
     // In the middle of the key, or as near as what is in the corner allows.
     const x = Math.max(left + width / 2, Math.min(geom.w / 2, right - taken - width / 2));
@@ -84,10 +87,10 @@
     replaced
       ? null
       : [...label].length === 1
-        ? { lines: [label], size: Math.max(LETTER, smallest) }
+        ? { lines: [label], size: letter }
         : corner || summary.dot
-          ? (({ text, size }) => ({ lines: [text], size }))(fitLine([label], right - left + 2, Math.max(WORD, smallest), smallest))
-          : fitText(label, right - left + 2, Math.max(WORD, smallest), smallest, Math.max(12.5, smallest)),
+          ? (({ text, size }) => ({ lines: [text], size }))(fitLine([label], right - left + 2, word, smallest))
+          : fitText(label, right - left + 2, word, smallest, limit(12.5, 14)),
   );
   let cornerY = $derived(action ? action.y + MIDDLE * small : low - 2);
 </script>
