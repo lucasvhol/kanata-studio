@@ -348,7 +348,9 @@ export const en = {
   'apps.deleted': '{name} deleted.',
 
   // ---- the overview of everything ----
-  'explore.title': 'What your keys can do',
+  'explore.title': 'Ready-made changes',
+  'explore.tab.ready': 'Ready-made',
+  'explore.tab.learn': 'Learn',
   'explore.intro': 'Start at the top and go as far as you like. You can undo every step.',
   'explore.try': 'Try it',
   'explore.pickKey': '{title}: now click the key that should do this.',
@@ -358,7 +360,6 @@ export const en = {
   'explore.level2Body': 'One key does several things, without moving your hands.',
   'explore.level3': 'Power tools',
   'explore.level3Body': 'Let the keyboard work for you.',
-  'explore.ready': 'Ready-made changes',
   'explore.readyBody': 'Complete setups to use as they are, or to take apart and learn from.',
   'explore.key': 'Swap a key',
   'explore.key.body': 'Any key can act as any other key.',
@@ -405,6 +406,9 @@ export const en = {
   'ideas.use': 'Use this',
   'ideas.used': 'In use',
   'ideas.applied': 'Added: {title}. Click Save & apply to use it.',
+  'ideas.replaces': 'This replaces what you set for {keys}.',
+  'ideas.replacesOn': 'On the layer {layer}, it replaces {keys}.',
+  'ideas.replacesCombo': 'It replaces your combo {keys}.',
   'idea.capsEsc': 'Caps Lock as Escape',
   'idea.capsEsc.body': 'Moves Escape right next to your little finger.',
   'idea.capsCtrl': 'Caps Lock as Escape and Ctrl',

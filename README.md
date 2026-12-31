@@ -64,7 +64,7 @@
 - **Different keys per app** — for example, extra shortcuts in Word and a normal keyboard in games. Optional, and it switches by itself.
 - **Your own kanata code** — for everything else. Mistakes are explained, with the line they are on.
 
-**Ready-made changes**, in the menu at the top right, shows all of this with examples, from first steps to power tools.
+**Ready-made changes**, in the menu at the top right, shows all of this on its **Learn** tab with examples, from first steps to power tools.
 
 ### Runs in the background
 

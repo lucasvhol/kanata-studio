@@ -346,7 +346,9 @@ export const ptBR: Messages = {
   'apps.deleted': '{name}: item excluído.',
 
   // ---- the overview of everything ----
-  'explore.title': 'O que suas teclas podem fazer',
+  'explore.title': 'Mudanças prontas',
+  'explore.tab.ready': 'Prontas',
+  'explore.tab.learn': 'Aprender',
   'explore.intro': 'Comece pelo topo e vá até onde quiser. Você pode desfazer cada passo.',
   'explore.try': 'Experimentar',
   'explore.pickKey': '{title}: agora clique na tecla que deve fazer isso.',
@@ -356,7 +358,6 @@ export const ptBR: Messages = {
   'explore.level2Body': 'Uma tecla faz várias coisas, sem você tirar as mãos do lugar.',
   'explore.level3': 'Truques avançados',
   'explore.level3Body': 'Deixe o teclado trabalhar por você.',
-  'explore.ready': 'Mudanças prontas',
   'explore.readyBody': 'Configurações completas para usar como estão, ou para abrir e aprender com elas.',
   'explore.key': 'Trocar uma tecla por outra',
   'explore.key.body': 'Qualquer tecla pode funcionar como qualquer outra.',
@@ -403,6 +404,9 @@ export const ptBR: Messages = {
   'ideas.use': 'Usar',
   'ideas.used': 'Em uso',
   'ideas.applied': 'Mudança adicionada: {title}. Clique em Salvar e aplicar para usar.',
+  'ideas.replaces': 'Isto substitui o que você definiu para {keys}.',
+  'ideas.replacesOn': 'Na camada {layer}, substitui {keys}.',
+  'ideas.replacesCombo': 'Substitui o seu combo {keys}.',
   'idea.capsEsc': 'Caps Lock como Esc',
   'idea.capsEsc.body': 'Deixa o Esc bem ao lado do seu dedo mindinho.',
   'idea.capsCtrl': 'Caps Lock como Esc e Ctrl',

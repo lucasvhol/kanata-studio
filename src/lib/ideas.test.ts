@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { IDEAS, ideaIntent, isIdeaUsed } from './ideas';
-import { KEY_NAMES } from './kbd';
+import { IDEAS, ideaIntent, isIdeaUsed, replaced } from './ideas';
+import { KEY_NAMES, parseAction } from './kbd';
 import { KEYBOARDS } from './layout';
 import { previewBackend } from './preview';
-import type { Action } from './types';
+import type { Action, Intent } from './types';
 
 const keysOf = (id: string) => new Set(KEYBOARDS.find((k) => k.id === id)!.keys.map((k) => k.name));
 
@@ -24,6 +24,35 @@ describe('ideas', () => {
     const undone = await b.undo();
     expect(undone.project).toEqual(before);
     expect(undone.canUndo).toBe(false);
+  });
+
+  describe('what would be lost', () => {
+    const idea = (id: string) => IDEAS.find((i) => i.id === id)!;
+    const set = (key: string, code: string, layer = 'base'): Intent => ({ kind: 'set-action', layer, key, action: parseAction(code) });
+    const after = async (...intents: Intent[]) => (await previewBackend().apply({ kind: 'batch', intents })).project;
+
+    it('is nothing in a new setup, and nothing of what stays as it is', async () => {
+      for (const i of IDEAS) expect(replaced(i, await after(), 'x'), i.id).toEqual({ keys: [], combos: [] });
+      // Other keys, the same action already, and a key set to its own job.
+      const project = await after(set('a', 'b'), set('caps', 'caps'), set('lmet', 'XX'));
+      expect(replaced(idea('capsEsc'), project, '')).toEqual({ keys: [], combos: [] });
+      expect(replaced(idea('winOff'), project, '')).toEqual({ keys: [], combos: [] });
+    });
+
+    it('is every key that does something else now', async () => {
+      const project = await after(set('caps', 'tab'), set('s', 'x'), set('d', '(tap-hold 200 200 d lsft)'));
+      expect(replaced(idea('capsEsc'), project, '').keys).toEqual([{ layer: 'base', keys: ['caps'] }]);
+      expect(replaced(idea('homeRow'), project, '').keys).toEqual([{ layer: 'base', keys: ['s'] }]);
+    });
+
+    it('includes the layer it adds to and combos with the same keys', async () => {
+      const project = await after(
+        { kind: 'add-layer', name: 'x', color: null }, set('j', 'home', 'x'), set('l', 'rght', 'x'),
+        { kind: 'set-combos', combos: [{ keys: ['k', 'j'], action: parseAction('tab'), timeoutMs: 50 }, { keys: ['d', 'f'], action: parseAction('tab'), timeoutMs: 50 }] },
+      );
+      expect(replaced(idea('arrows'), project, 'x').keys).toEqual([{ layer: 'x', keys: ['j'] }]);
+      expect(replaced(idea('combo'), project, '').combos.map((c) => c.keys)).toEqual([['j', 'k']]);
+    });
   });
 
   // `cargo test` checks the names in the layout files against kanata's parser.

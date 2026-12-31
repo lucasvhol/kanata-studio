@@ -7,13 +7,13 @@
   import { recognise } from '../recipes';
   import { studio } from '../state.svelte';
   import type { Action } from '../types';
-  import Icon from './Icon.svelte';
   import KeyList from './KeyList.svelte';
   import MsSlider from './MsSlider.svelte';
   import PressBox from './PressBox.svelte';
   import Rich from './Rich.svelte';
   import Segmented from './Segmented.svelte';
   import SpecialList from './SpecialList.svelte';
+  import Tabs from './Tabs.svelte';
 
   let { level }: { level: Level } = $props();
 
@@ -36,7 +36,6 @@
 
   const first = start();
   let tab = $state<PickTab>(first);
-  let tabEls = $state<Partial<Record<PickTab, HTMLButtonElement>>>({});
   let box = $state<PressBox>();
 
   let how = $state<'hold' | 'switch'>(layers === 'switch' || (layers === 'either' && value?.kind === 'layer-switch') ? 'switch' : 'hold');
@@ -60,43 +59,24 @@
   let timing = $derived(level.timing?.() ?? []);
 
   /** Choosing the tab with a click means to press a key next. */
-  async function open(to: PickTab) {
+  async function open(to: PickTab, clicked: boolean) {
     tab = to;
+    if (!clicked) return;
     await tick();
     if (to === 'key') box?.focus();
-  }
-
-  /** WAI-ARIA tabs: arrows move between tabs, Home/End jump. */
-  function onTabKey(e: KeyboardEvent, i: number) {
-    const n = TABS.length;
-    const next =
-      e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
-    if (next < 0) return;
-    e.preventDefault();
-    tab = TABS[next]!;
-    tabEls[tab]?.focus();
   }
 </script>
 
 <div class="level">
   {#if TABS.length > 1}
-    <div class="flex shrink-0 flex-wrap gap-1.5" role="tablist" aria-label={t('picker.tabs')}>
-      {#each TABS as x, i (x)}
-        <button
-          type="button"
-          bind:this={tabEls[x]}
-          id="{id}-{x}"
-          role="tab"
-          aria-selected={tab === x}
-          aria-controls={tab === x ? `${id}-panel` : undefined}
-          tabindex={tab === x ? 0 : -1}
-          class={tab === x ? 'btn-on' : 'btn'}
-          data-autofocus={(x === first && x !== 'key') || undefined}
-          onclick={() => open(x)}
-          onkeydown={(e) => onTabKey(e, i)}><Icon name={ICONS[x]} />{t(`picker.${x}`)}</button
-        >
-      {/each}
-    </div>
+    <Tabs
+      {id}
+      label={t('picker.tabs')}
+      tabs={TABS.map((x) => ({ value: x, label: t(`picker.${x}`), icon: ICONS[x] }))}
+      value={tab}
+      autofocus={first === 'key' ? undefined : first}
+      onchange={open}
+    />
   {/if}
 
   <div bind:this={content} id="{id}-panel" class="content" role={TABS.length > 1 ? 'tabpanel' : undefined} aria-labelledby={TABS.length > 1 ? `${id}-${tab}` : undefined}>

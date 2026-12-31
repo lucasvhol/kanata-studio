@@ -106,7 +106,7 @@
     ...(updates.available
       ? [{ icon: 'reload' as const, label: t('update.available', { version: updates.available.version }), run: () => (ui.updateOpen = true) }]
       : []),
-    { icon: 'explore', label: t('explore.ready'), run: () => (ui.exploreOpen = true) },
+    { icon: 'explore', label: t('explore.title'), run: () => (ui.exploreOpen = true) },
     { icon: 'find', label: t('header.find'), run: find },
     { icon: 'settings', label: t('settings.title'), run: () => (ui.settingsOpen = true) },
     { icon: 'code', label: t('advanced.title'), run: () => (ui.advancedOpen = 'code') },

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { open } from './app';
+import { box, open, setKeys, WINDOWS } from './app';
 
 const dialog = (page: Page) => page.locator('dialog[open]');
 
@@ -71,4 +71,75 @@ test('choosing a keyboard has no button to confirm either', async ({ page }) => 
   await dialog(page).getByText('Very small (60%)').click();
   await page.keyboard.press('Escape');
   expect(await page.evaluate(() => window.app.studio.keyboard.id)).toBe('ansi_60');
+});
+
+test.describe('ready-made changes', () => {
+  const show = async (page: Page) => {
+    await page.evaluate(() => (window.app.ui.exploreOpen = true));
+    await expect(dialog(page)).toBeVisible();
+  };
+  const tab = (page: Page, name: string) => dialog(page).getByRole('tab', { name });
+
+  test('are on one tab and what there is to learn on the other', async ({ page }) => {
+    await open(page);
+    await show(page);
+    const panel = dialog(page).getByRole('tabpanel');
+    await expect(tab(page, 'Ready-made')).toHaveAttribute('aria-selected', 'true');
+    await expect(panel).toHaveAccessibleName('Ready-made');
+    await expect(panel.getByRole('button', { name: 'Use this' }).first()).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Try it' })).toHaveCount(0);
+
+    await tab(page, 'Ready-made').press('ArrowRight');
+    await expect(tab(page, 'Learn')).toBeFocused();
+    await expect(panel).toHaveAccessibleName('Learn');
+    await expect(panel.getByRole('button', { name: 'Try it' }).first()).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Use this' })).toHaveCount(0);
+
+    // It starts at the front again.
+    await page.keyboard.press('Escape');
+    await show(page);
+    await expect(tab(page, 'Ready-made')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  for (const size of WINDOWS) {
+    test(`keep the tabs in place at ${size.width}x${size.height}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await open(page);
+      await show(page);
+      const before = await box(page, 'dialog[open] [role=tablist]');
+      await tab(page, 'Learn').click();
+      expect(await box(page, 'dialog[open] [role=tablist]')).toEqual(before);
+      await dialog(page).getByRole('button', { name: 'Try it' }).last().scrollIntoViewIfNeeded();
+      expect(await box(page, 'dialog[open] [role=tablist]')).toEqual(before);
+      // Nothing that scrolls by shows anywhere between the title and what is below the tabs.
+      const seen = await dialog(page).evaluate((dialog, tabs) => {
+        const seen: number[] = [];
+        for (let y = dialog.querySelector('header')!.getBoundingClientRect().bottom + 1; y < tabs.y + tabs.height + 8; y += 2)
+          for (const x of [tabs.x + 40, tabs.x + 300, tabs.x + tabs.width - 20]) if (document.elementFromPoint(x, y)?.closest('[role=tabpanel]')) seen.push(y);
+        return seen;
+      }, before);
+      expect(seen).toEqual([]);
+      // The other tab starts at its top, not where this one was.
+      await tab(page, 'Ready-made').click();
+      await expect(dialog(page).getByRole('tabpanel').locator('p').first()).toBeInViewport();
+    });
+  }
+
+  test('say which keys they would replace before they do', async ({ page }) => {
+    await open(page);
+    await setKeys(page, { caps: 'tab', s: 'x', lmet: 'XX' });
+    await show(page);
+    const row = (title: string) => dialog(page).getByRole('listitem').filter({ has: page.getByText(title, { exact: true }) });
+    const capsEsc = row('Caps Lock as Escape');
+    const button = capsEsc.getByRole('button');
+    const warnings = dialog(page).getByText(/^(This replaces|On the layer|It replaces)/);
+    await expect(capsEsc).toContainText('This replaces what you set for Caps Lock.');
+    await expect(button).toHaveAccessibleDescription(/This replaces what you set for Caps Lock\.$/);
+    // Three of these use Caps Lock and one uses S. The Windows key is in use as it is.
+    await expect(warnings).toHaveCount(4);
+    await expect(row('Turn off the Windows key')).toContainText('In use');
+    await button.click();
+    await expect(capsEsc).not.toContainText('This replaces');
+    expect(await page.evaluate(() => window.app.studio.project?.layers[0]?.map.caps)).toMatchObject({ kind: 'key', name: 'esc' });
+  });
 });

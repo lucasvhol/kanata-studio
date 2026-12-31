@@ -346,7 +346,9 @@ export const es: Messages = {
   'apps.deleted': '{name}: entrada eliminada.',
 
   // ---- the overview of everything ----
-  'explore.title': 'Lo que pueden hacer tus teclas',
+  'explore.title': 'Cambios listos para usar',
+  'explore.tab.ready': 'Listos para usar',
+  'explore.tab.learn': 'Aprender',
   'explore.intro': 'Empieza por arriba y llega hasta donde quieras. Puedes deshacer cada paso.',
   'explore.try': 'Probar',
   'explore.pickKey': '{title}: ahora haz clic en la tecla que debe hacer esto.',
@@ -356,7 +358,6 @@ export const es: Messages = {
   'explore.level2Body': 'Una tecla hace varias cosas, sin mover las manos.',
   'explore.level3': 'Trucos avanzados',
   'explore.level3Body': 'Deja que el teclado trabaje por ti.',
-  'explore.ready': 'Cambios listos para usar',
   'explore.readyBody': 'Configuraciones completas para usarlas tal cual, o para abrirlas y aprender de ellas.',
   'explore.key': 'Cambiar una tecla por otra',
   'explore.key.body': 'Cualquier tecla puede funcionar como cualquier otra.',
@@ -403,6 +404,9 @@ export const es: Messages = {
   'ideas.use': 'Usar',
   'ideas.used': 'En uso',
   'ideas.applied': 'Cambio añadido: {title}. Haz clic en Guardar y aplicar para usarlo.',
+  'ideas.replaces': 'Esto sustituye lo que ajustaste en {keys}.',
+  'ideas.replacesOn': 'En la capa {layer}, sustituye {keys}.',
+  'ideas.replacesCombo': 'Sustituye tu combinación {keys}.',
   'idea.capsEsc': 'Caps Lock como Esc',
   'idea.capsEsc.body': 'Pone Esc justo al lado de tu dedo meñique.',
   'idea.capsCtrl': 'Caps Lock como Esc y Ctrl',
