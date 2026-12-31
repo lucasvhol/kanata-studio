@@ -7,7 +7,7 @@
 <script lang="ts">
   import { layoutCap } from '../captext';
   import { t } from '../i18n/index.svelte';
-  import { keyLabel } from '../keys';
+  import { keyLabel, shortLabel } from '../keys';
   import { outline, roundedPath, type KeyGeom } from '../layout';
   import type { KeySummary } from '../summary';
   import { PATHS, SOLID } from './Icon.svelte';
@@ -55,7 +55,9 @@
 
   /** On the picture, the position already says that a key is on the number pad. */
   let label = $derived(keyLabel(name).replace(/^Num (?=.$|Enter$)/, ''));
+  let names = $derived([...new Set([label, shortLabel(name).replace(/^Num (?=.$)/, '')])]);
   const isSign = (text: string) => [...text].length === 1;
+  let own = $derived({ texts: names, max: isSign(label) ? letter : word, ...(isSign(label) ? {} : { wrap: limit(12.5, 14) }) });
 
   let on = $derived(
     layoutCap({
@@ -63,11 +65,12 @@
       main: summary.icon
         ? { icon: Math.max(20, smallest) }
         : summary.main !== undefined
-          ? { texts: [summary.main, ...(summary.short ? [summary.short] : [])], max: isSign(summary.main) ? limit(17, 21) : word }
-          : { texts: [label], max: isSign(label) ? letter : word, ...(isSign(label) ? {} : { wrap: limit(12.5, 14) }) },
-      old: replaced ? label : undefined,
+          ? { texts: [summary.main, ...(summary.short ? [summary.short] : [])], signs: summary.signs, max: isSign(summary.main) ? limit(17, 21) : word }
+          : own,
+      name: own,
+      old: replaced ? names : undefined,
       sign: summary.problem,
-      corner: summary.dot ? 'dot' : summary.corner ? [summary.corner, ...(summary.cornerShort ? [summary.cornerShort] : []), '…'] : undefined,
+      corner: summary.dot ? 'dot' : summary.corner ? [summary.corner, ...(summary.cornerShort ?? []), '…'] : undefined,
       small,
       smallest,
       pixel,
@@ -124,7 +127,7 @@
       }
     }}
   >
-    {#if summary.problem}<title>{spoken}</title>{:else if changed || summary.inherited}<title>{t('picker.title', { name: keyLabel(name), row: summary.phrase })}</title>{/if}
+    {#if summary.problem}<title>{spoken}</title>{:else if changed || summary.inherited}<title>{t('picker.title', { name: keyLabel(name), row: summary.phrase })}</title>{:else if on.main.map((m) => m.text).join(' ') !== keyLabel(name)}<title>{keyLabel(name)}</title>{/if}
     {@render cap()}
     <path class="ring" d={roundedPath(outline(geom, RING), 8.5)} />
     <path class="focus" d={roundedPath(outline(geom, FOCUS), 11.5)} />

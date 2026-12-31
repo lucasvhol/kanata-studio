@@ -1,9 +1,11 @@
 <!-- A key or mouse button outside the keyboard picture, with the same cues and
      the same places for text as the keys in it. -->
 <script lang="ts">
+  import { fitLine, textWidth } from '../captext';
   import { t } from '../i18n/index.svelte';
-  import { keyLabel } from '../keys';
+  import { keyLabel, shortLabel } from '../keys';
   import type { KeySummary } from '../summary';
+  import { ui } from '../ui.svelte';
   import Icon from './Icon.svelte';
 
   interface Props {
@@ -19,7 +21,35 @@
 
   let normal = $derived(summary.kind === 'default');
   let phrase = $derived(summary.problem ? t('problem.here', { action: summary.phrase }) : summary.phrase);
+
+  let button = $state<HTMLElement>();
+  let width = $state(0);
+  /** The space for text, and the size of the texts, in pixels. */
+  let { room, size, small } = $derived.by(() => {
+    void [ui.textSize, width];
+    if (!button || !width) return { room: Infinity, size: 14, small: 13 };
+    const { fontSize, paddingLeft, paddingRight } = getComputedStyle(button);
+    const size = parseFloat(fontSize);
+    return { room: width - parseFloat(paddingLeft) - parseFloat(paddingRight), size, small: (size * 13) / 14 };
+  });
+  /** The first form that fits. A name may have a second line, so none of it is cut off. */
+  const fit = (texts: string[], size: number, room: number) => {
+    const { text } = fitLine(texts, room, size, size);
+    return texts.includes(text) ? text : texts.at(-1)!;
+  };
+  let full = $derived(keyLabel(name));
+  let names = $derived([full, shortLabel(name)]);
+  let main = $derived(fit([summary.main ?? '', summary.short ?? summary.main ?? ''], size, room));
+  let cramped = $derived(
+    !!summary.problem && ((!summary.icon && textWidth(main) * size > room) || (!summary.dot && textWidth(summary.corner ?? '') * small > room)),
+  );
+  let alone = $derived(summary.main === undefined || cramped);
+  /** Beside the sign, there is less room for the name. */
+  let shown = $derived(fit(names, alone ? size : small, summary.problem ? room - (alone ? 2 : 1) * size : room));
 </script>
+
+<!-- The name in a shorter form is for the eyes only. -->
+{#snippet label(text: string, whole: string)}{#if text === whole}{text}{:else}<span aria-hidden="true">{text}</span><span class="sr-only">{whole}</span>{/if}{/snippet}
 
 <button
   class="cap key"
@@ -30,17 +60,19 @@
   class:pressed
   data-key={name}
   aria-pressed={selected}
-  title={normal ? undefined : phrase}
+  title={normal ? (shown === full ? undefined : full) : t('picker.title', { name: full, row: phrase })}
   onclick={(e) => onclick(e.detail === 0)}
+  bind:this={button}
+  bind:clientWidth={width}
 >
-  {#if summary.main === undefined}
-    <span class="new own">{keyLabel(name)}</span>
+  {#if alone}
+    <span class="new own">{@render label(shown, full)}</span>
   {:else}
-    <span class="old">{keyLabel(name)}</span>
-    <span class="new">{#if summary.icon}<Icon name={summary.icon} class="mx-auto -my-0.5 block size-5" /><span class="sr-only">{summary.main}</span>{:else}{summary.main}{/if}</span>
+    <span class="old">{@render label(shown, full)}</span>
+    <span class="new">{#if summary.icon}<Icon name={summary.icon} class="mx-auto -my-0.5 block size-5" /><span class="sr-only">{summary.main}</span>{:else}{@render label(main, summary.main ?? '')}{/if}</span>
   {/if}
   {#if summary.problem}<span class="sign"><Icon name="problem" class="size-3.5" /></span>{/if}
-  {#if summary.dot}<span class="dot" style:background={summary.dot}></span>{:else if summary.corner}<span class="corner">{summary.corner}</span>{/if}
+  {#if cramped}{:else if summary.dot}<span class="dot" style:background={summary.dot}></span>{:else if summary.corner}<span class="corner">{summary.corner}</span>{/if}
   <span class="sr-only">{normal ? t('mouse.normal') : phrase}</span>
 </button>
 

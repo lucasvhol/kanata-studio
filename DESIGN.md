@@ -244,7 +244,7 @@ The signature of the app. `Keycap.svelte` draws them in the picture, `KeyButton.
 - **Layers:** a key that only opens a layer shows the name of the layer, without a dot.
 - **Icons** stand for mute, volume and playback.
 - **Selected and in focus:** a key that is both shows both, the ring and the outline outside of it. The two are easy to tell apart in both themes and in Windows contrast themes.
-- **Problem:** the old name leaves room for the sign. A mouse button and the action of a combo have the same cue.
+- **Problem:** the old name leaves room for the sign. Without room for all of its text, the key shows only its name and the sign. A mouse button and the action of a combo have the same cue.
 
 ### Editor row
 

@@ -1,6 +1,6 @@
 /** The keys and shortcuts to choose from, in groups, for the picker. */
 import { i18n, MESSAGES, t, type MessageKey } from './i18n/index.svelte';
-import { keyLabel, MOD_ORDER } from './keys';
+import { keyLabel, MOD_ORDER, shortLabel } from './keys';
 import { EXTRA_KEYS, keyboardFor, type ExtraGroup, type Standard } from './layout';
 import { os } from './platform';
 import type { Mod } from './types';
@@ -79,7 +79,7 @@ export const keyName = (k: string) => (RIGHT_SIDE.has(k) ? t('picker.right', { k
 /** The English name too, which many people know. */
 const english = (id: string) => (i18n.locale === 'en' ? '' : ((MESSAGES.en as Record<string, string>)[id] ?? ''));
 
-const namesOf = (k: string) => [k, keyLabel(k), keyName(k), english(`key.${k}`)].map((s) => s.toLowerCase());
+const namesOf = (k: string) => [k, keyLabel(k), shortLabel(k), keyName(k), english(`key.${k}`)].map((s) => s.toLowerCase());
 
 /** Keys whose name contains the text. Those that are called exactly that come first. */
 export function findKeys(keys: readonly string[], text: string): string[] {

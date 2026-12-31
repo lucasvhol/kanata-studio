@@ -3,7 +3,7 @@
  * readers. Pure apart from the current language, so it is unit-tested.
  */
 import { t } from './i18n/index.svelte';
-import { keyLabel, MOD_LABEL, MOD_ORDER } from './keys';
+import { keyLabel, MOD_LABEL, MOD_ORDER, shortLabel } from './keys';
 import { DIRECTIONS, recognise, type Values } from './recipes';
 import type { IconName } from './components/Icon.svelte';
 import type { Action, Mod, Project } from './types';
@@ -11,14 +11,16 @@ import type { Action, Mod, Project } from './types';
 export interface KeySummary {
   /** What a tap does now. Left out while that is still what is printed on the key. */
   main?: string;
-  /** The same for a key too small for it. */
+  /** The same with the fixed short names of keys, for a key too small for it. */
   short?: string;
+  /** The same with signs for Ctrl, Shift and Win, for an even smaller one. */
+  signs?: string;
   /** Drawn in place of `main`. */
   icon?: IconName;
   /** In the corner: the modifier it is when held, or a sign that there is more. */
   corner?: string;
-  /** The same for a key too small for it. */
-  cornerShort?: string;
+  /** The same for a key too small for it: with short names, then with signs. */
+  cornerShort?: string[];
   /** Colour of the layer it opens when held, for the dot in the corner. */
   dot?: string;
   /** What the key does, in words. */
@@ -35,9 +37,9 @@ const ICONS: Partial<Record<string, IconName>> = {
   mute: 'mute', vold: 'volume-down', volu: 'volume-up', pp: 'play-pause', prev: 'previous', next: 'next',
 };
 
-function comboText(a: Extract<Action, { kind: 'key' }>): string {
+function comboText(a: Extract<Action, { kind: 'key' }>, brief = false): string {
   const mods = [...a.mods].sort((x, y) => MOD_ORDER.indexOf(x) - MOD_ORDER.indexOf(y));
-  return [...mods.map((m) => MOD_LABEL[m]), keyLabel(a.name)].join('+');
+  return [...mods.map((m) => MOD_LABEL[m]), (brief ? shortLabel : keyLabel)(a.name)].join('+');
 }
 
 /** For keys too small for the whole shortcut. The thin space keeps the arrow off the letter. */
@@ -59,18 +61,18 @@ const filled = (v: Values) => v as unknown as Filled;
 
 const ARROW = { up: '↑', down: '↓', left: '←', right: '→' } as const;
 /** Text for a keycap, and what goes in its corner, for special actions. */
-function specialText(a: Action, project?: Project): { main: string; corner?: string } | undefined {
+function specialText(a: Action, project?: Project, brief = false): { main: string; corner?: string } | undefined {
   const known = recognise(a);
   if (!known) return undefined;
   const v = filled(known.values);
-  const say = (x: Action) => actionText(x, project);
+  const say = (x: Action) => actionText(x, project, brief);
   switch (known.recipe.id) {
     case 'text':
       return { main: `“${shorten(v.text, 12)}”` };
     case 'capsWord':
-      return { main: t('cap.capsWord') };
+      return { main: t(brief ? 'short.capsWord' : 'cap.capsWord') };
     case 'again':
-      return { main: t('cap.again') };
+      return { main: t(brief ? 'short.again' : 'cap.again') };
     case 'taps':
       return { main: say(v.once), corner: v.thrice ? '3×' : '2×' };
     case 'withMod':
@@ -86,9 +88,9 @@ function specialText(a: Action, project?: Project): { main: string; corner?: str
     case 'play':
       return { main: `▶ ${v.slot}` };
     case 'pointer':
-      return { main: t('cap.pointer', { arrow: ARROW[v.direction] }) };
+      return { main: t(brief ? 'short.pointer' : 'cap.pointer', { arrow: ARROW[v.direction] }) };
     case 'scroll':
-      return { main: t('cap.scroll', { arrow: ARROW[v.direction] }) };
+      return { main: t(brief ? 'short.scroll' : 'cap.scroll', { arrow: ARROW[v.direction] }) };
     default:
       return undefined;
   }
@@ -130,30 +132,30 @@ function specialPhrase(a: Action, project?: Project): string | undefined {
   }
 }
 
-/** Short text for a keycap. */
-export function actionText(a: Action, project?: Project): string {
+/** Short text for a keycap. `brief` uses the fixed short names of keys. */
+export function actionText(a: Action, project?: Project, brief = false): string {
   switch (a.kind) {
     case 'key':
-      return comboText(a);
+      return comboText(a, brief);
     case 'tap-hold':
-      return `${actionText(a.tap, project)} / ${actionText(a.hold, project)}`;
+      return `${actionText(a.tap, project, brief)} / ${actionText(a.hold, project, brief)}`;
     case 'layer-while-held':
     case 'layer-switch':
       return a.layer;
     case 'one-shot':
-      return `1× ${actionText(a.action, project)}`;
+      return `1× ${actionText(a.action, project, brief)}`;
     case 'macro':
       return `Macro (${a.steps.length})`;
     case 'alias': {
       const target = project?.aliases[a.name];
-      return target ? actionText(target, project) : `@${a.name}`;
+      return target ? actionText(target, project, brief) : `@${a.name}`;
     }
     case 'transparent':
       return '▽';
     case 'no-op':
       return '✕';
     case 'raw':
-      return specialText(a, project)?.main ?? shorten(a.text, 14);
+      return specialText(a, project, brief)?.main ?? shorten(a.text, 14);
   }
 }
 
@@ -255,22 +257,24 @@ export function summarize(project: Project, layerName: string, key: string): Key
   const resolve = (a: Action) => (a.kind === 'alias' ? (project.aliases[a.name] ?? a) : a);
 
   /** What is centred on the key. Nothing if a tap still does what is printed on it. */
-  const onTap = (a: Action): Pick<KeySummary, 'main' | 'short' | 'icon' | 'corner'> => {
+  const onTap = (a: Action): Pick<KeySummary, 'main' | 'short' | 'signs' | 'icon' | 'corner'> => {
     if (a.kind === 'transparent') return {};
     const special = a.kind === 'raw' ? specialText(a, project) : undefined;
     const main = special?.main ?? actionText(a, project);
     const corner = special?.corner ? { corner: special.corner } : {};
     if (main === keyLabel(key)) return corner;
     const icon = a.kind === 'key' && !a.mods.length ? ICONS[a.name] : undefined;
-    const short = withSigns(main);
-    return { main, ...(short === main ? {} : { short }), ...(icon ? { icon } : {}), ...corner };
+    const short = actionText(a, project, true);
+    const signs = withSigns(short);
+    return { main, ...(short === main ? {} : { short }), ...(signs === short ? {} : { signs }), ...(icon ? { icon } : {}), ...corner };
   };
 
   const onHold = (a: Action): Pick<KeySummary, 'corner' | 'cornerShort'> => {
     if (a.kind === 'no-op') return {};
     const corner = actionText(resolve(a), project);
-    const cornerShort = SIGNS[corner] ?? withSigns(corner);
-    return { corner, ...(cornerShort === corner ? {} : { cornerShort }) };
+    const short = actionText(resolve(a), project, true);
+    const cornerShort = [...new Set([short, SIGNS[short] ?? withSigns(short)])].filter((text) => text !== corner);
+    return { corner, ...(cornerShort.length ? { cornerShort } : {}) };
   };
 
   const describe = (a: Action, inherited = false): KeySummary => {

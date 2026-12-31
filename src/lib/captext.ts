@@ -1,11 +1,22 @@
 /**
- * Fits text on a keycap and finds a place for each. It never gets smaller than
- * the size the caller gives: a shorter form is used first, then the end is cut off.
+ * Fits text on a keycap and finds a place for each. A name that does not fit
+ * first uses its short form, then two lines, then a smaller size, but never a
+ * smaller one than the caller gives. Only then the end is cut off.
  */
 
 export interface CapText {
   lines: string[];
   size: number;
+}
+
+export interface Words {
+  /** The name, and its fixed short form if it has one. */
+  texts: readonly string[];
+  /** A shortcut with signs, for when nothing else fits. */
+  signs?: string | undefined;
+  max: number;
+  /** Two lines of at most this size are fine. */
+  wrap?: number;
 }
 
 const WIDE = /[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7ff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffe6]/;
@@ -68,35 +79,59 @@ function shorten(text: string, width: number): string {
 
 const sizeFor = (text: string, room: number, max: number) => Math.min(max, room / Math.max(textWidth(text), 0.1));
 
+/** Close enough. The edge of the key is a little further away. */
+const NEARLY = 0.97;
+
 /** One line. `texts` says the same in several ways, longest first. */
 export function fitLine(texts: readonly string[], room: number, max: number, smallest: number): { text: string; size: number } {
-  for (const text of texts) {
-    const size = sizeFor(text, room, max);
-    if (size >= smallest) return { text, size };
-  }
-  return { text: shorten(texts.at(-1)!, room / smallest), size: smallest };
+  const fits = texts.find((text) => sizeFor(text, room, max) >= max * NEARLY);
+  if (fits !== undefined) return { text: fits, size: Math.max(sizeFor(fits, room, max), smallest) };
+  const last = texts.at(-1)!;
+  const size = sizeFor(last, room, max);
+  return size >= smallest ? { text: last, size } : { text: shorten(last, room / smallest), size: smallest };
 }
 
-/** One line if it stays readable, otherwise two. */
-export function fitText(text: string, room: number, max: number, smallest: number, twoLineMax = max): CapText {
-  const one = sizeFor(text, room, max);
-  // Only split when one line would be clearly smaller than intended.
-  if (one >= Math.max(max * 0.75, smallest)) return { lines: [text], size: one };
-  let best: CapText = { lines: [text], size: one };
+/** From the largest size down to the smallest. */
+function sizes(from: number, to: number): number[] {
+  const out: number[] = [];
+  for (let size = from; size > to; size *= 0.94) out.push(size);
+  return from >= to ? [...out, to] : [];
+}
+
+/** The best place for a break: lines as large as possible, then of about the same length. */
+function twoLines(text: string, room: number, max: number): CapText | undefined {
+  let best: CapText | undefined;
   let widest = Infinity;
   for (const i of breaks(text)) {
     const lines = [text.slice(0, i).trim(), text.slice(i).trim()];
     if (lines.some((l) => !l)) continue;
-    const size = Math.min(...lines.map((l) => sizeFor(l, room, twoLineMax)));
-    // Among equally large ones, the lines should be about equally long.
+    const size = Math.min(...lines.map((l) => sizeFor(l, room, max)));
     const longest = Math.max(...lines.map(textWidth));
-    if (size > best.size || (size === best.size && longest < widest)) {
+    if (!best || size > best.size || (size === best.size && longest < widest)) {
       best = { lines, size };
       widest = longest;
     }
   }
-  if (best.size >= smallest) return best;
-  return { lines: best.lines.map((l) => fitLine([l], room, smallest, smallest).text), size: smallest };
+  return best;
+}
+
+/** Everything that fits without cutting anything off, best first. */
+export function ways({ texts, signs, max, wrap }: Words, room: number, smallest: number): CapText[] {
+  const out: CapText[] = [];
+  const add = (way: CapText | undefined, wanted: number) => {
+    if (way && way.size >= wanted * NEARLY && way.size >= smallest * NEARLY) out.push({ ...way, size: Math.max(way.size, smallest) });
+  };
+  const one = (text: string, size: number) => add({ lines: [text], size: sizeFor(text, room, size) }, size);
+  const two = (text: string, size: number) => add(twoLines(text, room, size), size);
+
+  for (const text of texts) one(text, max);
+  if (wrap) for (const text of texts) two(text, Math.max(wrap, smallest));
+  for (const size of sizes(max, smallest)) {
+    for (const text of texts) one(text, size);
+    if (wrap) for (const text of texts) two(text, Math.min(size, wrap));
+  }
+  if (signs) for (const size of sizes(max, smallest)) one(signs, size);
+  return out;
 }
 
 /** One text at its place. `x` is its left end, its middle or its right end, `y` its baseline. */
@@ -110,10 +145,12 @@ export interface Placed {
 export interface CapWanted {
   /** The part of the key that text may cover. */
   face: { left: number; right: number; top: number; bottom: number };
-  /** In the middle: the same in several ways, longest first, or an icon of this size. */
-  main: { texts: readonly string[]; max: number; /** Two lines of at most this size are fine. */ wrap?: number } | { icon: number };
-  /** Top left: what is printed on the key. */
-  old?: string | undefined;
+  /** In the middle: a text, or an icon of this size. */
+  main: Words | { icon: number };
+  /** With the sign of a problem and no room for all of the text, only this is shown. */
+  name?: Words | undefined;
+  /** Top left: what is printed on the key, longest first. */
+  old?: readonly string[] | undefined;
   /** Bottom right: the same in several ways, longest first, or the dot of a layer. */
   corner?: readonly string[] | 'dot' | undefined;
   /** Top right: the sign of a problem. */
@@ -168,27 +205,27 @@ const around = ({ x, y, r }: Round): Box => ({ left: x - r, right: x + r, top: y
 const apart = (a: Box, b: Box, gap: number) =>
   a.bottom + gap <= b.top || b.bottom + gap <= a.top || a.right + 4 * gap <= b.left || b.right + 4 * gap <= a.left;
 
+export function layoutCap(wanted: CapWanted): CapLayout {
+  const { layout, whole } = place(wanted);
+  if (whole || !wanted.sign || !wanted.name) return layout;
+  return place({ ...wanted, main: wanted.name, old: undefined, corner: undefined }).layout;
+}
+
 /**
  * The main label is always in the middle of the key. If something in a corner
  * would touch it, the text for holding gets shorter first. Only then the main
- * label takes less room: smaller, in a shorter form, or cut off.
+ * label takes less room. `whole` is false if a part of the text is missing.
  */
-export function layoutCap({ face, main, old, corner, sign, small, smallest, pixel }: CapWanted): CapLayout {
+function place({ face, main, old, corner, sign, small, smallest, pixel }: CapWanted): { layout: CapLayout; whole: boolean } {
   const room = face.right - face.left;
   const x = (face.left + face.right) / 2;
   const y = (face.top + face.bottom) / 2;
 
-  type Middle = Pick<CapLayout, 'main' | 'icon'> & { ink: Box[] };
+  type Middle = Pick<CapLayout, 'main' | 'icon'> & { ink: Box[]; cut?: boolean };
   const middles: Middle[] = [];
-  const lines = ({ lines, size }: CapText) => {
+  const lines = ({ lines, size }: CapText, cut = false) => {
     const placed = lines.map((text, i) => ({ text, size, x, y: y + size * (MIDDLE + (i - (lines.length - 1) / 2) * LINE) }));
-    middles.push({ main: placed, ink: placed.map((p) => inkOf(p, 'middle')) });
-  };
-  /** From the largest size down to the smallest. */
-  const sizes = (from: number, to: number) => {
-    const out: number[] = [];
-    for (let size = from; size > to; size *= 0.94) out.push(size);
-    return from >= to ? [...out, to] : [];
+    middles.push({ main: placed, ink: placed.map((p) => inkOf(p, 'middle')), cut });
   };
   if ('icon' in main) {
     for (const size of sizes(main.icon, smallest)) {
@@ -198,9 +235,12 @@ export function layoutCap({ face, main, old, corner, sign, small, smallest, pixe
   } else {
     // The names of the keys themselves may be a little wider: nothing is beside them.
     const wide = main.wrap === undefined ? room : room + 2;
-    if (main.wrap !== undefined) lines(fitText(main.texts[0]!, wide, main.max, smallest, main.wrap));
-    for (const text of main.texts) for (const size of sizes(sizeFor(text, wide, main.max), smallest)) lines({ lines: [text], size });
-    for (const part of [1, 0.8, 0.6, 0.4]) lines({ lines: [fitLine(main.texts, wide * part, smallest, smallest).text], size: smallest });
+    for (const way of ways(main, wide, smallest)) lines(way);
+    const last = main.signs ?? main.texts.at(-1)!;
+    for (const part of [1, 0.8, 0.6, 0.4]) {
+      const { text } = fitLine([last], wide * part, smallest, smallest);
+      lines({ lines: [text], size: smallest }, text !== last);
+    }
   }
 
   const fits = (m: Middle, others: Box[], gap: number) => m.ink.every((a) => others.every((b) => apart(a, b, gap)));
@@ -213,11 +253,11 @@ export function layoutCap({ face, main, old, corner, sign, small, smallest, pixe
       top.push(around(above.sign));
     }
     if (old) {
-      const { text, size } = fitLine([old], sign ? room - 2 * r - 5 * gap : room + 1, small, smallest);
+      const { text, size } = fitLine(old, sign ? room - 2 * r - 5 * gap : room + 1, small, smallest);
       above.old = { text, size, x: face.left, y: face.top + edge + Math.max(reach(text).up, level) * size };
       top.push(inkOf(above.old, 'left'));
     }
-    const corners: { result: Pick<CapLayout, 'corner' | 'dot'>; ink: Box[] }[] = [];
+    const corners: { result: Pick<CapLayout, 'corner' | 'dot'>; ink: Box[]; cut?: boolean }[] = [];
     if (corner === 'dot') {
       for (const r of DOTS) {
         const at = { x: face.right - edge - r, y: face.bottom - 2 * edge - r, r };
@@ -228,28 +268,32 @@ export function layoutCap({ face, main, old, corner, sign, small, smallest, pixe
         for (const size of new Set([small, smallest])) {
           if (textWidth(text) * size > room) continue;
           const placed = { text, size, x: face.right, y: face.bottom - edge - reach(text).down * size };
-          corners.push({ result: { corner: placed }, ink: [inkOf(placed, 'right')] });
+          corners.push({ result: { corner: placed }, ink: [inkOf(placed, 'right')], cut: text === '…' && corner.length > 1 });
         }
     } else corners.push({ result: {}, ink: [] });
     return { gap, above, top, corners, possible: middles.filter((m) => fits(m, top, gap)) };
   });
-  const result = ({ main, icon }: Middle, rest: Omit<CapLayout, 'main' | 'icon'>): CapLayout => ({
-    main,
-    ...(icon ? { icon } : {}),
-    ...rest,
+  const result = ({ main, icon, cut }: Middle, rest: Omit<CapLayout, 'main' | 'icon'>, missing = false) => ({
+    layout: { main, ...(icon ? { icon } : {}), ...rest },
+    whole: !cut && !missing,
   });
 
-  for (const { gap, above, corners, possible } of tries) {
-    const [usual] = possible;
-    const beside = usual && corners.find((c) => fits(usual, c.ink, gap));
-    if (beside) return result(usual, { ...beside.result, ...above });
-  }
-  for (const { gap, above, corners, possible } of tries) {
-    const last = corners.at(-1);
-    const smaller = last && possible.find((m) => fits(m, last.ink, gap));
-    if (smaller) return result(smaller, { ...last.result, ...above });
+  // Close to the edges is better than cut off, and that is better for the text in the corner.
+  for (const cut of [false, true]) {
+    for (const short of [false, true]) {
+      for (const { gap, above, corners, possible } of tries) {
+        const usual = possible.find((m) => cut || !m.cut);
+        const beside = usual && corners.find((c) => (short || !c.cut) && fits(usual, c.ink, gap));
+        if (beside) return result(usual, { ...beside.result, ...above }, beside.cut);
+      }
+    }
+    for (const { gap, above, corners, possible } of tries) {
+      const last = corners.at(-1);
+      const smaller = last && possible.find((m) => (cut || !m.cut) && fits(m, last.ink, gap));
+      if (smaller) return result(smaller, { ...last.result, ...above }, last.cut);
+    }
   }
   // Not even the shortest forms fit: what a tap does matters most.
   const { sign: mark } = tries.at(-1)!.above;
-  return result(middles.at(-1)!, mark ? { sign: mark } : {});
+  return result(middles.at(-1)!, mark ? { sign: mark } : {}, !!old || !!corner);
 }

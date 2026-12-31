@@ -12,6 +12,8 @@ const ACTIONS = {
   'itself, held Page Down': '(tap-hold 200 200 _ pgdn)',
   'Caps Lock, held for a layer': '(tap-hold 200 200 caps (layer-while-held arrows))',
   'a letter, held Caps Lock': '(tap-hold 200 200 g caps)',
+  'a mouse button, held Space': '(tap-hold 200 200 mmid spc)',
+  'a shortcut with a long name': 'C-bspc',
   'a shortcut, held a shortcut': '(tap-hold 200 200 C-S-g C-A-pgup)',
   'a layer': '(layer-while-held arrows)',
   'an icon': 'mute',
@@ -64,6 +66,9 @@ const wrong = (page: Page) =>
       }
       // Two lines have their middle in the middle of the key as well.
       const main = parts.filter((p) => p.main);
+      // The code is cut to 14 characters before it gets here. What is shorter had no room.
+      const cut = parts.filter((p) => p.name?.endsWith('…') && [...p.name].length < 14).map((p) => p.name);
+      if (cut.length && (key.querySelector('.sign') || !key.matches('.changed'))) out.push(`${where}: ${cut.join()} is cut off`);
       const middle = (Math.min(...main.map((p) => p.left)) + Math.max(...main.map((p) => p.right))) / 2;
       // An Enter key with two parts has it in the middle of the tall one.
       if (!lShaped.includes(where) && Math.abs(middle - (face.left + face.right) / 2) > 2) out.push(`${where}: ${main[0]?.name} is not in the middle`);
@@ -128,4 +133,38 @@ test('texts on a mouse button never touch, and all buttons are equally high', as
     expect(touching).toEqual([]);
     expect(heights).toHaveLength(1);
   }
+});
+
+for (const [lang, short, whole] of [
+  ['en', 'L click', 'Left click'],
+  ['es', 'Clic I', 'Clic izquierdo'],
+  ['pt-BR', 'Clq E', 'Clique esquerdo'],
+  ['zh-CN', '上滚', '滚轮向上'],
+] as const) {
+  test(`a small key has the short name, and the whole one in its tooltip, in ${lang}`, async ({ page }) => {
+    await page.setViewportSize(WINDOWS[0]);
+    await open(page, lang);
+    await setKeys(page, { a: lang === 'zh-CN' ? 'mwu' : 'mlft', b: 'bspc', tab: 'bspc' });
+    const key = (name: string) => page.locator(`#keyboard [data-key="${name}"]`);
+    await expect(key('a').locator('.main')).toHaveText(short);
+    await expect(key('a').locator('title')).toContainText(whole);
+    await expect(key('a')).toHaveAttribute('aria-label', new RegExp(whole));
+    await expect(key('b').locator('.main')).toHaveText('Bksp');
+    // There is room for all of it.
+    await expect(key('tab').locator('.main')).toHaveText('Backspace');
+  });
+}
+
+test('a key with a problem shows only its name if the rest does not fit', async ({ page }) => {
+  await page.setViewportSize(WINDOWS[0]);
+  await open(page);
+  await page.evaluate(() => (window.app.studio.hasProblem = () => true));
+  await setKeys(page, { a: '(cmd something)', s: '(tap-hold 200 200 esc (cmd something))', d: 'esc', spc: '(cmd something)' });
+  const texts = (name: string) => page.locator(`#keyboard [data-key="${name}"] text`).allTextContents().then((all) => all.map((text) => text.trim()));
+  expect(await texts('a')).toEqual(['A']);
+  expect(await texts('s')).toEqual(['S']);
+  expect(await texts('d')).toEqual(['D', 'Esc']);
+  expect(await texts('spc')).toEqual(['Space', '(cmd somethin…']);
+  await expect(page.locator('#keyboard [data-key="a"] .sign')).toBeVisible();
+  await expect(page.locator('#keyboard [data-key="a"] title')).toContainText('(cmd something)');
 });

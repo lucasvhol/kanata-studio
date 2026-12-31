@@ -21,6 +21,7 @@ describe('searching', () => {
   it('finds keys by name, with exact matches first', () => {
     expect(findKeys(all, 'volume')).toEqual(['vold', 'volu']);
     expect(findKeys(all, 'f1')[0]).toBe('f1');
+    expect(findKeys(all, 'bksp')).toEqual(['bspc']);
     expect(findKeys(all, ' ')).toEqual([]);
   });
 

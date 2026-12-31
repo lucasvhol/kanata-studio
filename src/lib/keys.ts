@@ -33,6 +33,16 @@ export function keyLabel(name: string): string {
   return name;
 }
 
+/** The same in every language, like the names they stand for. The others are `short.*`. */
+const SHORT: Record<string, string> = { bspc: 'Bksp', caps: 'Caps', nlck: 'Num', kprt: 'Enter' };
+
+/** The fixed short name of a key, for places too small for the whole one. */
+export function shortLabel(name: string): string {
+  const message = `short.${name}`;
+  if (legends.printed[name]) return keyLabel(name);
+  return hasMessage(message) ? t(message) : (SHORT[name] ?? keyLabel(name));
+}
+
 /** Buttons and wheel of a mouse. */
 export const isMouseKey = (name: string): boolean => /^m(lft|rgt|mid|bck|fwd|w[udlr])$/.test(name);
 
