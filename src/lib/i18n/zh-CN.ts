@@ -614,6 +614,7 @@ export const zhCN: Messages = {
   'problem.details': '详情',
 
   'saved.applied': '已保存，您的修改现在已生效。',
+  'saved.needsRestart': '已保存。重新启动 kanata 后，鼠标的修改就会生效。',
   'saved.notRunning': '已保存。启动 kanata 即可使用您的修改。',
   'saved.missing': '已保存。安装 kanata 后，您的修改就会生效。',
   'saved.notApplied': '已保存，但 kanata 没有接受：{message}',

@@ -637,6 +637,7 @@ export const en = {
   'problem.details': 'Details',
 
   'saved.applied': 'Saved. Your changes work now.',
+  'saved.needsRestart': 'Saved. Your mouse changes will work once you restart kanata.',
   'saved.notRunning': 'Saved. Start kanata to use your changes.',
   'saved.missing': 'Saved. Your changes will work once kanata is set up.',
   'saved.notApplied': 'Saved, but kanata did not accept it: {message}',

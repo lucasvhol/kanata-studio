@@ -635,6 +635,7 @@ export const ptBR: Messages = {
   'problem.details': 'Detalhes',
 
   'saved.applied': 'Salvo. Suas mudanças já funcionam.',
+  'saved.needsRestart': 'Salvo. As mudanças do mouse vão funcionar quando você reiniciar o kanata.',
   'saved.notRunning': 'Salvo. Inicie o kanata para usar suas mudanças.',
   'saved.missing': 'Salvo. Suas mudanças vão funcionar quando o kanata estiver configurado.',
   'saved.notApplied': 'Salvo, mas o kanata não aceitou: {message}',

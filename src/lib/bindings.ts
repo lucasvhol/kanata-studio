@@ -18,7 +18,7 @@ export const commands = {
 	redoEdit: (options?: InvokeOptions) => __TAURI_INVOKE<Snapshot_Serialize>("redo_edit", undefined, options),
 	/**
 	 * Persist the project, write the generated `.kbd` and, if kanata is
-	 * running, make it reload so the change applies immediately.
+	 * running, make it use the change immediately.
 	 */
 	saveProject: (options?: InvokeOptions) => __TAURI_INVOKE<SaveOutcome_Serialize>("save_project", undefined, options),
 	getRunner: (options?: InvokeOptions) => __TAURI_INVOKE<RunnerSnapshot_Serialize>("get_runner", undefined, options),
@@ -449,7 +449,14 @@ export type QuitAsked = AtRisk;
 
 export type ReloadOutcome = 
 /**  Kanata is not running, nothing to reload. */
-{ kind: "not-running" } | { kind: "reloaded" } | { kind: "failed"; message: string };
+{ kind: "not-running" } | 
+/**  Kanata works with the new config, if necessary after a restart. */
+{ kind: "reloaded" } | 
+/**
+ *  Kanata has to start again to listen to the mouse, and only the person
+ *  who started it can do that.
+ */
+{ kind: "needs-restart" } | { kind: "failed"; message: string };
 
 export type RunnerError = { kind: "not-running" } | { kind: "not-connected" } | { kind: "reload-failed"; detail: string } | { kind: "reload-timeout" } | { kind: "port-in-use"; detail: number } | { kind: "spawn"; detail: string } | { kind: "unsupported" } | { kind: "gone" };
 

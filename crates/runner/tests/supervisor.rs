@@ -145,6 +145,36 @@ async fn reload_reports_success_and_failure() {
     f.sup.stop().await.unwrap();
 }
 
+/// Kanata sets up the mouse only once, so the app has to know with what.
+#[tokio::test(flavor = "multi_thread")]
+async fn remembers_the_config_of_the_start_and_not_of_a_reload() {
+    let f = Fixture::new("started-with", CFG);
+    assert_eq!(f.sup.started_with(), None);
+    f.sup.start(f.spec(RunnerMode::ChildProcess)).await.unwrap();
+    f.until("tcp", |s| s.tcp_connected).await;
+    assert_eq!(f.sup.started_with().as_deref(), Some(CFG));
+
+    let new = format!("{CFG}(deflayer sym 1)\n");
+    f.write_cfg(&new);
+    f.sup.reload().await.unwrap();
+    assert_eq!(f.sup.started_with().as_deref(), Some(CFG), "reloaded");
+
+    f.sup.start(f.spec(RunnerMode::ChildProcess)).await.unwrap();
+    assert_eq!(f.sup.started_with(), Some(new), "restarted");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_restart_after_a_crash_counts_as_a_start() {
+    let bad = format!("{CFG};; fake:exit=1\n");
+    let f = Fixture::new("crash-config", &bad);
+    f.sup.start(f.spec(RunnerMode::ChildProcess)).await.unwrap();
+    assert_eq!(f.sup.started_with(), Some(bad));
+    f.until("crash", |s| matches!(s.status, RunnerStatus::Restarting { .. })).await;
+    f.write_cfg(CFG);
+    f.until("tcp", |s| s.tcp_connected).await;
+    assert_eq!(f.sup.started_with().as_deref(), Some(CFG));
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn reload_works_with_older_protocol() {
     let f = Fixture::new("oldproto", &format!("{CFG};; fake:old-protocol\n"));

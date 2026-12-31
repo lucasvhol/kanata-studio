@@ -2,7 +2,7 @@
 
 What is new in each version of Kanata Studio. The release page and the update window in the app show these texts.
 
-## Next version
+## 0.3.0
 
 Kanata Studio has a new look. The window shows your keyboard and little else, you see at a glance which keys you changed, and you can choose a key by pressing it.
 
@@ -26,6 +26,10 @@ Kanata Studio has a new look. The window shows your keyboard and little else, yo
 - **Changed keys stand out.** They look like the blue key of the app icon. A dot shows that a key opens a layer, in the colour of that layer.
 - **Larger text on keys**, and symbols for sound and playback. Point at a key to read everything it does.
 - **Small windows work better.** Even in the smallest one, the whole keyboard and the settings of a key are in view, and nothing moves when you select a key.
+
+### Fixed
+
+- **Your first mouse change works right away.** Kanata used to ignore the mouse until you turned it off and on again, although the app said that the change works. If you start kanata yourself, the app now tells you to restart it.
 
 ## 0.2.0
 

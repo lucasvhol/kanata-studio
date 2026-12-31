@@ -71,6 +71,7 @@ pub(crate) enum Msg {
 struct Shared {
     state: RunnerState,
     log: VecDeque<LogLine>,
+    started_with: Option<String>,
 }
 
 /// Handle to the supervisor. Cheap to clone.
@@ -94,6 +95,7 @@ impl Supervisor {
         let shared = Arc::new(Mutex::new(Shared {
             state: RunnerState::default(),
             log: VecDeque::with_capacity(LOG_CAPACITY),
+            started_with: None,
         }));
         let actor = Actor {
             rx,
@@ -129,6 +131,14 @@ impl Supervisor {
     #[must_use]
     pub fn logs(&self) -> Vec<LogLine> {
         lock(&self.shared).log.iter().cloned().collect()
+    }
+
+    /// The config as it was when the kanata of now started. Reloading does not
+    /// change it, because kanata sets some things up only once. For a kanata
+    /// that somebody else started, this is the config when it was found.
+    #[must_use]
+    pub fn started_with(&self) -> Option<String> {
+        lock(&self.shared).started_with.clone()
     }
 
     async fn call(&self, make: impl FnOnce(Reply) -> Msg) -> Result<(), RunnerError> {
@@ -359,6 +369,9 @@ impl Actor {
                     let _ = self.send_tcp(m);
                 }
                 let external = matches!(self.proc, Proc::External);
+                if external {
+                    self.remember_config();
+                }
                 self.update(|s| {
                     s.tcp_connected = true;
                     if external {
@@ -409,6 +422,8 @@ impl Actor {
         self.generation += 1;
         let generation = self.generation;
         self.set_status(RunnerStatus::Starting);
+        // Kanata reads the same file a moment later.
+        self.remember_config();
 
         let result = match spec.mode {
             RunnerMode::ChildProcess => self.launch_child(&spec, generation),
@@ -434,6 +449,11 @@ impl Actor {
                 Err(e)
             }
         }
+    }
+
+    fn remember_config(&self) {
+        let text = self.spec.as_ref().and_then(|s| std::fs::read_to_string(&s.cfg).ok());
+        lock(&self.shared).started_with = text;
     }
 
     fn launch_child(&mut self, spec: &LaunchSpec, generation: u64) -> Result<(), RunnerError> {

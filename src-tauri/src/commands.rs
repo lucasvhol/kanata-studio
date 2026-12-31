@@ -1,12 +1,12 @@
 use std::collections::HashMap;
 use std::sync::atomic::Ordering;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
-use kanata_studio_core::{render, validate, EditError, History, Intent, Problem, Project};
+use kanata_studio_core::{render, uses_mouse, validate, EditError, History, Intent, Problem, Project};
 use kanata_studio_runner::download::{DownloadError, Release, Source};
 use kanata_studio_runner::programs::{self, OpenProgram};
 use kanata_studio_runner::{
-    find_kanata, kanata_version, LaunchSpec, LogLine, RunnerError, RunnerState,
+    find_kanata, kanata_version, LaunchSpec, LogLine, RunnerError, RunnerMode, RunnerState,
 };
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
@@ -163,7 +163,11 @@ pub fn redo_edit(app: AppHandle) -> Result<Snapshot, CommandError> {
 pub enum ReloadOutcome {
     /// Kanata is not running, nothing to reload.
     NotRunning,
+    /// Kanata works with the new config, if necessary after a restart.
     Reloaded,
+    /// Kanata has to start again to listen to the mouse, and only the person
+    /// who started it can do that.
+    NeedsRestart,
     Failed { message: String },
 }
 
@@ -192,18 +196,62 @@ pub(crate) fn write_config(app: &AppHandle) -> Result<Snapshot, CommandError> {
 /// How long a save waits for a kanata that is still starting.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 
+/// How long a restart waits until no key is down. A key that is held while
+/// kanata stops could get stuck.
+const KEYS_UP_TIMEOUT: Duration = Duration::from_secs(1);
+
+#[derive(Debug, PartialEq, Eq)]
+enum Apply {
+    Reload,
+    Restart,
+    /// Reload, and say that the mouse needs a restart.
+    ReloadAndTell,
+}
+
+/// Kanata looks for mouse keys only when it starts. If there were none,
+/// reloading does not make it listen to the mouse.
+fn how_to_apply(kbd: &str, started_with: Option<&str>, mode: RunnerMode) -> Apply {
+    if !uses_mouse(kbd) || started_with.is_some_and(uses_mouse) {
+        Apply::Reload
+    } else if mode == RunnerMode::External {
+        Apply::ReloadAndTell
+    } else {
+        Apply::Restart
+    }
+}
+
+/// Make the running kanata use the file that was just written.
+async fn apply(app: &AppHandle, kbd: &str) -> Result<ReloadOutcome, CommandError> {
+    let supervisor = app.state::<AppState>().supervisor.clone();
+    match how_to_apply(kbd, supervisor.started_with().as_deref(), supervisor.state().mode) {
+        Apply::Reload => supervisor.reload().await?,
+        Apply::ReloadAndTell => {
+            supervisor.reload().await?;
+            return Ok(ReloadOutcome::NeedsRestart);
+        }
+        Apply::Restart => {
+            let asked = Instant::now();
+            while programs::any_key_down() && asked.elapsed() < KEYS_UP_TIMEOUT {
+                tokio::time::sleep(Duration::from_millis(20)).await;
+            }
+            start(app).await?;
+            if !supervisor.connected(CONNECT_TIMEOUT).await {
+                return Err(RunnerError::NotConnected.into());
+            }
+        }
+    }
+    Ok(ReloadOutcome::Reloaded)
+}
+
 /// Persist the project, write the generated `.kbd` and, if kanata is
-/// running, make it reload so the change applies immediately.
+/// running, make it use the change immediately.
 #[tauri::command]
 pub async fn save_project(app: AppHandle) -> Result<SaveOutcome, CommandError> {
     let snapshot = write_config(&app)?;
     let supervisor = app.state::<AppState>().supervisor.clone();
     // Kanata may just be starting, with the file from before this save.
     let reload = if supervisor.connected(CONNECT_TIMEOUT).await {
-        match supervisor.reload().await {
-            Ok(()) => ReloadOutcome::Reloaded,
-            Err(e) => ReloadOutcome::Failed { message: e.to_string() },
-        }
+        apply(&app, &snapshot.kbd).await.unwrap_or_else(|e| ReloadOutcome::Failed { message: e.to_string() })
     } else {
         ReloadOutcome::NotRunning
     };
@@ -483,4 +531,51 @@ pub fn set_unadded_text(state: State<'_, AppState>, there: bool) {
 #[tauri::command]
 pub async fn quit_app(app: AppHandle) {
     crate::quit(&app).await;
+}
+
+#[cfg(test)]
+mod tests {
+    use kanata_studio_core::Action;
+
+    use super::*;
+
+    const EMPTY: &str = "(defcfg)\n(defsrc a)\n(deflayer base a)\n";
+    const MOUSE: &str = "(defcfg)\n(defsrc a mbck)\n(deflayer base a C-c)\n";
+
+    /// Kanata kept ignoring the mouse, and the app said that it works now.
+    #[test]
+    fn the_first_mouse_change_restarts_kanata() {
+        for mode in [RunnerMode::ChildProcess, RunnerMode::SystemdUser] {
+            assert_eq!(how_to_apply(MOUSE, Some(EMPTY), mode), Apply::Restart);
+            assert_eq!(how_to_apply(MOUSE, None, mode), Apply::Restart, "nobody knows what it started with");
+        }
+        assert_eq!(how_to_apply(MOUSE, Some(EMPTY), RunnerMode::External), Apply::ReloadAndTell);
+    }
+
+    #[test]
+    fn everything_else_only_reloads() {
+        for mode in [RunnerMode::ChildProcess, RunnerMode::SystemdUser, RunnerMode::External] {
+            assert_eq!(how_to_apply(MOUSE, Some(MOUSE), mode), Apply::Reload);
+            assert_eq!(how_to_apply(EMPTY, Some(EMPTY), mode), Apply::Reload);
+            assert_eq!(how_to_apply(EMPTY, Some(MOUSE), mode), Apply::Reload, "kanata lets go of the mouse by itself");
+        }
+    }
+
+    /// With the files the app really writes.
+    #[test]
+    fn a_mouse_button_in_the_project_is_noticed() {
+        let mut history = History::new(Project::blank(), Project::blank());
+        let before = render(history.project());
+        let set = |key: &str| Intent::SetAction {
+            layer: "base".into(),
+            key: key.into(),
+            action: Some(Action::key("esc")),
+        };
+        history.apply(set("caps")).unwrap();
+        let caps = render(history.project());
+        assert_eq!(how_to_apply(&caps, Some(&before), RunnerMode::ChildProcess), Apply::Reload);
+        history.apply(set("mwu")).unwrap();
+        let wheel = render(history.project());
+        assert_eq!(how_to_apply(&wheel, Some(&caps), RunnerMode::ChildProcess), Apply::Restart);
+    }
 }

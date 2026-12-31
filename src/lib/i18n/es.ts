@@ -635,6 +635,7 @@ export const es: Messages = {
   'problem.details': 'Detalles',
 
   'saved.applied': 'Guardado. Tus cambios ya funcionan.',
+  'saved.needsRestart': 'Guardado. Los cambios del ratón funcionarán cuando reinicies kanata.',
   'saved.notRunning': 'Guardado. Inicia kanata para usar tus cambios.',
   'saved.missing': 'Guardado. Tus cambios funcionarán cuando kanata esté configurado.',
   'saved.notApplied': 'Guardado, pero kanata no lo aceptó: {message}',

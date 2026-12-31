@@ -12,6 +12,7 @@ export async function saveAndApply() {
     const { snapshot, reload } = await backend.save();
     studio.accept(snapshot);
     if (reload.kind === 'reloaded') ui.notify(t('saved.applied'));
+    else if (reload.kind === 'needs-restart') ui.notify(t('saved.needsRestart'));
     else if (reload.kind === 'failed') ui.fail(t('saved.notApplied', { message: reload.message }));
     else if (runner.missing) {
       ui.notify(t('saved.missing'), { label: t('banner.missingAction'), run: () => (ui.engineOpen = true) });
