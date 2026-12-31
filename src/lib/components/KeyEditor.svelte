@@ -4,7 +4,7 @@
 
   import { t } from '../i18n/index.svelte';
   import { countTaps, isOwnKey, readJobs, setJob, writeJobs, type Jobs, type Slot } from '../jobs';
-  import { keyLabel, tFor } from '../keys';
+  import { isWheel, keyLabel, tFor } from '../keys';
   import { picker, type Request, type Timing } from '../picker.svelte';
   import { studio } from '../state.svelte';
   import type { Action } from '../types';
@@ -30,8 +30,10 @@
 
   let slots = $derived.by((): Slot[] => {
     if (jobs.code) return ['code'];
-    if (!jobs.counts) return ['tap', 'hold'];
-    return jobs.hold ? ['tap', 'twice', 'thrice', 'hold'] : ['tap', 'twice', 'thrice'];
+    const taps: Slot[] = jobs.counts ? ['tap', 'twice', 'thrice'] : ['tap'];
+    // Nobody can hold a wheel: for kanata, every notch is over at once. A hold
+    // that is there already is shown, so that it can be removed.
+    return jobs.hold || (!jobs.counts && !isWheel(key)) ? [...taps, 'hold'] : taps;
   });
   const label = (slot: Slot) => tFor(key, `panel.${slot === 'tap' && jobs.counts ? 'once' : slot}`);
 
@@ -64,16 +66,23 @@
     return (slot === 'twice' || slot === 'thrice') && jobs.twice ? [time('window', 100, 600, 25)] : [];
   }
 
+  async function clear(slot: Slot) {
+    await store(setJob(jobs, slot, undefined, key));
+    await tick();
+    // Its button can be gone now.
+    if (!button(slot)) button('tap')?.focus();
+  }
+
   function open(slot: Slot, start: Pick<Request, 'tab' | 'recipe'> = {}) {
     picker.show({
       title: t('picker.title', { name: keyLabel(key), row: label(slot) }),
       key,
       value: jobs[slot],
-      layers: slot === 'hold' ? 'hold' : slot === 'tap' ? 'switch' : 'either',
+      layers: slot === 'hold' ? 'hold' : slot === 'tap' || isWheel(key) ? 'switch' : 'either',
       recipes: true,
       oncount: slot === 'tap' && !jobs.counts ? count : undefined,
       timing: () => timing(slot),
-      none: jobs[slot] && slot !== 'code' ? { label: t('picker.clear'), run: () => store(setJob(jobs, slot, undefined, key)) } : undefined,
+      none: jobs[slot] && slot !== 'code' ? { label: t('picker.clear'), run: () => clear(slot) } : undefined,
       onpick: (a) => store(setJob(jobs, slot, a, key)),
       ...start,
     });
@@ -85,7 +94,7 @@
     if (!wanted) return;
     ui.wanted = null;
     void tick().then(() => {
-      const slot = jobs.code ? 'code' : wanted.slot;
+      const slot = slots.includes(wanted.slot) ? wanted.slot : slots[0]!;
       button(slot)?.focus();
       if (wanted.recipe !== 'taps') open(slot, wanted);
       else if (!jobs.counts) void count();

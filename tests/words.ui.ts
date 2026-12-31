@@ -13,10 +13,10 @@ const row = async (page: Page, key: string) => {
 };
 
 const WORDS: Record<Locale, { key: string[]; button: string[]; wheel: string[] }> = {
-  en: { key: ['Tap', 'Hold', 'Reset key'], button: ['Click', 'Hold', 'Reset button'], wheel: ['Scroll', 'Hold', 'Reset direction'] },
-  es: { key: ['Tocar', 'Mantener', 'Restablecer tecla'], button: ['Clic', 'Mantener', 'Restablecer botón'], wheel: ['Girar', 'Mantener', 'Restablecer dirección'] },
-  'pt-BR': { key: ['Tocar', 'Segurar', 'Restaurar tecla'], button: ['Clicar', 'Segurar', 'Restaurar botão'], wheel: ['Girar', 'Segurar', 'Restaurar direção'] },
-  'zh-CN': { key: ['轻按', '按住', '重置按键'], button: ['点击', '按住', '重置按键'], wheel: ['滚动', '按住', '重置此方向'] },
+  en: { key: ['Tap', 'Hold', 'Reset key'], button: ['Click', 'Hold', 'Reset button'], wheel: ['Scroll', 'Reset direction'] },
+  es: { key: ['Tocar', 'Mantener', 'Restablecer tecla'], button: ['Clic', 'Mantener', 'Restablecer botón'], wheel: ['Girar', 'Restablecer dirección'] },
+  'pt-BR': { key: ['Tocar', 'Segurar', 'Restaurar tecla'], button: ['Clicar', 'Segurar', 'Restaurar botão'], wheel: ['Girar', 'Restaurar direção'] },
+  'zh-CN': { key: ['轻按', '按住', '重置按键'], button: ['点击', '按住', '重置按键'], wheel: ['滚动', '重置此方向'] },
 };
 
 for (const [lang, words] of Object.entries(WORDS)) {
@@ -50,6 +50,56 @@ test('so they are in the picker, in the tooltip and when they are counted', asyn
   await picker.getByText('Timing').click();
   await expect(picker.getByText('Click time limit')).toBeVisible();
   await expect(picker.getByText(/\btap/i)).toHaveCount(0);
+});
+
+test.describe('the wheel cannot be held', () => {
+  const layer = (page: Page) => page.evaluate(() => window.app.studio.apply({ kind: 'add-layer', name: 'arrows', color: '#0072B2' }));
+  const action = (page: Page) => page.evaluate(() => window.app.studio.selectedAction);
+
+  test('so there is no Hold for it, changed or not', async ({ page }) => {
+    await open(page);
+    for (const key of ['mwu', 'mwd']) {
+      expect(await row(page, key), key).toEqual(['Scroll']);
+      await setKeys(page, { [key]: 'volu' });
+      expect(await row(page, key), key).toEqual(['Scroll', 'Reset direction']);
+    }
+    expect(await row(page, 'mmid')).toEqual(['Click', 'Hold']);
+  });
+
+  test('so counted scrolls can only switch to a layer', async ({ page }) => {
+    await open(page);
+    await layer(page);
+    await setKeys(page, { mwd: TAPS, mfwd: TAPS });
+    for (const [key, choices] of [['mwd', 0], ['mfwd', 1]] as const) {
+      await row(page, key);
+      await page.locator('[data-slot=twice]').click();
+      await page.locator('dialog[open]').getByRole('tab', { name: 'Layer' }).click();
+      await expect(page.locator('dialog[open]').getByRole('button', { name: 'arrows' })).toBeVisible();
+      await expect(page.locator('dialog[open] .list').getByRole('group'), key).toHaveCount(choices);
+      await page.keyboard.press('Escape');
+    }
+  });
+
+  test('so trying out tap and hold opens what it does have', async ({ page }) => {
+    await open(page);
+    await row(page, 'mwu');
+    await page.evaluate(() => (window.app.ui.wanted = { slot: 'hold', tab: 'key' }));
+    await expect(page.locator('dialog[open]').getByRole('heading', { name: 'Wheel up: Scroll' })).toBeVisible();
+  });
+
+  test('but a hold from another setup stays until it is removed', async ({ page }) => {
+    await open(page);
+    await setKeys(page, { mwu: HOLD });
+    const before = await page.evaluate(() => JSON.stringify(window.app.studio.project));
+    expect(await row(page, 'mwu')).toEqual(['Scroll', 'Hold', 'Reset direction']);
+    expect(await page.evaluate(() => JSON.stringify(window.app.studio.project))).toBe(before);
+
+    await page.locator('[data-slot=hold]').click();
+    await page.locator('dialog[open] .foot').getByRole('button', { name: 'Clear' }).click();
+    await expect(page.locator('[data-slot=hold]')).toHaveCount(0);
+    await expect(page.locator('[data-slot=tap]')).toBeFocused();
+    expect(await action(page)).toEqual({ kind: 'key', name: 'c', mods: [] });
+  });
 });
 
 test('Timing has the same chevron as the rest of the app, and no triangle', async ({ page }) => {

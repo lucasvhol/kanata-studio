@@ -248,7 +248,7 @@ The signature of the app. `Keycap.svelte` draws them in the picture, `KeyButton.
 
 ### Editor row
 
-What the selected key, mouse button or combo does, from left to right: its name, its values, **Reset key** or **Delete combo**, and an X. A value is a name and one button, drawn as a key and at most 15rem wide: **Tap** and **Hold**, or **One tap**, **Two taps** and **Three taps**, or the keys of a combo and its action. A dashed **Nothing** is an empty value. A mouse button says **Click** and **Reset button**, and the wheel says **Scroll**. **Reset key** is only there when the key is changed. There is no button to confirm, because **Save & apply** is the only one that applies anything.
+What the selected key, mouse button or combo does, from left to right: its name, its values, **Reset key** or **Delete combo**, and an X. A value is a name and one button, drawn as a key and at most 15rem wide: **Tap** and **Hold**, or **One tap**, **Two taps** and **Three taps**, or the keys of a combo and its action. A dashed **Nothing** is an empty value. A mouse button says **Click** and **Reset button**, and the wheel says **Scroll** and has no **Hold**, because it cannot be held. **Reset key** is only there when the key is changed. There is no button to confirm, because **Save & apply** is the only one that applies anything.
 
 ### Picker
 

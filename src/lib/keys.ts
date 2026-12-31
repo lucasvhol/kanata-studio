@@ -45,7 +45,7 @@ export function shortLabel(name: string): string {
 
 /** Buttons and wheel of a mouse. */
 export const isMouseKey = (name: string): boolean => /^m(lft|rgt|mid|bck|fwd|w[udlr])$/.test(name);
-const isWheel = (name: string): boolean => /^mw[udlr]$/.test(name);
+export const isWheel = (name: string): boolean => /^mw[udlr]$/.test(name);
 
 /**
  * Keys are tapped, mouse buttons clicked and the wheel scrolled. A text that is
