@@ -211,9 +211,15 @@ test.describe('own code', () => {
   test('is not lost by pressing Escape again and again', async ({ page }) => {
     await code(page).fill(CODE);
     // Without a click or a key for the page in between, the browser closes a dialog on its own.
-    for (let i = 0; i < 7; i++) await page.keyboard.press('Escape');
-    await expect(code(page)).toHaveValue(CODE);
-    await expect(question(page)).toBeVisible();
+    for (let i = 1; i <= 7; i++) {
+      await page.keyboard.press('Escape');
+      // It asks, and the next Escape takes the question away again.
+      await expect(question(page), `${i}`).toHaveCount(i % 2);
+      // In front, not behind the window it asks about.
+      if (i % 2) await question(page).getByRole('button', { name: 'Keep editing' }).hover();
+      await expect(page.locator('dialog[open]', { has: page.locator('textarea') }), `${i}`).toHaveCount(1);
+      await expect(code(page)).toHaveValue(CODE);
+    }
   });
 
   test('is shown again if the question comes while something else is in view', async ({ page }) => {

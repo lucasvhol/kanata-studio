@@ -4,7 +4,7 @@
   otherwise the title is focused, so screen readers start at the top.
 -->
 <script lang="ts">
-  import { tick, type Snippet } from 'svelte';
+  import type { Snippet } from 'svelte';
 
   import { t } from '../i18n/index.svelte';
   import Icon from './Icon.svelte';
@@ -43,19 +43,25 @@
   const id = $props.id();
   let dialog = $state<HTMLDialogElement>();
 
-  /** Browsers close a dialog on a second Escape without asking the page. */
-  async function closed() {
-    onclose();
-    await tick();
-    if (open && !dialog?.open) dialog?.showModal();
+  function show() {
+    dialog?.showModal();
+    (dialog?.querySelector<HTMLElement>('[data-autofocus]') ?? dialog?.querySelector('h2'))?.focus();
+  }
+
+  const leave = () => (onback ?? onclose)();
+
+  function closed() {
+    if (!open) return onclose();
+    // The browser does this on a second Escape, whatever the page wants. Open
+    // again first: what comes next, such as a question, has to be in front.
+    show();
+    leave();
   }
 
   $effect(() => {
     if (!dialog) return;
-    if (open && !dialog.open) {
-      dialog.showModal();
-      (dialog.querySelector<HTMLElement>('[data-autofocus]') ?? dialog.querySelector('h2'))?.focus();
-    } else if (!open && dialog.open) dialog.close();
+    if (open && !dialog.open) show();
+    else if (!open && dialog.open) dialog.close();
   });
 </script>
 
@@ -65,8 +71,10 @@
   class="m-auto max-h-[94vh] max-w-[96vw] rounded-xl border border-border bg-panel p-0 text-fg shadow-(--lift) backdrop:bg-[rgb(12_16_34/0.5)] {width}"
   onclose={closed}
   oncancel={(e) => {
+    // If not, it closes anyway, and `closed` is next.
+    if (!e.cancelable) return;
     e.preventDefault();
-    (onback ?? onclose)();
+    leave();
   }}
 >
   {#if open}
