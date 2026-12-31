@@ -29,7 +29,7 @@
   import UpdateDialog from './lib/components/UpdateDialog.svelte';
   import ViewSwitch from './lib/components/ViewSwitch.svelte';
   import { i18n, t } from './lib/i18n/index.svelte';
-  import { codeToName, keyboardName, keyLabel, mouseButtonToName, wheelToName } from './lib/keys';
+  import { codeToName, keyboardName, mouseButtonToName, wheelToName } from './lib/keys';
   import { runner } from './lib/runner.svelte';
   import { studio } from './lib/state.svelte';
   import { spokenLabel, summarize, type KeySummary } from './lib/summary';
@@ -61,9 +61,8 @@
   });
 
   const summary = (key: string): KeySummary =>
-    studio.project ? summarize(studio.project, studio.activeLayer, key) : { main: keyLabel(key), phrase: '', kind: 'default' };
+    studio.project ? summarize(studio.project, studio.activeLayer, key) : { phrase: '', kind: 'default' };
   const spoken = (key: string, s: KeySummary) => spokenLabel(key, s, studio.baseLayer);
-  const accentFor = (s: KeySummary) => (s.layer ? studio.layerColor(s.layer) : undefined);
 
   async function select(key: string, byKeyboard = false) {
     studio.toggle(key);
@@ -229,7 +228,6 @@
                 label={name}
                 summarize={summary}
                 {spoken}
-                {accentFor}
                 selected={studio.selectedKey}
                 pressed={studio.pressed}
                 onselect={select}
@@ -240,7 +238,7 @@
         {:else if ui.view === 'mouse'}
           <section class="space-y-6" aria-labelledby="layout-mouse" id="mouse">
             <h2 id="layout-mouse" class="sr-only">{t('layout.mouse_5btn')}</h2>
-            <Mouse summarize={summary} {accentFor} selected={studio.selectedKey} pressed={studio.pressed} onselect={select} />
+            <Mouse summarize={summary} selected={studio.selectedKey} pressed={studio.pressed} onselect={select} />
             <OffKeyboard summarize={summary} mouse />
           </section>
         {:else}

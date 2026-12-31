@@ -83,7 +83,6 @@ const PAIRS: [string, string, number][] = [
   ['key-legend', 'key-top', 4.5],
   ['key-legend', 'case', 4.5],
   ['key-changed-label', 'key-changed', 4.5],
-  ['key-changed-label', 'key-pressed', 4.5],
   ['key-selected', 'case', 3],
   ['key-selected', 'bg', 3],
   ['key-transparent', 'case', 3],

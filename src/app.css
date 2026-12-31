@@ -34,7 +34,6 @@
   --key-changed: oklch(74.5% 0.131 261);
   --key-changed-side: oklch(62% 0.19 262);
   --key-changed-label: oklch(25.5% 0.027 272);
-  --key-pressed: oklch(65.7% 0.182 262);
   --key-selected: oklch(25.5% 0.027 272);
   --key-transparent: oklch(57% 0.03 266);
 }
@@ -258,7 +257,6 @@ button {
     --key-changed: Canvas;
     --key-changed-side: Highlight;
     --key-changed-label: CanvasText;
-    --key-pressed: Canvas;
     --key-selected: Highlight;
     --key-transparent: GrayText;
     --ink: Highlight;

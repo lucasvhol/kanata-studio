@@ -36,25 +36,39 @@ const project: Project = {
 };
 
 describe('summarize', () => {
-  it('splits tap-hold and tags the target layer', () => {
+  it('shows the tap on the key and the layer as a dot', () => {
     expect(summarize(project, 'base', 'caps')).toEqual({
       kind: 'tap-hold',
       inherited: false,
-      layer: 'nav',
+      dot: '#4f8cff',
       main: 'Esc',
-      sub: '▸ nav',
       phrase: 'Esc when tapped, layer nav when held',
     });
   });
 
   it('resolves aliases for display', () => {
-    expect(summarize(project, 'base', 'mbck').main).toBe('Mouse back');
+    expect(summarize({ ...project, aliases: { back: { kind: 'key', name: 'c', mods: ['ctrl'] } } }, 'base', 'mbck')).toMatchObject({ main: 'Ctrl+C', short: '^C' });
   });
 
   it('shows base actions as inherited on upper layers', () => {
     const s = summarize(project, 'nav', 'caps');
     expect(s.inherited).toBe(true);
     expect(s.main).toBe('Esc');
+  });
+
+  it('leaves out what is still the same as what is printed on the key', () => {
+    const on = (key: string, code: string) => {
+      const { kind: _, phrase: __, inherited: ___, ...shown } = summarize({ ...project, layers: [{ name: 'base', color: null, map: { [key]: parseAction(code) } }, project.layers[1]!] }, 'base', key);
+      return shown;
+    };
+    expect(on('tab', '(tap-hold 200 200 tab lctl)')).toEqual({ corner: 'Ctrl' });
+    expect(on('spc', '(tap-hold 200 200 spc (layer-while-held nav))')).toEqual({ dot: '#4f8cff' });
+    expect(on('a', '(tap-hold 200 200 _ S-b)')).toEqual({ corner: 'Shift+B' });
+    expect(on('a', '(tap-hold 200 200 XX (layer-while-held base))')).toEqual({ main: '✕', dot: 'var(--border-strong)' });
+    expect(on('a', '(layer-while-held nav)')).toEqual({ main: 'nav', dot: '#4f8cff' });
+    expect(on('a', '(tap-dance 250 (a b))')).toEqual({ corner: '2×' });
+    expect(on('f7', 'mute')).toEqual({ main: 'Mute', icon: 'mute' });
+    expect(on('f7', 'C-mute')).toEqual({ main: 'Ctrl+Mute', short: '^Mute' });
   });
 
   it('shows own actions on upper layers', () => {
@@ -84,9 +98,9 @@ describe('texts for people', () => {
 
   it('starts the spoken name with exactly the visible text', () => {
     const say = (layer: string, key: string) => spokenLabel(key, summarize(project, layer, key), 'base');
-    expect(say('base', 'caps')).toBe('Caps Lock Esc ▸ nav. Changed: Esc when tapped, layer nav when held');
+    expect(say('base', 'caps')).toBe('Caps Lock Esc. Changed: Esc when tapped, layer nav when held');
     expect(say('base', 'a')).toBe('A. Not changed');
-    expect(say('nav', 'caps')).toBe('Caps Lock Esc ▸ nav. Same as on layer base');
+    expect(say('nav', 'caps')).toBe('Caps Lock Esc. Same as on layer base');
   });
 
   it('follows the chosen language', () => {
@@ -140,17 +154,17 @@ describe('special actions', () => {
   const say = (code: string) => {
     const a = parseAction(code);
     const p: Project = { ...project, layers: [{ name: 'base', color: null, map: { f5: a } }, project.layers[1]!] };
-    const { main, sub } = summarize(p, 'base', 'f5');
-    return [[main, sub].filter(Boolean).join(' / '), valueText(a, p)];
+    const { main, corner, dot } = summarize(p, 'base', 'f5');
+    return [[main, corner, dot && 'layer'].filter(Boolean).join(' / '), valueText(a, p)];
   };
 
   it.each([
     ['(macro (unicode "H") i)', '“Hi”', 'Typing “Hi”'],
-    ['(tap-dance 250 (a C-c))', 'A / 2× Ctrl+C', 'A for one tap, Ctrl+C for two'],
-    ['(tap-dance 250 (a b (layer-while-held nav)))', 'A / 2× B', 'A for one tap, B for two, layer nav for three'],
-    ['(fork bspc (unmod (lsft rsft) del) (lsft rsft))', 'Backspace / ⇧Del', 'Backspace, or Del together with Shift'],
+    ['(tap-dance 250 (a C-c))', 'A / 2×', 'A for one tap, Ctrl+C for two'],
+    ['(tap-dance 250 (a b (layer-while-held nav)))', 'A / layer', 'A for one tap, B for two, layer nav for three'],
+    ['(fork bspc (unmod (lsft rsft) del) (lsft rsft))', 'Backspace / ⇧', 'Backspace, or Del together with Shift'],
     ['(one-shot 2000 lsft)', '1× Shift', 'Shift for the next key'],
-    ['(macro C-c 50 A-tab 50 C-v)', 'Ctrl+C / … Ctrl+V', 'Pressing Ctrl+C, Alt+Tab, Ctrl+V'],
+    ['(macro C-c 50 A-tab 50 C-v)', 'Ctrl+C / …', 'Pressing Ctrl+C, Alt+Tab, Ctrl+V'],
     ['(macro-repeat mltp 100)', '⟳ Left click', 'Left click again and again while held'],
     ['(movemouse-accel-up 10 700 1 14)', 'Mouse ↑', 'Moving the mouse pointer up'],
     ['(cmd something)', '(cmd something)'.slice(0, 13) + '…', '(cmd something)'],
@@ -164,6 +178,6 @@ describe('special actions', () => {
     const layer = { kind: 'layer-switch', layer: 'nav' } as const;
     expect(isReachable({ ...base, combos: [{ keys: ['j', 'k'], action: layer, timeoutMs: 50 }] }, 'nav')).toBe(true);
     expect(isReachable({ ...base, extra: '(defalias x (layer-switch nav))' }, 'nav')).toBe(true);
-    expect(summarize({ ...base, layers: [{ name: 'base', color: null, map: { a: parseAction('(multi lctl (layer-while-held nav))') } }, base.layers[1]!] }, 'base', 'a').layer).toBe('nav');
+    expect(summarize({ ...base, layers: [{ name: 'base', color: null, map: { a: parseAction('(multi lctl (layer-while-held nav))') } }, base.layers[1]!] }, 'base', 'a').dot).toBe('#4f8cff');
   });
 });

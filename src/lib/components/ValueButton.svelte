@@ -48,7 +48,7 @@
     transition: background-color 120ms ease;
   }
   .value:hover {
-    background: color-mix(in oklab, var(--key-top) 86%, var(--key-changed));
+    background: color-mix(in oklab, var(--key-top) 91%, var(--ink));
   }
   .value.cap-changed:hover {
     background: color-mix(in oklab, var(--key-changed) 82%, white);

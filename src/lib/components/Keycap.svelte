@@ -1,19 +1,23 @@
+<!--
+  One key of the picture. Each cue means one thing: blue is a change, the outline
+  is the selection, a key that went down is pressed, and a dot opens a layer.
+-->
 <script lang="ts">
-  import { fitText, textWidth } from '../captext';
+  import { fitLine, fitText, textWidth } from '../captext';
   import { t } from '../i18n/index.svelte';
   import { keyLabel } from '../keys';
   import { outline, roundedPath, type KeyGeom } from '../layout';
-  import { OPENS_LAYER, showsLegend, type KeySummary } from '../summary';
+  import type { KeySummary } from '../summary';
   import { PATHS, SOLID } from './Icon.svelte';
 
   interface Props {
-    /** Position and size in px. */
+    /** Position and size in the units of the drawing. */
     geom: KeyGeom;
     summary: KeySummary;
     /** What screen readers say. */
     spoken: string;
-    /** Colour of the layer it opens. */
-    accent?: string | undefined;
+    /** Smallest size for text in the same units, so that it stays readable on the screen. */
+    smallest: number;
     /** Undefined when keys are plain buttons, not toggles. */
     selected?: boolean | undefined;
     pressed?: boolean;
@@ -24,63 +28,97 @@
     onfocus?: (name: string) => void;
   }
 
-  let { geom, summary, spoken, accent, selected, pressed = false, tabbable = false, onselect, onfocus }: Props = $props();
+  let { geom, summary, spoken, smallest, selected, pressed = false, tabbable = false, onselect, onfocus }: Props = $props();
 
   // A key is a face on a body that shows around it, most of all at the bottom,
   // as in the app icon.
   const BODY = { side: 2.5, top: 2.5, bottom: 2.5 };
   const FACE = { side: 5, top: 4.5, bottom: 8 };
   const RING = { side: -0.5, top: -0.5, bottom: -0.5 };
-  /** Letters are read as signs, words as text. All words have the same size. */
+  /** Letters are read as signs, words as text. */
   const LETTER = 18;
   const WORD = 13.5;
+  const SMALL = 11.5;
   const LINE = 1.1;
+  const DOT = 4.5;
+  /** From the baseline up to the middle of capitals. */
+  const MIDDLE = 0.35;
 
   let name = $derived(geom.name);
-  let w = $derived(geom.w);
-
   let changed = $derived(summary.kind !== 'default' && !summary.inherited);
-  let legend = $derived(showsLegend(name, summary) ? keyLabel(name) : '');
+  /** What a tap does now, with the old name in the corner. Otherwise only the name. */
+  let replaced = $derived(summary.main !== undefined);
 
-  /** Room for the main text between the legend above and the hold action below. */
-  let room = $derived(w - FACE.side * 2 - 6);
-  let sub = $derived(summary.sub ? fitText(summary.sub, room, 11.5) : null);
-  let legendText = $derived(fitText(legend, room, sub ? 10 : 11));
+  let left = $derived(FACE.side + 1.5);
+  let right = $derived(geom.w - FACE.side - 1.5);
+  let low = $derived(geom.h - FACE.bottom);
+  let small = $derived(Math.max(SMALL, smallest));
+
+  let old = $derived(replaced ? fitLine([keyLabel(name)], right - left + 1, small, smallest) : null);
+
+  /** Bottom right. If there is no room for the words beside the action, a sign says that there is more. */
+  let corner = $derived.by(() => {
+    if (summary.dot || !summary.corner) return null;
+    const room = right - left;
+    const beside = replaced ? Math.min(textWidth(summary.main ?? ''), textWidth(summary.short ?? summary.main ?? '')) * smallest + 4 : 0;
+    const width = textWidth(summary.corner) * small;
+    return width <= room - beside ? { text: summary.corner, width } : { text: '…', width: small * 0.75 };
+  });
+  let taken = $derived(summary.dot ? DOT * 2 + 3 : corner ? corner.width + 4 : 0);
+
+  /** The new action, on one line below the old name. */
+  let action = $derived.by(() => {
+    if (summary.main === undefined) return null;
+    const room = right - left - taken;
+    const sign = [...summary.main].length === 1;
+    const { text, size } = fitLine([summary.main, ...(summary.short ? [summary.short] : [])], room, Math.max(sign ? 17 : WORD, smallest), smallest);
+    const width = summary.icon ? 20 : textWidth(text) * size;
+    // In the middle of the key, or as near as what is in the corner allows.
+    const x = Math.max(left + width / 2, Math.min(geom.w / 2, right - taken - width / 2));
+    return { text, size, x, y: (FACE.top + small + low) / 2 + 0.5 };
+  });
+
   /** On the picture, the position already says that a key is on the number pad. */
-  let mainLabel = $derived(legend ? summary.main : summary.main.replace(/^Num (?=.$|Enter$)/, ''));
-  let size = $derived([...mainLabel].length > 1 ? WORD : legend || sub ? 16 : LETTER);
-  let main = $derived(fitText(mainLabel, room, size, sub ? 0 : legend ? 11.5 : 12.5));
-
-  let top = $derived(FACE.top + (legend ? (sub ? 9 : 11) : 0));
-  let bottom = $derived(geom.h - FACE.bottom - (sub ? 13.5 : legend ? 1 : 0));
-  /** Baseline of the first main line, so that the lines are centred as a block. */
-  let firstLine = $derived((top + bottom) / 2 + main.size * (0.35 - ((main.lines.length - 1) * LINE) / 2));
+  let label = $derived(keyLabel(name).replace(/^Num (?=.$|Enter$)/, ''));
+  let own = $derived(
+    replaced
+      ? null
+      : [...label].length === 1
+        ? { lines: [label], size: Math.max(LETTER, smallest) }
+        : corner || summary.dot
+          ? (({ text, size }) => ({ lines: [text], size }))(fitLine([label], right - left + 2, Math.max(WORD, smallest), smallest))
+          : fitText(label, right - left + 2, Math.max(WORD, smallest), smallest, Math.max(12.5, smallest)),
+  );
+  let cornerY = $derived(action ? action.y + MIDDLE * small : low - 2);
 </script>
-
-<!-- One centred line. The symbol for a layer is drawn, about as wide as the
-     character that the line was measured with. -->
-{#snippet line(text: string, y: number, size: number, kind: 'main' | 'sub')}
-  {@const opens = text.startsWith(OPENS_LAYER)}
-  {@const words = opens ? text.slice(OPENS_LAYER.length).trim() : text}
-  {#if opens}
-    <g class="symbol {kind}" transform="translate({w / 2 - (words ? textWidth(words) * 0.43 + 0.24 : 0) * size} {y - 0.35 * size}) scale({size / 16})">
-      <path d={SOLID.layer} transform="translate(-8 -8)" />
-      <path class="lines" d={PATHS.layer} transform="translate(-8 -8)" />
-    </g>
-  {/if}
-  <text class={kind} x={w / 2 + (opens ? 0.56 * size : 0)} {y} font-size={size}>{words}{' '}</text>
-{/snippet}
 
 {#snippet cap()}
   <path class="body" d={roundedPath(outline(geom, BODY), 8)} />
   <g class="face">
     <path class="top" d={roundedPath(outline(geom, FACE), 5.5)} />
-    {#if legend}
-      <text class="legend" x={FACE.side + 4} y={FACE.top + (sub ? 9.5 : 11)} font-size={legendText.size}>{legend}{' '}</text>
+    {#if old}<text class="old" x={left} y={FACE.top + 1.5 + old.size * 0.74} font-size={old.size}>{old.text}{' '}</text>{/if}
+    {#if action && summary.icon}
+      <g class="icon" transform="translate({action.x - 10} {action.y - 10}) scale(1.25)">
+        <path d={SOLID[summary.icon]} />
+        <path class="lines" d={PATHS[summary.icon]} />
+      </g>
+    {:else if action}
+      <text class="main" x={action.x} y={action.y + MIDDLE * action.size} font-size={action.size}>{action.text}{' '}</text>
     {/if}
-    {#each main.lines as text, i (i)}{@render line(text, firstLine + i * main.size * LINE, main.size, 'main')}{/each}
-    {#if sub}
-      {@render line(summary.sub ?? '', geom.h - FACE.bottom - 4, sub.size, 'sub')}
+    {#if own}
+      {#each own.lines as text, i (i)}
+        <text
+          class="main"
+          x={geom.w / 2}
+          y={(FACE.top + low) / 2 + own.size * (MIDDLE + (i - (own.lines.length - 1) / 2) * LINE)}
+          font-size={own.size}>{text}{' '}</text
+        >
+      {/each}
+    {/if}
+    {#if summary.dot}
+      <circle class="dot" cx={right - DOT - 1} cy={low - DOT - 2.5} r={DOT} style:fill={summary.dot} />
+    {:else if corner}
+      <text class="corner" x={right} y={cornerY} font-size={small}>{corner.text}{' '}</text>
     {/if}
   </g>
 {/snippet}
@@ -111,8 +149,8 @@
         onselect?.(name, true);
       }
     }}
-    style:--layer={accent}
   >
+    {#if changed || summary.inherited}<title>{t('picker.title', { name: keyLabel(name), row: summary.phrase })}</title>{/if}
     {@render cap()}
     <path class="ring" d={roundedPath(outline(geom, RING), 10)} />
   </g>
@@ -124,7 +162,7 @@
     outline: none;
   }
   .body {
-    fill: var(--layer, var(--key-side));
+    fill: var(--key-side);
   }
   .top {
     fill: var(--key-top);
@@ -134,33 +172,26 @@
     transition: transform 70ms ease;
   }
   .keycap:not(.fixed):hover .top {
-    fill: color-mix(in oklab, var(--key-top) 86%, var(--key-changed));
+    fill: color-mix(in oklab, var(--key-top) 91%, var(--ink));
   }
-  /* Changed keys differ in lightness and show their old name in the corner, so
-     the cue does not depend on telling hues apart. */
+  /* Changed keys also differ in lightness, so the cue does not depend on telling
+     hues apart. */
   .changed .body {
-    fill: var(--layer, var(--key-changed-side));
+    fill: var(--key-changed-side);
   }
   .changed .top,
   .keycap.changed:hover .top {
     fill: var(--key-changed);
   }
-  .changed text,
-  .pressed text {
+  .changed :is(text, .icon) {
     fill: var(--key-changed-label) !important;
-  }
-  .changed .symbol,
-  .pressed .symbol {
     color: var(--key-changed-label) !important;
   }
   .keycap.changed:hover .top {
     fill: color-mix(in oklab, var(--key-changed) 82%, white);
   }
   .pressed .face {
-    transform: translateY(2.5px);
-  }
-  .keycap.pressed .top {
-    fill: var(--key-pressed);
+    transform: translateY(4px);
   }
   .ring {
     display: none;
@@ -187,10 +218,10 @@
   .inherited .top {
     fill: transparent;
   }
-  .inherited .main,
-  .inherited .sub,
+  .inherited :is(text, .icon),
   .fixed .main {
     fill: var(--key-legend);
+    color: var(--key-legend);
     font-weight: 450;
   }
   .fixed {
@@ -216,29 +247,30 @@
       stroke-width: 3;
     }
   }
-  .symbol {
+  .icon {
     pointer-events: none;
-    color: var(--key-legend);
-  }
-  .symbol.main {
     color: var(--key-label);
   }
-  .symbol path {
+  .icon path {
     fill: currentColor;
   }
-  .symbol .lines {
+  .icon .lines {
     fill: none;
     stroke: currentColor;
     stroke-width: 1.5;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+  /* The line around it keeps every colour apart from the blue of the key. */
+  .dot {
+    stroke: var(--key-top);
+    stroke-width: 1.75;
+    pointer-events: none;
+  }
   text {
     pointer-events: none;
-    font-family: var(--font-sans);
-  }
-  .legend {
     fill: var(--key-legend);
+    font-family: var(--font-sans);
     font-weight: 500;
   }
   .main {
@@ -246,9 +278,7 @@
     font-weight: 600;
     text-anchor: middle;
   }
-  .sub {
-    fill: var(--key-legend);
-    font-weight: 600;
-    text-anchor: middle;
+  .corner {
+    text-anchor: end;
   }
 </style>

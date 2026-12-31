@@ -12,7 +12,6 @@
     summarize?: (key: string) => KeySummary;
     /** What screen readers say for a key. */
     spoken?: (key: string, s: KeySummary) => string;
-    accentFor?: (s: KeySummary) => string | undefined;
     /** Leave out when a click picks a key instead of selecting it. */
     selected?: string | null;
     pressed?: ReadonlySet<string>;
@@ -24,9 +23,8 @@
   let {
     layout,
     label,
-    summarize = (k) => ({ main: keyLabel(k), phrase: '', kind: 'default' }),
+    summarize = () => ({ phrase: '', kind: 'default' }),
     spoken = keyLabel,
-    accentFor = () => undefined,
     selected,
     pressed = new Set(),
     onselect,
@@ -48,6 +46,11 @@
   let widest = $derived(
     `min(${layout.width * largest}rem, max(40rem, (100vh - 12rem) * ${layout.width / layout.height}))`,
   );
+
+  /** Nobody can read smaller text, however small the keyboard gets. In CSS pixels. */
+  const SMALLEST = 11;
+  let shown = $state(0);
+  let smallest = $derived(shown ? (SMALLEST * layout.width * UNIT) / shown : SMALLEST);
 
   let keys = $derived(layout.keys.filter((k) => !k.fixed));
   let svg = $state<SVGSVGElement>();
@@ -101,30 +104,32 @@
 </script>
 
 <div class="case" style:max-width={widest}>
-  <svg
-    bind:this={svg}
-    {onkeydown}
-    viewBox="0 0 {layout.width * UNIT} {layout.height * UNIT}"
-    class="block h-auto w-full overflow-visible"
-    role="toolbar"
-    tabindex="-1"
-    aria-label={t('keyboard.instructions', { name: label })}
-  >
-    {#each layout.keys as k (k.name)}
-      {@const s = summarize(k.name)}
-      <Keycap
-        geom={px(k)}
-        summary={s}
-        spoken={spoken(k.name, s)}
-        accent={accentFor(s)}
-        selected={selected === undefined ? undefined : selected === k.name}
-        pressed={pressed.has(k.name)}
-        tabbable={tabStop === k.name}
-        onfocus={(n) => (current = n)}
-        {onselect}
-      />
-    {/each}
-  </svg>
+  <div bind:clientWidth={shown}>
+    <svg
+      bind:this={svg}
+      {onkeydown}
+      viewBox="0 0 {layout.width * UNIT} {layout.height * UNIT}"
+      class="block h-auto w-full overflow-visible"
+      role="toolbar"
+      tabindex="-1"
+      aria-label={t('keyboard.instructions', { name: label })}
+    >
+      {#each layout.keys as k (k.name)}
+        {@const s = summarize(k.name)}
+        <Keycap
+          geom={px(k)}
+          summary={s}
+          spoken={spoken(k.name, s)}
+          {smallest}
+          selected={selected === undefined ? undefined : selected === k.name}
+          pressed={pressed.has(k.name)}
+          tabbable={tabStop === k.name}
+          onfocus={(n) => (current = n)}
+          {onselect}
+        />
+      {/each}
+    </svg>
+  </div>
 </div>
 
 <style>

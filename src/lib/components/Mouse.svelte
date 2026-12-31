@@ -7,13 +7,12 @@
 
   interface Props {
     summarize: (key: string) => KeySummary;
-    accentFor?: (s: KeySummary) => string | undefined;
     selected: string | null;
     pressed: ReadonlySet<string>;
     onselect: (key: string, byKeyboard: boolean) => void;
   }
 
-  let { summarize, accentFor = () => undefined, selected, pressed, onselect }: Props = $props();
+  let { summarize, selected, pressed, onselect }: Props = $props();
 
   /** The whole picture, labels included. Everything below is in its units. */
   const W = 640;
@@ -104,7 +103,6 @@
         <KeyButton
           name={p.name}
           summary={s}
-          accent={accentFor(s)}
           selected={selected === p.name}
           pressed={pressed.has(p.name)}
           onclick={(byKeyboard) => onselect(p.name, byKeyboard)}
@@ -130,6 +128,9 @@
     width: 24.5cqw;
     transform: translateY(-50%);
   }
+  li :global(.key) {
+    width: 100%;
+  }
   .left {
     right: var(--edge);
     justify-content: flex-end;
@@ -145,16 +146,21 @@
     stroke: var(--case);
     stroke-width: 3;
     cursor: pointer;
-    transition: fill 90ms ease;
+    transition:
+      fill 90ms ease,
+      transform 70ms ease;
   }
   .part.hot {
-    fill: color-mix(in oklab, var(--key-top) 80%, var(--key-changed));
+    fill: color-mix(in oklab, var(--key-top) 86%, var(--ink));
   }
   .part.changed {
     fill: var(--key-changed);
   }
+  .part.changed.hot {
+    fill: color-mix(in oklab, var(--key-changed) 82%, white);
+  }
   .part.pressed {
-    fill: var(--key-pressed);
+    transform: translateY(3px);
   }
   .part.selected {
     stroke: var(--key-selected);
