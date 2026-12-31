@@ -2217,7 +2217,7 @@ dependencies = [
 
 [[package]]
 name = "kanata-studio"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "kanata-studio-core",
  "kanata-studio-runner",
@@ -2240,7 +2240,7 @@ dependencies = [
 
 [[package]]
 name = "kanata-studio-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "insta",
  "kanata-keyberon",
@@ -2254,7 +2254,7 @@ dependencies = [
 
 [[package]]
 name = "kanata-studio-runner"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "base64 0.23.1",
  "kanata-tcp-protocol",

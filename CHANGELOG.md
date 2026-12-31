@@ -2,7 +2,7 @@
 
 What is new in each version of Kanata Studio. The release page and the update window in the app show these texts.
 
-## Next version
+## 0.3.0
 
 Kanata Studio has a new look. The window shows your keyboard and little else, you see at a glance which keys you changed, and you can choose a key by pressing it.
 
