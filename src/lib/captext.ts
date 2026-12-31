@@ -46,25 +46,6 @@ const UP = heights({
 });
 const DOWN = heights({ 5: 'Q⇧↑↓✕⟳', 8: '▶', 11: '/\\_$@⊞', 15: ',;', 17: 'jpqy()[]{}|§', 18: 'çÇ¿¡', 20: 'g' });
 
-/** What the app's font does not have, so that it comes from a font of the system. */
-const SIGNS = '↑↓←→⇧⊞⟳✕●▶⇥▽';
-
-/**
- * The tables have the signs as they are on Windows. Other systems can have
- * wider and higher ones, so take their size from there. `fonts` as in CSS.
- */
-export function measureSigns(fonts: string, pen: Pick<CanvasRenderingContext2D, 'font' | 'measureText'>) {
-  const em = 200;
-  pen.font = `600 ${em}px ${fonts}`;
-  for (const c of SIGNS) {
-    const { width, actualBoundingBoxAscent: up, actualBoundingBoxDescent: down } = pen.measureText(c);
-    // What is only a little larger is within the space that is kept around texts.
-    if (width / em > textWidth(c) * 1.05) WIDTHS.set(c, width / em);
-    if (up / em > reach(c).up * 1.05) UP.set(c, up / em);
-    if (down / em > reach(c).down + 0.04) DOWN.set(c, down / em);
-  }
-}
-
 /** How far the text reaches up and down from its baseline, in em. */
 export function reach(text: string): { up: number; down: number } {
   let up = 0;

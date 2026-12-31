@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fitLine, layoutCap, measureSigns, reach, textWidth, ways } from './captext';
+import { fitLine, layoutCap, textWidth, ways } from './captext';
 import { i18n, LOCALES } from './i18n/index.svelte';
 import { keyLabel, shortLabel } from './keys';
 import { EXTRA_KEYS, KEYBOARDS } from './layout';
@@ -134,25 +134,5 @@ describe('layoutCap', () => {
   it('makes an icon smaller, too', () => {
     expect(layoutCap({ face: face(1), main: { icon: 20 }, ...tight }).icon?.size).toBe(20);
     expect(layoutCap({ face: face(1), main: { icon: 20 }, old: ['F7'], ...tight }).icon?.size).toBeLessThan(20);
-  });
-});
-
-describe('signs from a font of the system', () => {
-  const pen = (width: number, up: number, down: number) => ({ font: '', measureText: () => ({ width: width * 200, actualBoundingBoxAscent: up * 200, actualBoundingBoxDescent: down * 200 }) as TextMetrics });
-
-  it('keep the size in the tables if theirs is smaller or nearly the same', () => {
-    const before = [textWidth('⇧'), reach('⇧')];
-    for (const like of [pen(0.5, 0.6, 0), pen(0.613, 0.715, 0.045)]) measureSigns('sans-serif', like);
-    expect([textWidth('⇧'), reach('⇧')]).toEqual(before);
-  });
-
-  it('take the space they need if they are larger', () => {
-    measureSigns('sans-serif', pen(1.1, 0.95, 0.2));
-    for (const sign of '⇧↑⟳') {
-      expect(textWidth(sign)).toBeCloseTo(1.1);
-      expect(reach(sign)).toEqual({ up: 0.95, down: 0.2 });
-    }
-    // The app's own font is the same everywhere.
-    expect(textWidth('A')).toBe(0.65);
   });
 });
