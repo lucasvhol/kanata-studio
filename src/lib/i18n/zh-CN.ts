@@ -56,7 +56,7 @@ export const zhCN: Messages = {
   'layers.newName': '新层的名称',
   'layers.newPlaceholder': '例如：方向键',
   'layers.add': '添加层',
-  'layers.live': '当前使用中',
+  'layers.live': '使用中',
   'layers.unreachable': '还没有按键能打开这一层。请回到 **{base}** 层，点击一个按键，然后将**按住**设置为这一层。',
   'layers.rename': '重命名',
   'layers.renameLabel': '层 {layer} 的新名称',

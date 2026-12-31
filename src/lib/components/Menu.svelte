@@ -19,13 +19,15 @@
   interface Props {
     label: string;
     items: readonly MenuItem[];
-    /** Class of the button that opens it. */
+    /** On the button that opens it. */
+    icon?: IconName;
+    /** Class of that button. */
     button?: string;
     /** The edge of the button that the list lines up with. */
     align?: 'left' | 'right';
   }
 
-  let { label, items, button = 'btn-icon', align = 'right' }: Props = $props();
+  let { label, items, icon = 'dots', button = 'btn-icon', align = 'right' }: Props = $props();
 
   const id = $props.id();
   let open = $state(false);
@@ -97,7 +99,7 @@
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
       e.preventDefault();
       void show(e.key === 'ArrowUp' ? -1 : 0);
-    }}><Icon name="dots" /></button
+    }}><Icon name={icon} /></button
   >
   {#if open}
     <div bind:this={list} {id} role="menu" tabindex="-1" aria-label={label} class="menu" class:left={align === 'left'} {onkeydown}>

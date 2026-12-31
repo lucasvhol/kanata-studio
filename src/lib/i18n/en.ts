@@ -62,7 +62,7 @@ export const en = {
   'layers.newName': 'Name of the new layer',
   'layers.newPlaceholder': 'for example: arrows',
   'layers.add': 'Add layer',
-  'layers.live': 'active now',
+  'layers.live': 'in use',
   'layers.unreachable': 'No key opens this layer yet. Go to **{base}**, click a key and set **Hold** to this layer.',
   'layers.rename': 'Rename',
   'layers.renameLabel': 'New name for layer {layer}',

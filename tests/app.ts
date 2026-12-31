@@ -3,13 +3,14 @@ import type { Page } from '@playwright/test';
 import type { Locale } from '../src/lib/i18n/index.svelte';
 import type * as Kbd from '../src/lib/kbd';
 import type * as Layout from '../src/lib/layout';
+import type * as Runner from '../src/lib/runner.svelte';
 import type * as State from '../src/lib/state.svelte';
 import type * as Ui from '../src/lib/ui.svelte';
 
 declare global {
   interface Window {
     /** The parts of the app that the tests use. */
-    app: typeof State & typeof Ui & typeof Kbd & typeof Layout;
+    app: typeof State & typeof Runner & typeof Ui & typeof Kbd & typeof Layout;
   }
 }
 
@@ -31,7 +32,7 @@ export async function open(page: Page, lang: Locale = 'en') {
     const loaded = performance.getEntriesByType('resource').map((r) => r.name);
     // The address the app itself used, or this would be a second copy.
     const load = (file: string) => import(loaded.find((name) => name.includes(`/src/lib/${file}`)) ?? file);
-    window.app = Object.assign({}, ...(await Promise.all(['state.svelte.ts', 'ui.svelte.ts', 'kbd.ts', 'layout.ts'].map(load))));
+    window.app = Object.assign({}, ...(await Promise.all(['state.svelte.ts', 'runner.svelte.ts', 'ui.svelte.ts', 'kbd.ts', 'layout.ts'].map(load))));
     await document.fonts.ready;
   });
 }

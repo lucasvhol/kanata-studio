@@ -180,7 +180,7 @@ The window is one column at every size: top bar, layer row, picture, editor row 
 
 - **Top bar:** the logo and name on the left, the kanata button and the menu on the right. At rest these are the only two controls, and nothing gets added. New ways to other windows go into the menu.
 - **Layer row:** the layers on the left, the switch for keyboard, mouse and combos on the right. Combos work on every layer, so that view has no layers.
-- **Messages** come between the layer row and the picture, with a link to what has to be changed.
+- **Messages** about a problem come between the layer row and the picture, with a link to what has to be changed. Two hints take the place of the editor row, so that they move nothing: to press the key to find, and that no key opens the layer in the picture.
 - **Editor row:** a single row directly below the picture, empty until something is selected. It is the same for keys, counted taps, mouse buttons and combos.
 - **Unsaved changes:** the bar has a row of its own at the bottom center, so it never covers the keyboard or the editor row.
 

@@ -11,6 +11,7 @@
   import EngineDialog from './lib/components/EngineDialog.svelte';
   import ExploreDialog from './lib/components/ExploreDialog.svelte';
   import HelpDialog from './lib/components/HelpDialog.svelte';
+  import Hint from './lib/components/Hint.svelte';
   import Icon from './lib/components/Icon.svelte';
   import KanataButton from './lib/components/KanataButton.svelte';
   import KeyboardDialog from './lib/components/KeyboardDialog.svelte';
@@ -88,7 +89,7 @@
   // Everything fits, and nothing moves, except with enlarged text. Then the row
   // may be further down.
   $effect(() => {
-    if (!editing) return;
+    if (!editing && !studio.capturing) return;
     void [studio.selectedKey, ui.comboOpen];
     void tick().then(() => document.querySelector('.editor-space')?.scrollIntoView({ block: 'nearest' }));
   });
@@ -202,7 +203,10 @@
 {#snippet editor()}
   <!-- Its space is always there, so that selecting something moves nothing. -->
   <div class="editor-space">
-    {#if studio.selectedKey}<KeyEditor />{:else if ui.comboOpen !== null}<ComboEditor />{/if}
+    {#if !studio.capturing}
+      {#if studio.selectedKey}<KeyEditor />{:else if ui.comboOpen !== null}<ComboEditor />{/if}
+    {/if}
+    <Hint {editing} />
   </div>
 {/snippet}
 

@@ -24,12 +24,14 @@ async function fill(page: Page) {
 
 /** Where the picture is, and every key or combo in it. */
 const picture = (page: Page) =>
-  page.evaluate(() =>
-    [...document.querySelectorAll('.picture, .picture svg, .picture .body, .picture li')].map((e) => {
+  page.evaluate(async () => {
+    // The app measures itself, too, so give it the time to do so.
+    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+    return [...document.querySelectorAll('.picture, .picture svg, .picture .body, .picture li')].map((e) => {
       const { x, y, width, height } = e.getBoundingClientRect();
       return [x, y, width, height].map((n) => Math.round(n * 100) / 100);
-    }),
-  );
+    });
+  });
 
 for (const size of WINDOWS) {
   test.describe(`at ${size.width}x${size.height}`, () => {
@@ -74,6 +76,34 @@ for (const size of WINDOWS) {
         await expect(page.locator('.editor')).toBeVisible();
         expect(await picture(page), `combo ${index}`).toEqual(before);
       }
+    });
+
+    test('choosing a layer does not move the keyboard', async ({ page }) => {
+      await open(page);
+      await page.evaluate(() => (window.app.runner.state = { ...window.app.runner.state, activeLayer: 'base' }));
+      const tab = (name: string) => page.locator('[data-tour="layers"] .name', { hasText: name });
+      // With more and more layers, until they need a second line.
+      for (const name of ['arrows', 'numbers', 'symbols', 'media', 'games', 'mouse', 'editing', 'windows', 'accents']) {
+        await page.evaluate((name) => window.app.studio.apply({ kind: 'add-layer', name, color: '#0072B2' }), name);
+        await tab('base').click();
+        await expect(page.locator('.use:visible')).toHaveCount(0);
+        const before = await picture(page);
+        await tab(name).click();
+        await expect(page.getByRole('button', { name: 'base in use' })).toBeVisible();
+        await expect(page.locator('.hint')).toBeVisible();
+        expect(await picture(page), name).toEqual(before);
+      }
+    });
+
+    test('finding a key by pressing it does not move the keyboard', async ({ page }) => {
+      await open(page);
+      const before = await picture(page);
+      await page.evaluate(() => (window.app.studio.capturing = true));
+      await expect(page.locator('.hint')).toBeVisible();
+      expect(await picture(page)).toEqual(before);
+      await page.keyboard.press('q');
+      await expect(page.locator('#editor-title')).toHaveText('Q');
+      expect(await picture(page)).toEqual(before);
     });
 
     test('the first change does not move the keyboard', async ({ page }) => {

@@ -14,6 +14,7 @@
     info: `${ROUND}M8 7.4v3.7M8 4.8v.1`,
     explore: `${ROUND}M10.6 5.4 9.1 9.1l-3.7 1.5 1.5-3.7z`,
     dots: 'M3 8h.01M8 8h.01M13 8h.01',
+    open: 'm4 6.2 4 4 4-4',
     plus: 'M8 3v10M3 8h10',
     close: 'm4 4 8 8M12 4l-8 8',
     check: 'm3 8.5 3.2 3.2L13 5',

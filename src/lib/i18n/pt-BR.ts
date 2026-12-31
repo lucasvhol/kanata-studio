@@ -60,7 +60,7 @@ export const ptBR: Messages = {
   'layers.newName': 'Nome da nova camada',
   'layers.newPlaceholder': 'por exemplo: setas',
   'layers.add': 'Adicionar camada',
-  'layers.live': 'ativa agora',
+  'layers.live': 'em uso',
   'layers.unreachable': 'Nenhuma tecla abre esta camada ainda. Vá para **{base}**, clique em uma tecla e escolha esta camada em **Segurar**.',
   'layers.rename': 'Renomear',
   'layers.renameLabel': 'Novo nome da camada {layer}',

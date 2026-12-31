@@ -60,7 +60,7 @@ export const es: Messages = {
   'layers.newName': 'Nombre de la nueva capa',
   'layers.newPlaceholder': 'por ejemplo: flechas',
   'layers.add': 'Añadir capa',
-  'layers.live': 'activa ahora',
+  'layers.live': 'en uso',
   'layers.unreachable': 'Ninguna tecla abre esta capa todavía. Ve a **{base}**, haz clic en una tecla y elige esta capa en **Mantener**.',
   'layers.rename': 'Cambiar nombre',
   'layers.renameLabel': 'Nuevo nombre de la capa {layer}',

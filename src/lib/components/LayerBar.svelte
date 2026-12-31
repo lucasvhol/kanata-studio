@@ -49,6 +49,8 @@
   }
 
   let live = $derived(runner.state);
+  /** Only worth saying if it is not the layer in the picture. */
+  let inUse = $derived(layers.find((l) => l.name === live.activeLayer && l.name !== active)?.name);
   let options = $derived<MenuItem[]>([
     ...(live.tcpConnected && live.layerNames.includes(active) && live.activeLayer !== active
       ? [{ icon: 'layer' as const, label: t('layers.use'), run: () => runner.changeLayer(active) }]
@@ -71,17 +73,19 @@
       <div class="tab" class:on style:--layer={l.color}>
         <button class="name" aria-current={on ? 'true' : undefined} onclick={() => (studio.activeLayer = l.name)}>
           {#if l.color}<span class="size-2.5 rounded-full" style:background={l.color} aria-hidden="true"></span>{/if}
-          {l.name}
-          {#if runner.state.activeLayer === l.name}
-            <span class="size-2 rounded-full bg-ok" title={t('layers.live')}></span><span class="sr-only">, {t('layers.live')}</span>
-          {/if}
+          <span class="text" data-text={l.name}>{l.name}</span>
+          {#if inUse === l.name}<span class="use">{t('layers.live')}</span>{/if}
         </button>
-        {#if on}<Menu label={t('layers.options', { layer: l.name })} items={options} button="btn-icon !size-7" align="left" />{/if}
+        {#if on}<Menu label={t('layers.options', { layer: l.name })} items={options} icon="open" button="btn-icon !size-7" align="left" />{/if}
       </div>
     {/each}
-    <button class="btn-quiet" aria-expanded={editing === 'add'} onclick={() => (editing === 'add' ? done() : edit('add'))}
-      ><Icon name="plus" />{t('layers.new')}</button
-    >
+    <div class="flex items-center">
+      <button class="btn-quiet" aria-expanded={editing === 'add'} onclick={() => (editing === 'add' ? done() : edit('add'))}
+        ><Icon name="plus" />{t('layers.new')}</button
+      >
+      <!-- The same width in every case, so that choosing a layer never adds a second line. -->
+      {#if !inUse}<span class="use invisible ml-2" aria-hidden="true">{t('layers.live')}</span>{/if}
+    </div>
     <!-- Opened from the options of a layer. -->
     <input
       bind:this={colour}
@@ -141,6 +145,20 @@
     font-size: var(--text-sm);
     font-weight: 500;
     cursor: pointer;
+  }
+  /* As wide as when it is bold, so the tabs keep their places. */
+  .text::after {
+    content: attr(data-text) / '';
+    display: block;
+    height: 0;
+    overflow: hidden;
+    font-weight: 600;
+    visibility: hidden;
+  }
+  .use {
+    font-size: var(--text-xs);
+    font-weight: 400;
+    white-space: nowrap;
   }
   .tab:not(.on):hover {
     background: var(--fill);
