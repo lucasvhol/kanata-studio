@@ -50,9 +50,16 @@
 
 - **Guided setup** — choose your language and keyboard, download kanata with one click and make your first change.
 - **Press the key you want** — click a key, click **Tap** or **Hold**, then press the key or shortcut it should send. You can also search for it.
-- **Ready-made changes** — add arrow keys under your fingers, Caps Lock as Esc and more with one click.
-- **Safe to try** — a new project changes nothing, every edit can be undone, and your keyboard only changes when you choose **Save & apply**.
+- **Ready-made changes** — add arrow keys under your fingers, Caps Lock as Esc and more with one click. You see first which of your own changes they would replace.
+- **Safe to try** — a new project changes nothing, every edit can be undone, and your keyboard only changes when you choose **Save & apply**. Changes you have not saved are still there the next time you open the app.
 - **18 keyboards** — American (ANSI), European (ISO) and Brazilian (ABNT2) layouts, each in six sizes from full size to 60%.
+
+### Easy to see
+
+- **Your changes stand out** — changed keys are blue, and a coloured dot shows that a key opens a layer.
+- **One thing at a time** — the keyboard, the mouse and the key combos have a view each.
+- **Find a key by pressing it** — useful when you do not know what a key is called.
+- **Problems explained** — the key turns red, and a message says what is wrong and takes you there.
 
 ### As far as you want to go
 
@@ -60,7 +67,7 @@
 - **Layers** — a second set of keys on the same keyboard, used while you hold a key.
 - **Key combos** — press two or more keys together to get something new.
 - **14 special actions** — type a text, count taps, record and play keys, move the mouse and more.
-- **Mouse too** — change the side buttons, middle click and wheel.
+- **Mouse too** — change the side buttons, middle click and wheel on a drawing of a mouse.
 - **Different keys per app** — for example, extra shortcuts in Word and a normal keyboard in games. Optional, and it switches by itself.
 - **Your own kanata code** — for everything else. Mistakes are explained, with the line they are on.
 
@@ -68,7 +75,7 @@
 
 ### Runs in the background
 
-- Starts kanata without a console window, and restarts it if it crashes.
+- Starts kanata without a console window, and restarts it if it crashes. One button turns it on and off.
 - Applies changes as soon as you save.
 - Shows the active layer and lets you switch it from the app or the tray icon.
 - Can open when you sign in and keep running in the tray.
@@ -86,9 +93,9 @@
 | :---: | :---: |
 | <img src="docs/screenshots/explore.png" width="420" alt="The window with ready-made changes. It says which of your own changes each of them would replace"> | <img src="docs/screenshots/special.png" width="420" alt="The special actions a key can have, such as typing a text or counting taps"> |
 
-| 简体中文 | Dark theme |
+| Mouse | 简体中文, dark theme |
 | :---: | :---: |
-| <img src="docs/screenshots/chinese.png" width="420" alt="Kanata Studio in Simplified Chinese"> | <img src="docs/screenshots/editor-dark.png" width="420" alt="Kanata Studio in the dark theme"> |
+| <img src="docs/screenshots/mouse.png" width="420" alt="A drawing of a mouse with a label for each button. The two side buttons are changed to Ctrl+C and Ctrl+V"> | <img src="docs/screenshots/chinese.png" width="420" alt="Kanata Studio in Simplified Chinese and the dark theme"> |
 
 ## Installation
 
@@ -121,7 +128,7 @@ The experimental translations cover the whole app, but native speakers have not 
 <details>
 <summary><strong>How do I get kanata?</strong></summary>
 
-Choose **Download kanata** in the setup or in Settings. Kanata Studio gets the newest version from the [kanata releases](https://github.com/jtroo/kanata/releases), checks that the file arrived intact and saves it in a `kanata` folder next to the app. You can choose another folder.
+Choose **Download kanata** in the setup or in Settings. If you already have it, Settings shows **Get the newest version** instead. Kanata Studio gets the newest version from the [kanata releases](https://github.com/jtroo/kanata/releases), checks that the file arrived intact and saves it in a `kanata` folder next to the app. You can choose another folder.
 
 To do it yourself on most Windows PCs, download `windows-binaries-x64.zip` from the [kanata releases](https://github.com/jtroo/kanata/releases), extract it and pick `kanata_windows_tty_winIOv2_x64.exe`. Do not use a `kanata_gui` build, because Kanata Studio already provides the tray icon.
 
