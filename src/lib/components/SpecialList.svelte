@@ -15,7 +15,7 @@
   // svelte-ignore state_referenced_locally
   const { value, recipes = false, oncount } = level;
   const known = recipes && value ? recognise(value) : undefined;
-  /** Counting taps turns into rows of the panel, and "off" is the button for nothing. */
+  /** Counting taps turns into values in the editor row, and "off" is the button for nothing. */
   const listed = RECIPES.filter((r) => r.id !== 'off' && (r.id !== 'taps' || oncount));
 
   // svelte-ignore state_referenced_locally

@@ -171,7 +171,7 @@ export const en = {
   'say.undone': 'Undone',
   'say.redone': 'Redone',
 
-  // ---- key settings panel ----
+  // ---- settings of a key ----
   'panel.label': 'Key settings',
   'panel.tap': 'Tap',
   'panel.hold': 'Hold',

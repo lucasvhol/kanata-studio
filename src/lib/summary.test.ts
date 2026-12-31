@@ -95,7 +95,7 @@ describe('texts for people', () => {
 
   const caps = project.layers[0]!.map['caps']!;
 
-  it('names what a row of the panel is set to', () => {
+  it('names what a value in the editor row is set to', () => {
     expect(valueText({ kind: 'layer-while-held', layer: 'nav' })).toBe('nav');
     expect(valueText({ kind: 'layer-switch', layer: 'nav' })).toBe('Switching to layer nav');
     expect(valueText(project.layers[0]!.map['mbck']!, project)).toBe('Mouse back');

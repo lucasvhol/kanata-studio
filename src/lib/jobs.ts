@@ -1,5 +1,5 @@
 /**
- * What a key does, as the rows of the side panel: tap and hold, or one, two and
+ * What a key does, as the values in the editor row: tap and hold, or one, two and
  * three taps. Reads them from the stored action and puts them together again.
  * Pure, so it is unit-tested.
  */

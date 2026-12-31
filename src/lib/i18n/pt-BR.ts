@@ -169,7 +169,7 @@ export const ptBR: Messages = {
   'say.undone': 'Desfeito',
   'say.redone': 'Refeito',
 
-  // ---- key settings panel ----
+  // ---- settings of a key ----
   'panel.label': 'Ajustes da tecla',
   'panel.tap': 'Tocar',
   'panel.hold': 'Segurar',

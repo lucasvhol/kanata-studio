@@ -47,14 +47,16 @@ It is an independent project and does not include kanata itself. The setup helps
 
 ### Confirmed scope of the redesign (2026-12-31)
 
-Built in two passes, **without changing functionality**. The result is described in `DESIGN.md`.
+Built in three passes, **without changing functionality**. The result is described in `DESIGN.md`.
 
-The first pass gave the app its look and added choosing a key by pressing it. The second pass removed and merged controls, because the window was still too full. Decided with the owner:
+The first pass gave the app its look and added choosing a key by pressing it. The second pass removed and merged controls, because the window was still too full. The third pass put the settings of a key in one row below the picture and fixed the details. Decided with the owner:
 
 - **At rest, the top bar has two controls**: the kanata button, which says what is the case and changes it, and a menu with everything else.
 - **Silence means everything is fine.** Problems and unsaved changes appear when there are some.
 - **The keyboard, the mouse and the combos are separate views**, because they are separate tasks.
-- **The settings of a key are two rows, Tap and Hold**, and one picker for everything a row can be. The panel is closed until something is selected and has no button to confirm. Only **Save & apply** applies anything.
+- **The settings of a key are two values, Tap and Hold**, in one row directly below the picture, and one picker for everything a value can be. The row has no button to confirm. Only **Save & apply** applies anything.
+- **The keyboard stays still.** Selecting something never moves or resizes the picture.
+- **The number of changes is what differs from the saved keys**, not the number of edits. An edit that is set back does not count.
 - **There is no simple or advanced mode.** Everything is in the place where it belongs, for everybody.
 - **Every cue on a key has one meaning.**
 

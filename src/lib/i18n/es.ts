@@ -169,7 +169,7 @@ export const es: Messages = {
   'say.undone': 'Deshecho',
   'say.redone': 'Rehecho',
 
-  // ---- key settings panel ----
+  // ---- settings of a key ----
   'panel.label': 'Ajustes de la tecla',
   'panel.tap': 'Tocar',
   'panel.hold': 'Mantener',

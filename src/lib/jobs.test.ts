@@ -35,7 +35,7 @@ describe('reading', () => {
     expect(readJobs(code, 'caps')).toMatchObject({ code, counts: false });
   });
 
-  /** Opening the panel must never lose or change anything. */
+  /** Selecting a key must never lose or change anything. */
   it('puts everything it reads together again unchanged', () => {
     for (const code of [
       'esc', 'C-c', 'XX', '(layer-while-held nav)', '(layer-switch nav)', '(one-shot 2000 lsft)', '(macro a b c)', '(macro a 50 b)',

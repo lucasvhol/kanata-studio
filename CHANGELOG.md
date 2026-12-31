@@ -8,22 +8,22 @@ Kanata Studio has a new look. The window shows your keyboard and little else, yo
 
 ### Setting up a key
 
-- **Two rows for each key.** Select a key and you see what it does when you **tap** it and when you **hold** it. Click one of the two to change it.
+- **Two values for each key.** Select a key and a row below the keyboard shows what it does when you **tap** it and when you **hold** it. Click one of the two to change it.
 - **Press the key you want.** The window that opens listens, so you can just press the key or shortcut. You can also search for it, for example with `volume` or `win+l`. Layers and special actions are in the same window.
-- **One button applies your changes.** **Save & apply** appears at the bottom with the number of changes as soon as there is something to save.
+- **One button applies your changes.** **Save & apply** appears at the bottom with the number of changes as soon as there is something to save. If you set a key back to what it was, it no longer counts.
 
 ### A calmer window
 
 - **Keyboard, mouse and combos have a view each.** Switch between them at the top right of the keyboard. The mouse is larger, and every button has its label right at its place.
 - **On and off in one button.** It shows whether kanata is running, and a click starts or stops it.
 - **Everything else is in the menu** next to it: ready-made changes, finding a key by pressing it, Settings, Advanced and Help. The advanced options no longer have to be turned on.
-- **Problems tell you where they are.** A message above the keyboard has a link to the key.
+- **Problems tell you where they are.** The key turns red, and a message above the keyboard says in one sentence what is wrong and leads you there.
 
 ### Easier to read
 
 - **Changed keys stand out.** They look like the blue key of the app icon. A dot shows that a key opens a layer, in the colour of that layer.
 - **Larger text on keys**, and symbols for sound and playback. Point at a key to read everything it does.
-- **Small windows work better.** The settings of a key stay in view below the keyboard.
+- **Small windows work better.** Even in the smallest one, the whole keyboard and the settings of a key are in view, and nothing moves when you select a key.
 
 ## 0.2.0
 

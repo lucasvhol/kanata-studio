@@ -75,7 +75,7 @@ describe('recipes', () => {
       ...RECIPES.flatMap((r) => SAMPLES[r.id].map((v) => r.build(v)!)),
       ...(['windows', 'linux'] as const).map((os) => `(macro ${ascii.map((c) => typeChar(c, os)).join(' ')})`),
     ];
-    // Everywhere the panel can put them: tap, hold, one of several taps, and a combo.
+    // Everywhere the picker can put them: tap, hold, one of several taps, and a combo.
     const single = RECIPES.map((r) => ({ id: r.id, code: r.build(SAMPLES[r.id][0]!)! }));
     const inside = single.flatMap(({ id, code }) => [
       `(tap-hold 200 200 ${code} lctl)`, `(tap-hold 200 200 a ${code})`,
