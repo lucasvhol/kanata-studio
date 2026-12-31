@@ -183,7 +183,7 @@ export const en = {
 
   'press.now': 'Press the key or shortcut you want',
   'press.click': 'Click here, then press a key',
-  'press.hint': 'Tab and shortcuts such as Win+L cannot be pressed here. Search for them below.',
+  'press.hint': 'Tab and Win+L cannot be pressed here. Search for them below.',
 
   'shortcut.copy': 'Copy',
   'shortcut.cut': 'Cut',
@@ -404,6 +404,7 @@ export const en = {
 
   // ---- key picker ----
   'picker.search': 'Search keys and shortcuts',
+  'picker.clear': 'Clear',
   'picker.title': '{name}: {row}',
   'picker.tabs': 'What to choose from',
   'picker.key': 'Key',

@@ -57,7 +57,7 @@
       value: now,
       onpick,
       ...(more.layers ? { layers: 'either' as const } : {}),
-      ...(now && more.clear ? { none: { label: t('panel.nothing'), run: more.clear } } : {}),
+      ...(now && more.clear ? { none: { label: t('picker.clear'), run: more.clear } } : {}),
     });
 </script>
 

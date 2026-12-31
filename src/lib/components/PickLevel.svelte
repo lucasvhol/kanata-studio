@@ -19,7 +19,11 @@
 
   // A level never changes while it is open.
   // svelte-ignore state_referenced_locally
-  const { value, single = false, layers } = level;
+  const { value, single = false } = level;
+  const opensLayer = value?.kind === 'layer-while-held' || value?.kind === 'layer-switch';
+  /** Code can open a layer in the other way. Then both have to be there. */
+  // svelte-ignore state_referenced_locally
+  const layers = opensLayer && level.layers && level.layers !== (value.kind === 'layer-switch' ? 'switch' : 'hold') ? 'either' : level.layers;
   const id = $props.id();
   const TABS: readonly PickTab[] = single ? ['key'] : layers ? ['key', 'layer', 'special'] : ['key', 'special'];
   const ICONS = { key: 'key', layer: 'layer', special: 'more' } as const;
@@ -27,7 +31,6 @@
   function start(): PickTab {
     if (level.tab) return level.tab;
     if (!value || value.kind === 'key' || (value.kind === 'no-op' && !recognise(value))) return 'key';
-    const opensLayer = value.kind === 'layer-while-held' || value.kind === 'layer-switch';
     return opensLayer && layers ? 'layer' : value.kind === 'no-op' ? 'key' : 'special';
   }
 
@@ -37,8 +40,22 @@
   let box = $state<PressBox>();
 
   let how = $state<'hold' | 'switch'>(layers === 'switch' || (layers === 'either' && value?.kind === 'layer-switch') ? 'switch' : 'hold');
-  let others = $derived((studio.project?.layers ?? []).filter((l) => l.name !== studio.activeLayer));
+  let others = $derived((studio.project?.layers ?? []).filter((l) => l.name !== studio.activeLayer || (opensLayer && value.layer === l.name)));
   const opens = (layer: string): Action => ({ kind: how === 'hold' ? 'layer-while-held' : 'layer-switch', layer });
+
+  let content = $state<HTMLElement>();
+  /** What is set now is in view, also when it is further down in the list. */
+  $effect(() => {
+    void tab;
+    void tick().then(() => {
+      const list = content?.querySelector('.list');
+      const now = list?.querySelector('[aria-current], [data-now]');
+      if (!list || !now) return;
+      const [a, b] = [list.getBoundingClientRect(), now.getBoundingClientRect()];
+      if (b.top >= a.top && b.bottom <= a.bottom) return;
+      list.scrollTop += b.top + b.height / 2 - (a.top + a.height / 2);
+    });
+  });
 
   let timing = $derived(level.timing?.() ?? []);
 
@@ -82,7 +99,7 @@
     </div>
   {/if}
 
-  <div id="{id}-panel" class="content" role={TABS.length > 1 ? 'tabpanel' : undefined} aria-labelledby={TABS.length > 1 ? `${id}-${tab}` : undefined}>
+  <div bind:this={content} id="{id}-panel" class="content" role={TABS.length > 1 ? 'tabpanel' : undefined} aria-labelledby={TABS.length > 1 ? `${id}-${tab}` : undefined}>
     {#if tab === 'key'}
       <PressBox bind:this={box} first={first === 'key'} onpick={(p) => picker.pick({ kind: 'key', name: p.name, mods: single ? [] : p.mods })} />
       <KeyList {value} {single} onpick={(a) => picker.pick(a)} />

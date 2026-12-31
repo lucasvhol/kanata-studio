@@ -72,7 +72,7 @@
       recipes: true,
       oncount: slot === 'tap' && !jobs.counts ? count : undefined,
       timing: () => timing(slot),
-      none: jobs[slot] && slot !== 'code' ? { label: t('panel.nothing'), run: () => store(setJob(jobs, slot, undefined, key)) } : undefined,
+      none: jobs[slot] && slot !== 'code' ? { label: t('picker.clear'), run: () => store(setJob(jobs, slot, undefined, key)) } : undefined,
       onpick: (a) => store(setJob(jobs, slot, a, key)),
       ...start,
     });

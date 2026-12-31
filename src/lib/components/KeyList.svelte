@@ -20,7 +20,15 @@
   let all = $derived(groups.flatMap((g) => g.keys));
 
   const key = (name: string, mods: readonly Mod[] = []): Action => ({ kind: 'key', name, mods: [...mods] });
-  const isNow = (a: Action) => value?.kind === 'key' && a.kind === 'key' && value.name === a.name && value.mods.join() === a.mods.join();
+  const isNow = (a: Action) =>
+    value?.kind === 'key' && a.kind === 'key' && value.name === a.name && [...value.mods].sort().join() === [...a.mods].sort().join();
+
+  /** What is set now, if it is not in the list: most shortcuts, for example. It comes first where it belongs. */
+  let extra = $derived.by(() => {
+    if (value?.kind !== 'key') return null;
+    const listed = value.mods.length ? SHORTCUTS.some((s) => isNow(key(s.name, s.mods))) : all.includes(value.name);
+    return listed ? null : { action: value, group: value.mods.length ? 'shortcuts' : 'common' };
+  });
 
   let found = $derived.by(() => {
     const typed = single ? [] : readShortcut(all, query).map((s) => ({ label: actionPhrase(key(s.name, s.mods)), action: key(s.name, s.mods) }));
@@ -60,12 +68,13 @@
     {#each groups as g, i (g.group)}
       <section>
         <h3 class="mb-1.5 text-sm font-semibold">{t(`picker.group.${g.group}`)}</h3>
-        <div class="flex flex-wrap gap-1.5">{#each g.keys as k (k)}{@render chip(keyName(k), key(k))}{/each}</div>
+        <div class="flex flex-wrap gap-1.5">{#if extra?.group === g.group}{@render chip(actionPhrase(extra.action), extra.action)}{/if}{#each g.keys as k (k)}{@render chip(keyName(k), key(k))}{/each}</div>
       </section>
       {#if !i && !single}
         <section>
           <h3 class="mb-1.5 text-sm font-semibold">{t('picker.group.shortcuts')}</h3>
           <div class="flex flex-wrap gap-1.5">
+            {#if extra?.group === 'shortcuts'}{@render chip(actionPhrase(extra.action), extra.action)}{/if}
             {#each SHORTCUTS as s (s.label)}{@render chip(t(s.label), key(s.name, s.mods), actionPhrase(key(s.name, s.mods)))}{/each}
           </div>
         </section>

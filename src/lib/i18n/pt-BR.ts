@@ -181,7 +181,7 @@ export const ptBR: Messages = {
 
   'press.now': 'Aperte a tecla ou o atalho que você quer',
   'press.click': 'Clique aqui e aperte uma tecla',
-  'press.hint': 'Tab e atalhos como Win+L não podem ser apertados aqui. Busque por eles abaixo.',
+  'press.hint': 'Tab e Win+L não podem ser apertadas aqui. Busque por elas abaixo.',
 
   'shortcut.copy': 'Copiar',
   'shortcut.cut': 'Recortar',
@@ -402,6 +402,7 @@ export const ptBR: Messages = {
 
   // ---- key picker ----
   'picker.search': 'Buscar teclas e atalhos',
+  'picker.clear': 'Limpar',
   'picker.title': '{name}: {row}',
   'picker.tabs': 'O que escolher',
   'picker.key': 'Tecla',

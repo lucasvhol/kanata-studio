@@ -172,7 +172,7 @@ export const zhCN: Messages = {
 
   'press.now': '请按下想要的按键或快捷键',
   'press.click': '点击这里，然后按下按键',
-  'press.hint': 'Tab 键和 Win+L 之类的快捷键无法在这里按下，请在下方搜索。',
+  'press.hint': 'Tab 和 Win+L 无法在这里按下，请在下方搜索。',
 
   'shortcut.copy': '复制',
   'shortcut.cut': '剪切',
@@ -386,6 +386,7 @@ export const zhCN: Messages = {
   'idea.pointer.layer': '鼠标',
 
   'picker.search': '搜索按键和快捷键',
+  'picker.clear': '清除',
   'picker.title': '{name}：{row}',
   'picker.tabs': '选择类型',
   'picker.key': '按键',

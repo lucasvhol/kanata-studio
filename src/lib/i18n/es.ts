@@ -181,7 +181,7 @@ export const es: Messages = {
 
   'press.now': 'Presiona la tecla o el atajo que quieras',
   'press.click': 'Haz clic aquí y presiona una tecla',
-  'press.hint': 'Tab y atajos como Win+L no se pueden presionar aquí. Búscalos abajo.',
+  'press.hint': 'Tab y Win+L no se pueden presionar aquí. Búscalas abajo.',
 
   'shortcut.copy': 'Copiar',
   'shortcut.cut': 'Cortar',
@@ -402,6 +402,7 @@ export const es: Messages = {
 
   // ---- key picker ----
   'picker.search': 'Buscar teclas y atajos',
+  'picker.clear': 'Vaciar',
   'picker.title': '{name}: {row}',
   'picker.tabs': 'Qué elegir',
   'picker.key': 'Tecla',

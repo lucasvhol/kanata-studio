@@ -23,6 +23,8 @@
   let title = $state<HTMLElement>();
   const code = value && value.kind !== 'no-op' ? renderAction(value) : '';
   let text = $state(code);
+  /** Nothing else in the window can show what is set. */
+  const onlyCode = !!code && !(known && listed.includes(known.recipe)) && value?.kind !== 'key' && !(value && 'layer' in value);
 
   /** The list and the form replace each other, so move focus along. */
   async function show(id: RecipeId | null) {
@@ -73,7 +75,7 @@
     >
       <label class="block">
         <span class="font-semibold">{t('picker.code')}</span>
-        <textarea class="field mt-1.5 h-20 w-full font-mono text-xs" placeholder="(macro a b c)" spellcheck="false" aria-describedby="code-help" bind:value={text}
+        <textarea class="field mt-1.5 h-20 w-full font-mono text-xs" placeholder="(macro a b c)" spellcheck="false" aria-describedby="code-help" data-now={onlyCode || undefined} bind:value={text}
         ></textarea>
         <span id="code-help" class="block text-xs text-muted">{t('picker.codeHint')}</span>
       </label>

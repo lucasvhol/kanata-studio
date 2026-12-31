@@ -247,7 +247,7 @@ What the selected key, mouse button or combo does, from left to right: its name,
 
 ### Picker
 
-One dialog for everything a value can be, with the tabs **Key**, **Layer** and **Special**. The Key tab listens for a key press while its box has the focus, and has a searchable list that starts with Ctrl, Shift, Alt and Win. Choosing closes it. Values inside a special action open a second level with a way back.
+One dialog for everything a value can be, with the tabs **Key**, **Layer** and **Special**. It opens on the tab of the current value, with that value selected and in view. The Key tab listens for a key press while its box has the focus, and has a searchable list that starts with Ctrl, Shift, Alt and Win. Below the box is one short line of help. Choosing closes it, and **Clear** at the bottom leaves the value empty. Values inside a special action open a second level with a way back.
 
 ### Layer tabs and view switch
 

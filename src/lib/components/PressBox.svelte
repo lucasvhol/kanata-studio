@@ -6,7 +6,6 @@
   import { Chord, type Pressed } from '../chord';
   import { t } from '../i18n/index.svelte';
   import { codeToName, MOD_LABEL, mouseButtonToName } from '../keys';
-  import { runner } from '../runner.svelte';
   import type { Mod } from '../types';
 
   interface Props {
@@ -100,10 +99,7 @@
     <span class="cap cap-empty waiting" aria-hidden="true">…</span>
     <span class="min-w-0 font-semibold">{listening ? t('press.now') : t('press.click')}</span>
   </div>
-  <p {id} class="mt-1.5 text-xs text-muted">
-    {t('press.hint')}
-    {#if runner.active}{t('find.whileRunning')}{/if}
-  </p>
+  <p {id} class="mt-1.5 text-xs text-muted">{t('press.hint')}</p>
 </div>
 
 <style>
