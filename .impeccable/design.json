@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-31T04:54:16Z",
+  "generatedAt": "2026-12-31T05:05:32Z",
   "title": "Design System: Kanata Studio",
   "extensions": {
     "colorMeta": {
@@ -332,23 +332,13 @@
         "name": "lift",
         "value": "0 0.75rem 2.5rem -0.75rem rgb(12 16 34 / 0.45), 0 0.125rem 0.375rem rgb(12 16 34 / 0.12)",
         "purpose": "Dialogs, messages, the menu, the tour and the bar for unsaved changes."
-      },
-      {
-        "name": "dock",
-        "value": "0 -0.75rem 2rem -1rem rgb(12 16 34 / 0.45)",
-        "purpose": "The panel as a sheet at the bottom of a narrow window."
       }
     ],
     "motion": [
       {
-        "name": "pane",
-        "value": "180ms cubic-bezier(0.2, 0.8, 0.2, 1)",
-        "purpose": "The panel slides in."
-      },
-      {
         "name": "message",
         "value": "160ms ease-out",
-        "purpose": "A message or the bar for unsaved changes rises."
+        "purpose": "A message, the editor row or the bar for unsaved changes rises."
       },
       {
         "name": "key-press",
@@ -365,10 +355,6 @@
       {
         "name": "narrow-edge",
         "value": "40rem"
-      },
-      {
-        "name": "panel-at-side",
-        "value": "79.5rem"
       }
     ]
   },
@@ -437,12 +423,12 @@
       "css": ".ds-cap-changed{display:inline-flex;min-width:2.25rem;min-height:2.25rem;box-sizing:border-box;align-items:center;justify-content:center;border:2px solid var(--key-side);border-bottom-width:5px;border-radius:.5rem;padding:0 .625rem;background:var(--key-top);color:var(--key-label);font:600 .875rem var(--font-sans);border-color:var(--key-changed-side);background:var(--key-changed);color:var(--key-changed-label)}"
     },
     {
-      "name": "Rows of a key",
+      "name": "Editor row",
       "kind": "custom",
       "refersTo": "value",
-      "description": "What a key does: a name and one button that shows the value as a key. Dashed while there is none.",
+      "description": "What a key does, below the picture: for each way to press it a name and one button that shows the value as a key. Dashed while there is none.",
       "html": "<div class=\"ds-rows\"><span>Tap</span><button class=\"ds-value\">Esc</button><span>Hold</span><button class=\"ds-value ds-value-empty\">Nothing</button></div>",
-      "css": ".ds-rows{display:grid;grid-template-columns:minmax(4.5rem,auto) minmax(0,1fr);align-items:center;gap:.5rem;width:16rem;color:var(--fg);font:500 .875rem var(--font-sans)} .ds-value{display:inline-flex;min-width:2.25rem;min-height:2.25rem;box-sizing:border-box;align-items:center;justify-content:center;border:2px solid var(--key-side);border-bottom-width:5px;border-radius:.5rem;padding:0 .625rem;background:var(--key-top);color:var(--key-label);font:600 .875rem var(--font-sans);border-color:var(--key-changed-side);background:var(--key-changed);color:var(--key-changed-label);width:100%;min-height:2.5rem;cursor:pointer} .ds-value:hover,.ds-value:active{background:color-mix(in oklab,var(--key-changed) 82%,white)} .ds-value:focus-visible{outline:2px solid var(--ink);outline-offset:2px} .ds-value-empty{border:2px dashed var(--key-transparent);background:none;color:var(--muted);font-weight:500} .ds-value-empty:hover,.ds-value-empty:active{background:var(--fill)}"
+      "css": ".ds-rows{display:flex;align-items:center;gap:.5rem;border-radius:.875rem;background:var(--panel);padding:.5rem 1rem;color:var(--fg);font:500 .875rem var(--font-sans)} .ds-value{display:inline-flex;min-width:2.25rem;min-height:2.25rem;box-sizing:border-box;align-items:center;justify-content:center;border:2px solid var(--key-side);border-bottom-width:5px;border-radius:.5rem;padding:0 .625rem;background:var(--key-top);color:var(--key-label);font:600 .875rem var(--font-sans);border-color:var(--key-changed-side);background:var(--key-changed);color:var(--key-changed-label);width:9rem;min-height:2.5rem;cursor:pointer} .ds-value:hover,.ds-value:active{background:color-mix(in oklab,var(--key-changed) 82%,white)} .ds-value:focus-visible{outline:2px solid var(--ink);outline-offset:2px} .ds-value-empty{border:2px dashed var(--key-transparent);background:none;color:var(--muted);font-weight:500} .ds-value-empty:hover,.ds-value-empty:active{background:var(--fill)}"
     }
   ],
   "narrative": {
@@ -473,7 +459,7 @@
       },
       {
         "name": "The Eleven Pixel Rule",
-        "body": "Text on the drawn keys grows with the keyboard, but never gets smaller than 11 pixels at 100 % zoom. `captext.ts` measures names with the real widths of the font. A name that does not fit breaks into two lines, then gets smaller, then is cut with \"…\". The whole text is always in the tooltip and the accessible name.",
+        "body": "Text on the drawn keys grows with the keyboard, but never gets smaller than 11 pixels at 100 % zoom. `captext.ts` measures names with the real widths of the font. A name that does not fit breaks into two lines, then gets smaller, then is cut with \"…\". Texts on a key never touch each other: the main label keeps its place, and what is in a corner gets shorter first. The whole text is always in the tooltip and the accessible name.",
         "section": "typography"
       },
       {
@@ -483,7 +469,7 @@
       }
     ],
     "dos": [
-      "Do ask what can go before adding a control to the main window. It belongs in the panel, the picker or the menu.",
+      "Do ask what can go before adding a control to the main window. It belongs in the editor row, the picker or the menu.",
       "Do draw every changed thing in Icon Blue (`key-changed`), and nothing else.",
       "Do use the classes and tokens in `src/app.css` before writing new styles, and add a new pair of colours to `src/lib/contrast.test.ts`.",
       "Do check a new view in both themes, at 150 % text, in a 960 × 600 window and in all four languages.",
@@ -495,12 +481,13 @@
       "Don't put an outline around a group. Use space, or Fill.",
       "Don't give anything but keys a thick lower edge.",
       "Don't use characters such as ▸ or ✓ as icons. Add the icon to `Icon.svelte`.",
-      "Don't let anything lie on top of the keyboard or the panel, except dialogs and short messages."
+      "Don't let anything lie on top of the keyboard or the editor row, except dialogs and short messages.",
+      "Don't let the picture move or change its size because something was selected."
     ]
   },
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "deaf51fe00aa3c400554dcff21fca02aeacd4c5b230685acd5a81d68ead0ad22"
+    "digest": "807c013ef24bb51a09a0b0b5243536f4ded19a5e9397fbe0e688d5371b06ea31"
   }
 }

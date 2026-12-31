@@ -140,13 +140,13 @@ Navy and two blues from the app icon, on greys that lean slightly towards the sa
 ### Neutral
 
 - **Ground** (`ground`; dark: oklch(19.5% 0.02 268)): the window with its top bar.
-- **Pane** (`panel`; dark: oklch(24.5% 0.024 268)): the panel, dialogs, the bar for unsaved changes and the current layer tab.
+- **Pane** (`panel`; dark: oklch(24.5% 0.024 268)): the editor row, dialogs, the bar for unsaved changes and the current layer tab.
 - **Inset** (`panel-2`; dark: oklch(29.5% 0.026 268)): an area inside a pane, the footer of a dialog.
 - **Case** (`case`; dark: oklch(14.5% 0.018 268)): the body of the keyboard and the mouse behind the keys.
 - **Text** and **Muted text** (`text`, `muted`; dark: oklch(95% 0.008 265), oklch(77% 0.02 266)).
 - **Fill** (`--fill`): a dark blue at 9 % over whatever is below, 16 % when pointed at, so there is only one grey button.
 
-Green (`ok`) and red (`error`) only report a state and always come with an icon, a word or an accessible name. Layers have colours from the Okabe–Ito palette, shown as a dot.
+Green (`ok`) and red (`error`) only report a state and always come with an icon, a word or an accessible name. Layers have colours from the Okabe–Ito palette, shown as a dot. In the layer tabs, a dot only ever means the colour of a layer. States are words there.
 
 ### Named Rules
 
@@ -172,32 +172,33 @@ The font keeps `I l 1` and `O 0` apart, which matters in an app about the names 
 
 **The Text Size Rule.** All sizes are in rem, because the user can enlarge text to 150 %. A pixel size for text or for a control that holds text is a bug.
 
-**The Eleven Pixel Rule.** Text on the drawn keys grows with the keyboard, but never gets smaller than 11 pixels at 100 % zoom. `captext.ts` measures names with the real widths of the font. A name that does not fit breaks into two lines, then gets smaller, then is cut with "…". The whole text is always in the tooltip and the accessible name.
+**The Eleven Pixel Rule.** Text on the drawn keys grows with the keyboard, but never gets smaller than 11 pixels at 100 % zoom. `captext.ts` measures names with the real widths of the font. A name that does not fit breaks into two lines, then gets smaller, then is cut with "…". Texts on a key never touch each other: the main label keeps its place, and what is in a corner gets shorter first. The whole text is always in the tooltip and the accessible name.
 
 ## Layout
 
-The window is a column: top bar, workspace and, only while something is unsaved, a bar at the bottom.
+The window is one column at every size: top bar, layer row, picture, editor row and, only while something is unsaved, a bar at the bottom.
 
 - **Top bar:** the logo and name on the left, the kanata button and the menu on the right. At rest these are the only two controls, and nothing gets added. New ways to other windows go into the menu.
 - **Layer row:** the layers on the left, the switch for keyboard, mouse and combos on the right. Combos work on every layer, so that view has no layers.
 - **Messages** come between the layer row and the picture, with a link to what has to be changed.
-- **Panel:** closed until something is selected. From 79.5rem of window width it is a card of 18rem beside the picture. Below that it is a sheet at the bottom with at most 45 % of the height, and the selected key is scrolled into view above it.
-- **Unsaved changes:** the bar has a row of its own at the bottom center, so it never covers the keyboard or the panel.
+- **Editor row:** a single row directly below the picture, empty until something is selected. It is the same for keys, counted taps, mouse buttons and combos.
+- **Unsaved changes:** the bar has a row of its own at the bottom center, so it never covers the keyboard or the editor row.
 
 ### Named Rules
 
-**The Two Edges Rule.** Everything in the window shares one left and one right edge (`.frame` in `App.svelte`), 1.5rem from the window, or 1rem in a narrow one. The logo, the layers and the picture start on the left edge. The menu and the panel, or the picture while the panel is closed, end on the right one. The top of the panel is the top of the layer row.
+**The Two Edges Rule.** Everything in the window shares one left and one right edge (`.frame` in `App.svelte`), 1.5rem from the window, or 1rem in a narrow one. The logo, the layers, the picture and the editor row start on the left edge. The menu, the view switch, the picture and the editor row end on the right one.
 
-Spaces between things are multiples of 0.5rem: 0.5rem inside a group, 1rem between groups, 1.5rem beside the panel. Layout reacts to the size of its container (`@container`) in rem, so enlarged text and a narrow window lead to the same arrangement. The smallest window is 960 × 600.
+**The Still Keyboard Rule.** Selecting something never moves or resizes the picture. The space for the editor row and for the bar with unsaved changes is taken off before the picture gets its size, whether they are there or not. If the picture has to get smaller, its keys get lower before they get narrower.
+
+Spaces between things are multiples of 0.5rem: 0.5rem inside a group, 1rem between groups. Sizes are in rem, so enlarged text and a small window lead to the same arrangement. In the smallest window, 960 × 600, everything is visible without scrolling. With enlarged text the editor row may wrap and the page may scroll, but nothing ever covers the keyboard.
 
 ## Elevation & Depth
 
-Flat, with tones for layers: the case is darker than the ground, the pane is lighter. Only things that float over the window have a shadow.
+Flat, with tones for layers: the case is darker than the ground, the pane is lighter. The editor row lies in the window, so it has no shadow. Only things that float over the window have one.
 
 ### Shadow Vocabulary
 
 - **Lift** (`--lift`: `0 0.75rem 2.5rem -0.75rem rgb(12 16 34 / 0.45), 0 0.125rem 0.375rem rgb(12 16 34 / 0.12)`): dialogs, messages, the menu, the tour and the bar for unsaved changes.
-- **Dock** (`0 -0.75rem 2rem -1rem rgb(12 16 34 / 0.45)`): the panel when it is a sheet at the bottom.
 
 ### Named Rules
 
@@ -205,7 +206,7 @@ Flat, with tones for layers: the case is darker than the ground, the pane is lig
 
 ## Shapes
 
-Corners grow with the object: controls 0.375rem, caps 0.5rem, dialogs 0.75rem, the panel and the case of the keyboard 0.875rem. Dots and counts are round.
+Corners grow with the object: controls 0.375rem, caps 0.5rem, dialogs 0.75rem, the editor row and the case of the keyboard 0.875rem. Dots and counts are round.
 
 Outlines mean focus or selection. A dashed line means "nothing here yet" or "same as on the first layer".
 
@@ -232,16 +233,17 @@ The signature of the app. `Keycap.svelte` draws them in the picture, `KeyButton.
 | Icon Blue face | changed |
 | Ink ring around the key | selected; dashed: focus |
 | The key moves down | held down right now |
-| Dot in the colour of a layer | opens that layer |
+| Dot in the colour of a layer | holding it opens that layer |
 | Dashed outline | same as on the first layer |
 
 - **Text:** a changed key has its old name small in the top left corner and the new action in the center. If a tap still does what is printed on the key, only that name is shown, in the center.
-- **Hold:** the dot of the layer or a short name, such as **Ctrl**, in the bottom right corner. There are never more than two lines.
+- **Hold:** the dot of the layer or a short name, such as **Ctrl**, in the bottom right corner. The label in the center stays there, whatever is in the corners.
+- **Layers:** a key that only opens a layer shows the name of the layer, without a dot.
 - **Icons** stand for mute, volume and playback.
 
-### Panel
+### Editor row
 
-The name of the key and an X. Then one row per use: **Tap** and **Hold**, or **One tap**, **Two taps** and **Three taps**. A row is a name and one button, drawn as a key, that shows the value. A dashed **Nothing** is an empty row. **Reset key** is only there when the key is changed. There is no button to confirm, because **Save & apply** is the only one that applies anything.
+What the selected key, mouse button or combo does, from left to right: its name, its values, **Reset key** or **Delete combo**, and an X. A value is a name and one button, drawn as a key and at most 15rem wide: **Tap** and **Hold**, or **One tap**, **Two taps** and **Three taps**, or the keys of a combo and its action. A dashed **Nothing** is an empty value. **Reset key** is only there when the key is changed. There is no button to confirm, because **Save & apply** is the only one that applies anything.
 
 ### Picker
 
@@ -249,7 +251,7 @@ One dialog for everything a value can be, with the tabs **Key**, **Layer** and *
 
 ### Layer tabs and view switch
 
-Current layer: Pane background, semibold name, a 3px line below in the colour of the layer and a menu for the layer. The layer that kanata uses right now has a green dot. The view switch is a group of buttons on one fill, with the current one in Ink and the number of changes on the others.
+Current layer: Pane background, semibold name, a 3px line below in the colour of the layer and a chevron that opens its menu. If kanata is using another layer than the one that is shown, the tab of that layer says **in use**. The view switch is a group of buttons on one fill, with the current one in Ink and the number of changes on the others.
 
 ### Inputs
 
@@ -261,13 +263,13 @@ Pane background, 0.75rem corners, Lift, at most 94 % of the window height. The t
 
 ### Motion
 
-Short and only where something moves: the panel slides in over 180ms, the bar and a message rise in 160ms, a key goes down in 70ms, hover takes 90ms to 120ms. Everything stops with "reduce motion".
+Short and only where something moves: the editor row, the bar and a message rise in 160ms, each in its own space, a key goes down in 70ms, hover takes 90ms to 120ms. Everything stops with "reduce motion".
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** ask what can go before adding a control to the main window. It belongs in the panel, the picker or the menu.
+- **Do** ask what can go before adding a control to the main window. It belongs in the editor row, the picker or the menu.
 - **Do** draw every changed thing in Icon Blue (`key-changed`), and nothing else.
 - **Do** use the classes and tokens in `src/app.css` before writing new styles, and add a new pair of colours to `src/lib/contrast.test.ts`.
 - **Do** check a new view in both themes, at 150 % text, in a 960 × 600 window and in all four languages.
@@ -280,4 +282,5 @@ Short and only where something moves: the panel slides in over 180ms, the bar an
 - **Don't** put an outline around a group. Use space, or Fill.
 - **Don't** give anything but keys a thick lower edge.
 - **Don't** use characters such as ▸ or ✓ as icons. Add the icon to `Icon.svelte`.
-- **Don't** let anything lie on top of the keyboard or the panel, except dialogs and short messages.
+- **Don't** let anything lie on top of the keyboard or the editor row, except dialogs and short messages.
+- **Don't** let the picture move or change its size because something was selected.
