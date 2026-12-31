@@ -33,7 +33,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/editor-dark.png">
-    <img src="docs/screenshots/editor-light.png" width="850" alt="Kanata Studio showing a keyboard. Caps Lock is selected: a tap sends Esc, holding it opens a layer with arrow keys.">
+    <img src="docs/screenshots/editor-light.png" width="850" alt="Kanata Studio showing a keyboard. Caps Lock is selected. Its settings show Esc for a tap and a layer with arrow keys for holding it.">
   </picture>
 </p>
 
@@ -49,14 +49,14 @@
 ### Easy to start
 
 - **Guided setup** — choose your language and keyboard, download kanata with one click and make your first change.
-- **Press the key you want** — click a key, then press the key or shortcut it should send. You can also choose from a list.
+- **Press the key you want** — click a key, click **Tap** or **Hold**, then press the key or shortcut it should send. You can also search for it.
 - **Ready-made changes** — add arrow keys under your fingers, Caps Lock as Esc and more with one click.
 - **Safe to try** — a new project changes nothing, every edit can be undone, and your keyboard only changes when you choose **Save & apply**.
 - **18 keyboards** — American (ANSI), European (ISO) and Brazilian (ABNT2) layouts, each in six sizes from full size to 60%.
 
 ### As far as you want to go
 
-- **Tap or hold** — give one key two jobs.
+- **Tap and hold** — give one key two jobs.
 - **Layers** — a second set of keys on the same keyboard, used while you hold a key.
 - **Key combos** — press two or more keys together to get something new.
 - **14 special actions** — type a text, count taps, record and play keys, move the mouse and more.
@@ -64,7 +64,7 @@
 - **Different keys per app** — for example, extra shortcuts in Word and a normal keyboard in games. Optional, and it switches by itself.
 - **Your own kanata code** — for everything else. Mistakes are explained, with the line they are on.
 
-**Explore**, at the top of the window, shows all of this with examples, from first steps to power tools.
+**Ready-made changes**, in the menu at the top right, shows all of this with examples, from first steps to power tools.
 
 ### Runs in the background
 
@@ -82,9 +82,9 @@
 
 ## Screenshots
 
-| Explore what keys can do | Special actions |
+| Everything keys can do | Special actions |
 | :---: | :---: |
-| <img src="docs/screenshots/explore.png" width="420" alt="The Explore window, with examples grouped from first steps to power tools"> | <img src="docs/screenshots/special.png" width="420" alt="Setting up a key that does different things with one, two or three taps"> |
+| <img src="docs/screenshots/explore.png" width="420" alt="The window with ready-made changes and examples, from first steps to power tools"> | <img src="docs/screenshots/special.png" width="420" alt="The special actions a key can have, such as typing a text or counting taps"> |
 
 | 简体中文 | Dark theme |
 | :---: | :---: |
@@ -98,7 +98,7 @@ Kanata Studio runs on **64-bit Windows 10 and Windows 11**. On Linux and macOS, 
    - **Installer** (recommended): download the `.exe` or `.msi` file and run it.
    - **Portable**: download the `portable.zip` file, extract it and start `kanata-studio.exe`.
 2. Open Kanata Studio and follow the setup. It can download kanata for you.
-3. Click a key, choose **Press a key** and press what it should send. Then choose **Save & apply**.
+3. Click a key, click **Tap** and press what it should send. Then choose **Save & apply**.
 
 The downloads are not signed yet, so Windows SmartScreen may show a warning. Choose **More info**, then **Run anyway**.
 
@@ -150,7 +150,7 @@ It updates itself like the installed version. You can also quit Kanata Studio an
 <details>
 <summary><strong>Can my keys be different in some programs or games?</strong></summary>
 
-Yes, on Windows. Turn on **Different keys per app** in Settings, then choose **Add programs** below the keyboard. For each entry you pick one or more programs and what happens in them:
+Yes, on Windows. Turn on **Different keys per app** in Settings, then choose **Add programs** there. For each entry you pick one or more programs and what happens in them:
 
 - **Use other keys** — you choose which keys are different, and all others work as usual.
 - **Turn kanata off** — kanata stops while the program is in front and starts again afterwards.
@@ -164,7 +164,7 @@ To switch, Kanata Studio only looks at the file name of the program in front. It
 <details>
 <summary><strong>Can I use my existing <code>.kbd</code> file?</strong></summary>
 
-Not directly yet: importing files is planned. You can paste parts of it under **Your own kanata code**, which appears when you turn on **Show advanced options**.
+Not directly yet: importing files is planned. You can paste parts of it under **Your own code**, which is in **Advanced** in the menu at the top right.
 
 </details>
 

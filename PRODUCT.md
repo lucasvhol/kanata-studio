@@ -12,7 +12,7 @@ A desktop app: a Svelte 5 interface in a Tauri 2 window (WebView2 on Windows). R
 
 **Primary: beginners.** People who have never remapped a key and want their keyboard or mouse to do something different, without writing a configuration file. They set it up occasionally, then leave it running in the background.
 
-**Secondary: kanata power users.** They know layers, tap-hold and `.kbd` files. Their options stay available but out of the way, behind **Show advanced options**.
+**Secondary: kanata power users.** They know layers, tap-hold and `.kbd` files. Their options stay available but out of the way, in the **Advanced** window and in the **Special** tab of the picker.
 
 When the two groups' needs conflict, beginners win.
 
@@ -30,8 +30,8 @@ It is an independent project and does not include kanata itself. The setup helps
 
 ## Operating Context
 
-- Main loop: select a key or mouse button, press or choose what it should do, **Save & apply**.
-- Other surfaces: first-start setup, guided tour, Explore, key picker, combos, different keys per app (Windows), Settings, Help, updates, and the tray icon.
+- Main loop: select a key, mouse button or combo, click **Tap** or **Hold**, press or choose what it should do, **Save & apply**.
+- Other surfaces: first-start setup, guided tour, ready-made changes, the picker, different keys per app (Windows), Settings, Advanced, Help, updates, and the tray icon.
 - Kanata may be running while the user edits. A key that was already changed then reaches the window as what it sends now, not as the physical key.
 - People often have the app open next to the program they are changing keys for.
 
@@ -47,20 +47,22 @@ It is an independent project and does not include kanata itself. The setup helps
 
 ### Confirmed scope of the redesign (2026-12-31)
 
-Built. The result is described in `DESIGN.md`. The interface was a solid blueprint to be reworked **without changing functionality**. Everything that worked before keeps working. Two additions were confirmed:
+Built in two passes, **without changing functionality**. The result is described in `DESIGN.md`.
 
-1. **Choose a key by pressing it.** In a key's settings, the user can press the key or shortcut they want instead of clicking it. Before, this took three clicks first: select the key, **Choose a key**, **Press the key instead**. The settings themselves should also be clearer to look at.
-2. **Hide the right sidebar.** A button shows or hides the sidebar with the instructions and ready-made changes.
+The first pass gave the app its look and added choosing a key by pressing it. The second pass removed and merged controls, because the window was still too full. Decided with the owner:
 
-Decided with the owner on 2026-12-31:
+- **At rest, the top bar has two controls**: the kanata button, which says what is the case and changes it, and a menu with everything else.
+- **Silence means everything is fine.** Problems and unsaved changes appear when there are some.
+- **The keyboard, the mouse and the combos are separate views**, because they are separate tasks.
+- **The settings of a key are two rows, Tap and Hold**, and one picker for everything a row can be. The panel is closed until something is selected and has no button to confirm. Only **Save & apply** applies anything.
+- **There is no simple or advanced mode.** Everything is in the place where it belongs, for everybody.
+- **Every cue on a key has one meaning.**
 
-- **Pressing needs one click to start.** The key's settings show a **Press a key** button in every slot. Click it, or press Enter on it, then press the key or shortcut. Listening never starts by itself, so nobody who uses the app with the keyboard gets trapped, and no stray key press changes anything.
-- **A hidden sidebar opens for a key and hides again.** Selecting a key brings it in with that key's settings, and **Done** hides it again.
+Constraints on pressing a key to choose it:
 
-Constraints on both:
-
-- Escape is one of the most popular keys to choose, so it has to be possible to press it. Cancelling needs another visible way.
-- Windows keeps some shortcuts for itself, such as Win+L and Ctrl+Alt+Del, so choosing from a list has to stay possible.
+- Listening starts only when the user opens the picker, and stops when the focus leaves its box. Nobody who uses the app with the keyboard gets trapped, and no stray key press changes anything.
+- Escape is one of the most popular keys to choose, so pressing it chooses it. The picker closes with its X.
+- Tab moves on, and Windows keeps some shortcuts for itself, such as Win+L and Ctrl+Alt+Del. These come from the list, where they can also be typed.
 
 ## Brand Commitments
 

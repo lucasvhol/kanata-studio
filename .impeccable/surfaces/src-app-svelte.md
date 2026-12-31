@@ -27,13 +27,27 @@ related_targets: ["src/app.css"]
 
 Evaluated again after the build: all seven are solved. Selecting a key and pressing the new one takes one click after the selection instead of two. At 1280 × 800 the whole editor and the longest common settings, tap or hold with layers, fit without scrolling. Two things came up in the second round and are fixed as well: the symbol for "opens a layer" was a hardly visible text character, and the chosen layer was cut off below the fold.
 
+## Second pass: removing and merging (owner's specification, 2026-12-31)
+
+| What was wrong | Change |
+|---|---|
+| The top bar still offered nine things. | Two: the kanata button and the menu. Undo and Save & apply appear in a bar at the bottom while something is unsaved. |
+| "When held" could be set in four places, and a sentence repeated what the boxes showed. | Two rows, Tap and Hold, and one picker with Key, Layer and Special. |
+| "Done" competed with "Save & apply". | An X. Only Save & apply applies anything. |
+| Fill, border, outline and a second blue competed on a key. | One cue per meaning, one layout for every changed key, no text below 11 px. |
+| Mouse and combos competed with the keyboard. | Three views with a switch in the layer row. |
+| Nothing shared an edge. | One frame with two edges. The panel starts on the line of the layers. |
+| In a small window the sheet hid half of the keyboard. | At most 45 % of the height, and the selected key stays visible above it. |
+
+Not restyled: buttons, keycaps, colours, type. Not changed: the config format, the kanata output, saving.
+
 ## Direction contract
 
 - **THESIS:** The app icon is a changed key. Every key the user changed looks like it, so the picture answers "what did I change?" at a glance. Refuses the category default of a pale tint and an outline on everything.
 - **OWN-WORLD:** Icon navy and its two blues on a blue-tinted ground. Three colour jobs and no more: icon blue is changed, ink is selected, strong blue is an action. Keycaps have a face and a lip, as in the icon. Controls are flat fills with 6 px corners.
-- **STORY:** I see my keyboard. I click a key, press what it should be, see Caps Lock → Esc drawn, and save.
-- **FIRST VIEWPORT:** Quiet top bar: undo, redo and Save & apply on the left, solid only when something is unsaved, kanata in the middle, icons on the right. Layer tabs, then the keyboard as the only large object, then mouse and combos without boxes. White settings pane on the right, which a button hides. All of it fits 1280 × 800 without scrolling.
+- **STORY:** I see my keyboard. I click a key, click Tap, press what it should be, see Caps Lock → Esc drawn, and save.
+- **FIRST VIEWPORT:** The name on the left, the kanata button and a menu on the right. Below, the layers and the view switch, then the keyboard as the only object. The panel and the bar for unsaved changes come and go. All of it fits 1280 × 800 without scrolling.
 - **FORM:** The category standard, chosen by the owner on the decision page round (the standing exit), improved by the owner's four points. seed:0989d8050a928dc0
 - **FINISH:** "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"
 
-Signature interaction: the slot. Press a key, the held keys appear as caps while you hold them, and the result lands as an icon-blue cap.
+Signature interaction: the row. Click Tap, press a key, and the result lands as an icon-blue cap in the panel and on the keyboard.

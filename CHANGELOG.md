@@ -4,19 +4,25 @@ What is new in each version of Kanata Studio. The release page and the update wi
 
 ## Next version
 
-Kanata Studio has a new look. It is calmer, shows at a glance which keys you changed, and lets you choose a key by pressing it.
+Kanata Studio has a new look. The window shows your keyboard and little else, you see at a glance which keys you changed, and you can choose a key by pressing it.
 
-### New
+### Setting up a key
 
-- **Choose a key by pressing it.** Select a key, click **Press a key**, then press the key or shortcut it should send. Esc works too. The app only listens after your click. **Choose from a list** is still there for everything else.
-- **Hide the sidebar.** **Hide sidebar** gives the keyboard more room. When you select a key, its settings come back, and **Done** hides them again.
+- **Two rows for each key.** Select a key and you see what it does when you **tap** it and when you **hold** it. Click one of the two to change it.
+- **Press the key you want.** The window that opens listens, so you can just press the key or shortcut. You can also search for it, for example with `volume` or `win+l`. Layers and special actions are in the same window.
+- **One button applies your changes.** **Save & apply** appears at the bottom with the number of changes as soon as there is something to save.
+
+### A calmer window
+
+- **Keyboard, mouse and combos have a view each.** Switch between them at the top right of the keyboard. The mouse is larger, and every button has its label right at its place.
+- **On and off in one button.** It shows whether kanata is running, and a click starts or stops it.
+- **Everything else is in the menu** next to it: ready-made changes, finding a key by pressing it, Settings, Advanced and Help. The advanced options no longer have to be turned on.
+- **Problems tell you where they are.** A message above the keyboard has a link to the key.
 
 ### Easier to read
 
-- **Changed keys stand out.** They look like the blue key of the app icon.
-- **Fewer boxes and lines.** The keyboard is the largest thing in the window, with the mouse and key combos below it.
-- **A tidier top bar.** Undo, redo and **Save & apply** are on the left, kanata is in the middle, and Explore, Settings and Help are on the right. The language is now in the bar at the bottom.
-- **Save & apply** is only blue while there is something to save.
+- **Changed keys stand out.** They look like the blue key of the app icon. A dot shows that a key opens a layer, in the colour of that layer.
+- **Larger text on keys**, and symbols for sound and playback. Point at a key to read everything it does.
 - **Small windows work better.** The settings of a key stay in view below the keyboard.
 
 ## 0.2.0

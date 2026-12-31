@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-31T03:52:27Z",
+  "generatedAt": "2026-12-31T04:49:24Z",
   "title": "Design System: Kanata Studio",
   "extensions": {
     "colorMeta": {
@@ -303,35 +303,16 @@
           "oklch(85% 0.095 262)",
           "oklch(95% 0.038 262)"
         ]
-      },
-      "key-pressed": {
-        "role": "primary",
-        "displayName": "Pressed Blue",
-        "canonical": "oklch(65.7% 0.182 262)",
-        "tonalRamp": [
-          "oklch(15% 0.082 262)",
-          "oklch(27% 0.127 262)",
-          "oklch(39% 0.164 262)",
-          "oklch(50% 0.182 262)",
-          "oklch(62% 0.182 262)",
-          "oklch(74% 0.155 262)",
-          "oklch(85% 0.091 262)",
-          "oklch(95% 0.036 262)"
-        ]
       }
     },
     "typographyMeta": {
-      "headline": {
-        "displayName": "Headline",
-        "purpose": "The name of the selected key."
-      },
       "dialog-title": {
         "displayName": "Dialog title",
-        "purpose": "Dialogs, the overview pane and the levels in Explore."
+        "purpose": "The name of the selected key and the titles of dialogs."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Sections of the window or of a dialog."
+        "purpose": "Sections of a dialog."
       },
       "body": {
         "displayName": "Body",
@@ -339,7 +320,7 @@
       },
       "small": {
         "displayName": "Small",
-        "purpose": "Examples, hints and the status bar."
+        "purpose": "Examples and the old name on a mouse button."
       },
       "code": {
         "displayName": "Code",
@@ -350,24 +331,24 @@
       {
         "name": "lift",
         "value": "0 0.75rem 2.5rem -0.75rem rgb(12 16 34 / 0.45), 0 0.125rem 0.375rem rgb(12 16 34 / 0.12)",
-        "purpose": "Dialogs, messages and the tour."
+        "purpose": "Dialogs, messages, the menu, the tour and the bar for unsaved changes."
       },
       {
         "name": "dock",
         "value": "0 -0.75rem 2rem -1rem rgb(12 16 34 / 0.45)",
-        "purpose": "Key settings docked at the bottom of a narrow window."
+        "purpose": "The panel as a sheet at the bottom of a narrow window."
       }
     ],
     "motion": [
       {
         "name": "pane",
         "value": "180ms cubic-bezier(0.2, 0.8, 0.2, 1)",
-        "purpose": "The settings pane slides in."
+        "purpose": "The panel slides in."
       },
       {
         "name": "message",
         "value": "160ms ease-out",
-        "purpose": "A message rises."
+        "purpose": "A message or the bar for unsaved changes rises."
       },
       {
         "name": "key-press",
@@ -382,20 +363,12 @@
     ],
     "breakpoints": [
       {
-        "name": "icons-only",
-        "value": "48rem"
+        "name": "narrow-edge",
+        "value": "40rem"
       },
       {
-        "name": "dock-two-columns",
-        "value": "52rem"
-      },
-      {
-        "name": "top-bar-columns",
-        "value": "56rem"
-      },
-      {
-        "name": "pane-at-side",
-        "value": "66rem"
+        "name": "panel-at-side",
+        "value": "79.5rem"
       }
     ]
   },
@@ -421,7 +394,7 @@
       "kind": "button",
       "refersTo": "button-on",
       "description": "A choice that is switched on.",
-      "html": "<button class=\"ds-btn-on\" aria-pressed=\"true\">Tap or hold</button>",
+      "html": "<button class=\"ds-btn-on\" aria-pressed=\"true\">Keyboard</button>",
       "css": ".ds-btn-on{display:inline-flex;min-height:2.25rem;align-items:center;justify-content:center;gap:.375rem;border:0;border-radius:.375rem;padding:.375rem .75rem;font:500 .875rem var(--font-sans);color:var(--fg);cursor:pointer;transition:background-color 120ms ease;background:var(--ink);color:var(--ink-fg)} .ds-btn-on:hover{background:var(--ink)} .ds-btn-on:active{background:var(--ink)} .ds-btn-on:focus-visible{outline:2px solid var(--ink);outline-offset:2px} .ds-btn-on:disabled{opacity:.5;cursor:default}"
     },
     {
@@ -464,22 +437,22 @@
       "css": ".ds-cap-changed{display:inline-flex;min-width:2.25rem;min-height:2.25rem;box-sizing:border-box;align-items:center;justify-content:center;border:2px solid var(--key-side);border-bottom-width:5px;border-radius:.5rem;padding:0 .625rem;background:var(--key-top);color:var(--key-label);font:600 .875rem var(--font-sans);border-color:var(--key-changed-side);background:var(--key-changed);color:var(--key-changed-label)}"
     },
     {
-      "name": "Slot",
+      "name": "Rows of a key",
       "kind": "custom",
-      "refersTo": "slot",
-      "description": "What a key should do: the value as a key, chosen by pressing one or from a list.",
-      "html": "<div class=\"ds-slot\"><div class=\"ds-slot-row\"><span>When tapped</span><span class=\"ds-slot-cap\">Esc</span></div><div class=\"ds-slot-actions\"><button class=\"ds-slot-btn\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 2.5h8A1.5 1.5 0 0 1 13.5 4v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 12V4A1.5 1.5 0 0 1 4 2.5zM2.6 10.7h10.8\"/></svg>Press a key</button><button class=\"ds-slot-btn\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 4h7.5M6 8h7.5M6 12h7.5M3 4v.1M3 8v.1M3 12v.1\"/></svg>Choose from a list</button></div></div>",
-      "css": ".ds-slot{display:grid;gap:.75rem;border-radius:.5rem;padding:.75rem;background:var(--panel-2);color:var(--fg);font:500 .875rem var(--font-sans)} .ds-slot-row{display:flex;align-items:center;justify-content:space-between;gap:1rem} .ds-slot-actions{display:flex;flex-wrap:wrap;gap:.375rem} .ds-slot-cap{display:inline-flex;min-width:2.25rem;min-height:2.25rem;box-sizing:border-box;align-items:center;justify-content:center;border:2px solid var(--key-side);border-bottom-width:5px;border-radius:.5rem;padding:0 .625rem;background:var(--key-top);color:var(--key-label);font:600 .875rem var(--font-sans);border-color:var(--key-changed-side);background:var(--key-changed);color:var(--key-changed-label)} .ds-slot-btn{display:inline-flex;min-height:2.25rem;align-items:center;justify-content:center;gap:.375rem;border:0;border-radius:.375rem;padding:.375rem .75rem;font:500 .875rem var(--font-sans);color:var(--fg);cursor:pointer;transition:background-color 120ms ease;background:var(--fill)} .ds-slot-btn:hover{background:var(--fill-hover)} .ds-slot-btn:active{background:var(--fill-hover)} .ds-slot-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px} .ds-slot-btn:disabled{opacity:.5;cursor:default}"
+      "refersTo": "value",
+      "description": "What a key does: a name and one button that shows the value as a key. Dashed while there is none.",
+      "html": "<div class=\"ds-rows\"><span>Tap</span><button class=\"ds-value\">Esc</button><span>Hold</span><button class=\"ds-value ds-value-empty\">Nothing</button></div>",
+      "css": ".ds-rows{display:grid;grid-template-columns:minmax(4.5rem,auto) minmax(0,1fr);align-items:center;gap:.5rem;width:16rem;color:var(--fg);font:500 .875rem var(--font-sans)} .ds-value{display:inline-flex;min-width:2.25rem;min-height:2.25rem;box-sizing:border-box;align-items:center;justify-content:center;border:2px solid var(--key-side);border-bottom-width:5px;border-radius:.5rem;padding:0 .625rem;background:var(--key-top);color:var(--key-label);font:600 .875rem var(--font-sans);border-color:var(--key-changed-side);background:var(--key-changed);color:var(--key-changed-label);width:100%;min-height:2.5rem;cursor:pointer} .ds-value:hover,.ds-value:active{background:color-mix(in oklab,var(--key-changed) 82%,white)} .ds-value:focus-visible{outline:2px solid var(--ink);outline-offset:2px} .ds-value-empty{border:2px dashed var(--key-transparent);background:none;color:var(--muted);font-weight:500} .ds-value-empty:hover,.ds-value-empty:active{background:var(--fill)}"
     }
   ],
   "narrative": {
     "northStar": "The Blue Key",
-    "overview": "The app icon shows one blue key. In the app, every key the user changed looks like it, so the picture of the keyboard answers \"what did I change?\" at a glance. Everything else steps back: the window is a quiet, blue-tinted ground with the keyboard as the one large object on it.\n\nThe craft bar is Windows 11 Settings and PowerToys. Controls are flat fills in familiar places, a setting has its name on the left and its value on the right, and the settings of a key open in a pane at the side. The app does not look for attention. The only things with depth are keys, because keys have depth.\n\nWhat was turned down on purpose: a pale tint for changed keys, an outline around every group, and one blue for four different meanings.",
+    "overview": "The app icon shows one blue key. In the app, every key the user changed looks like it, so the picture of the keyboard answers \"what did I change?\" at a glance. Everything else steps back, and most of it is not there until it is needed: at rest, the window is a keyboard, its layers and two buttons.\n\nThe craft bar is Windows 11 Settings and PowerToys: flat fills in familiar places, a name on the left and its value on the right. The only things with depth are keys, because keys have depth.",
     "keyCharacteristics": [
-      "One large object, the keyboard. Mouse and key combos sit below it without boxes.",
+      "One view at a time: the keyboard, the mouse or the key combos.",
+      "Silence means everything is fine. Only problems and unsaved changes are mentioned.",
+      "One place for each thing. There are no two ways to do the same step in the same window.",
       "Three colours with a fixed meaning: changed, selected, action.",
-      "Keys are drawn with a face and a body, everywhere they appear.",
-      "Groups come from space and fill, not from outlines.",
       "Light and dark themes with the same roles, plus Windows contrast themes."
     ],
     "rules": [
@@ -490,7 +463,7 @@
       },
       {
         "name": "The One Solid Button Rule",
-        "body": "Each area (top bar, notice, pane, dialog) has at most one solid blue button, and only while that step is what comes next. **Save & apply** is solid only while something is unsaved, **Press a key** only while its slot is empty.",
+        "body": "Each area (top bar, message, bar for unsaved changes, dialog) has at most one solid blue button, and only while that step is what comes next: **Set up kanata** while there is none, **Save & apply** while something is unsaved.",
         "section": "colors"
       },
       {
@@ -499,30 +472,35 @@
         "section": "typography"
       },
       {
+        "name": "The Eleven Pixel Rule",
+        "body": "Text on the drawn keys grows with the keyboard, but never gets smaller than 11 pixels at 100 % zoom. `captext.ts` measures names with the real widths of the font. A name that does not fit breaks into two lines, then gets smaller, then is cut with \"…\". The whole text is always in the tooltip and the accessible name.",
+        "section": "typography"
+      },
+      {
         "name": "The Keys Have Depth Rule",
-        "body": "The thicker lower edge belongs to keys. A button, a card or a tab never gets one, or it looks like something you can remap.",
+        "body": "The thicker lower edge belongs to keys, and to values that are set to one. A button, a card or a tab never gets one.",
         "section": "elevation"
       }
     ],
     "dos": [
+      "Do ask what can go before adding a control to the main window. It belongs in the panel, the picker or the menu.",
       "Do draw every changed thing in Icon Blue (`key-changed`), and nothing else.",
-      "Do use the classes in `src/app.css` (`.btn`, `.btn-on`, `.btn-primary`, `.btn-quiet`, `.btn-icon`, `.field`, `.choice`, `.cap`) before writing new styles.",
-      "Do use tokens in components, never raw colours, and add a new pair of colours to `src/lib/contrast.test.ts`.",
+      "Do use the classes and tokens in `src/app.css` before writing new styles, and add a new pair of colours to `src/lib/contrast.test.ts`.",
       "Do check a new view in both themes, at 150 % text, in a 960 × 600 window and in all four languages.",
-      "Do give colour a companion: a word, an icon or a shape."
+      "Do give colour a companion: a word, an icon, a shape or a tooltip."
     ],
     "donts": [
+      "Don't give a cue on a key a second meaning, or a meaning a second cue.",
+      "Don't say that everything is fine, and don't repeat in a sentence what a value already shows.",
       "Don't put an outline around a group. Use space, or Fill.",
       "Don't give anything but keys a thick lower edge.",
-      "Don't use a second solid blue button in the same area.",
       "Don't use characters such as ▸ or ✓ as icons. Add the icon to `Icon.svelte`.",
-      "Don't start listening for keys without a click, and don't let Escape cancel it.",
-      "Don't place the most important button in the corner of the window."
+      "Don't let anything lie on top of the keyboard or the panel, except dialogs and short messages."
     ]
   },
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "42d760b269f8ba1c41958a8e61c60be81cf428f2925a99b44a0b792d85f0530c"
+    "digest": "b03f5ae944aa0e85c8a97b82c4134c3b823e03b3cfad2d7f92828c64d5839529"
   }
 }

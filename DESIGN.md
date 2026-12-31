@@ -22,12 +22,7 @@ colors:
   key-label: "oklch(25.5% 0.027 272)"
   key-changed: "oklch(74.5% 0.131 261)"
   key-changed-body: "oklch(62% 0.19 262)"
-  key-pressed: "oklch(65.7% 0.182 262)"
 typography:
-  headline:
-    fontFamily: "'Atkinson Hyperlegible Next Variable', 'Microsoft YaHei UI', 'PingFang SC', 'Noto Sans CJK SC', 'Segoe UI', system-ui, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 600
   dialog-title:
     fontFamily: "'Atkinson Hyperlegible Next Variable', 'Microsoft YaHei UI', 'PingFang SC', 'Noto Sans CJK SC', 'Segoe UI', system-ui, sans-serif"
     fontSize: "1.125rem"
@@ -54,10 +49,9 @@ rounded:
   dialog: "0.75rem"
   pane: "0.875rem"
 spacing:
-  tight: "0.375rem"
-  row: "0.75rem"
-  window: "1.25rem"
-  section: "1.75rem"
+  tight: "0.5rem"
+  group: "1rem"
+  edge: "1.5rem"
 components:
   button:
     textColor: "{colors.text}"
@@ -99,10 +93,12 @@ components:
     rounded: "{rounded.slot}"
     padding: "0 0.625rem"
     height: "2.25rem"
-  slot:
-    backgroundColor: "{colors.panel-2}"
+  value:
+    backgroundColor: "{colors.key-changed}"
+    textColor: "{colors.key-label}"
     rounded: "{rounded.slot}"
-    padding: "0.75rem"
+    padding: "0 0.625rem"
+    height: "2.5rem"
 ---
 
 # Design System: Kanata Studio
@@ -111,18 +107,16 @@ components:
 
 **Creative North Star: "The Blue Key"**
 
-The app icon shows one blue key. In the app, every key the user changed looks like it, so the picture of the keyboard answers "what did I change?" at a glance. Everything else steps back: the window is a quiet, blue-tinted ground with the keyboard as the one large object on it.
+The app icon shows one blue key. In the app, every key the user changed looks like it, so the picture of the keyboard answers "what did I change?" at a glance. Everything else steps back, and most of it is not there until it is needed: at rest, the window is a keyboard, its layers and two buttons.
 
-The craft bar is Windows 11 Settings and PowerToys. Controls are flat fills in familiar places, a setting has its name on the left and its value on the right, and the settings of a key open in a pane at the side. The app does not look for attention. The only things with depth are keys, because keys have depth.
-
-What was turned down on purpose: a pale tint for changed keys, an outline around every group, and one blue for four different meanings.
+The craft bar is Windows 11 Settings and PowerToys: flat fills in familiar places, a name on the left and its value on the right. The only things with depth are keys, because keys have depth.
 
 **Key Characteristics:**
 
-- One large object, the keyboard. Mouse and key combos sit below it without boxes.
+- One view at a time: the keyboard, the mouse or the key combos.
+- Silence means everything is fine. Only problems and unsaved changes are mentioned.
+- One place for each thing. There are no two ways to do the same step in the same window.
 - Three colours with a fixed meaning: changed, selected, action.
-- Keys are drawn with a face and a body, everywhere they appear.
-- Groups come from space and fill, not from outlines.
 - Light and dark themes with the same roles, plus Windows contrast themes.
 
 ## Colors
@@ -131,34 +125,33 @@ Navy and two blues from the app icon, on greys that lean slightly towards the sa
 
 ### Primary
 
-- **Icon Blue** (`key-changed`, oklch(74.5% 0.131 261), the same in both themes): something the user changed. The face of a changed key, a changed mouse button, the result of a combo.
-- **Icon Blue, body** (`key-changed-body`, oklch(62% 0.19 262)): the body around a changed key. A key that opens a layer uses the colour of that layer instead.
-- **Pressed Blue** (`key-pressed`, oklch(65.7% 0.182 262)): a key that is held down right now. It is also drawn pushed down.
+- **Icon Blue** (`key-changed`, the same in both themes): something the user changed. The face of a changed key or mouse button, the result of a combo, the number of changes in the view switch.
+- **Icon Blue, body** (`key-changed-body`): the body around a changed key.
 
 ### Secondary
 
-- **Ink** (`ink`, oklch(25.5% 0.027 272); dark: oklch(96% 0.008 265)): what is selected or switched on. The ring around the selected key, the chosen kind of action, the current layer, focus outlines.
+- **Ink** (`ink`; dark: oklch(96% 0.008 265)): what is selected or switched on. The ring around the selected key, the current view and tab, focus outlines.
 
 ### Tertiary
 
-- **Action Blue** (`accent`, oklch(50% 0.2 262); dark: oklch(53% 0.2 262)): the one button that moves things forward. Links use a slightly darker version (`link`; dark: oklch(78% 0.11 261)).
+- **Action Blue** (`accent`; dark: oklch(53% 0.2 262)): the one button that moves things forward. Links use a slightly darker version (`link`; dark: oklch(78% 0.11 261)).
 
 ### Neutral
 
-- **Ground** (`ground`; dark: oklch(19.5% 0.02 268)): the window, with the top bar and the status bar on it.
-- **Pane** (`panel`; dark: oklch(24.5% 0.024 268)): the settings pane, dialogs and the current layer tab.
-- **Inset** (`panel-2`; dark: oklch(29.5% 0.026 268)): a slot in the pane, the footer of a dialog.
+- **Ground** (`ground`; dark: oklch(19.5% 0.02 268)): the window with its top bar.
+- **Pane** (`panel`; dark: oklch(24.5% 0.024 268)): the panel, dialogs, the bar for unsaved changes and the current layer tab.
+- **Inset** (`panel-2`; dark: oklch(29.5% 0.026 268)): an area inside a pane, the footer of a dialog.
 - **Case** (`case`; dark: oklch(14.5% 0.018 268)): the body of the keyboard and the mouse behind the keys.
 - **Text** and **Muted text** (`text`, `muted`; dark: oklch(95% 0.008 265), oklch(77% 0.02 266)).
-- **Fill** (`--fill`): a dark blue at 9 % over whatever is below, 16 % when pointed at. It works on the ground, the pane and a slot alike, so there is only one grey button.
+- **Fill** (`--fill`): a dark blue at 9 % over whatever is below, 16 % when pointed at, so there is only one grey button.
 
-Green (`ok`) and red (`error`) only report a state and always come with an icon or a word. Layers have colours from the Okabe–Ito palette, always next to their name.
+Green (`ok`) and red (`error`) only report a state and always come with an icon, a word or an accessible name. Layers have colours from the Okabe–Ito palette, shown as a dot.
 
 ### Named Rules
 
 **The Three Jobs Rule.** Icon blue means changed, ink means selected, action blue means "this does something". No other element may use them. If a new element needs one of the three colours to look good, it needs a different idea.
 
-**The One Solid Button Rule.** Each area (top bar, notice, pane, dialog) has at most one solid blue button, and only while that step is what comes next. **Save & apply** is solid only while something is unsaved, **Press a key** only while its slot is empty.
+**The One Solid Button Rule.** Each area (top bar, message, bar for unsaved changes, dialog) has at most one solid blue button, and only while that step is what comes next: **Set up kanata** while there is none, **Save & apply** while something is unsaved.
 
 ## Typography
 
@@ -169,30 +162,32 @@ The font keeps `I l 1` and `O 0` apart, which matters in an app about the names 
 
 ### Hierarchy
 
-- **Headline** (600, 1.25rem): the name of the selected key.
-- **Dialog title** (600, 1.125rem): the title of a dialog or of the overview pane, and the levels in Explore.
-- **Title** (600, 1rem): Mouse, Key combos, sections of a dialog.
+- **Dialog title** (600, 1.125rem): the name of the selected key, the title of a dialog.
+- **Title** (600, 1rem): sections of a dialog.
 - **Body** (400, 0.875rem): texts and controls. Labels use 500, names in a list 600.
-- **Small** (400, 0.8125rem): examples, hints and the status bar. Nothing in the interface is smaller, because Chinese characters need this size.
-
-Names on the drawn keys follow their own scale, because they grow with the keyboard: letters and signs are larger (18), words are one step smaller (13.5), the old name in the corner of a changed key and the hold action are smaller again (10 to 11.5), measured on a grid of 54 per key. A long name first breaks into two lines and only then gets smaller.
+- **Small** (400, 0.8125rem): examples and the old name on a mouse button. Nothing outside the drawn keys is smaller, because Chinese characters need this size.
 
 ### Named Rules
 
 **The Text Size Rule.** All sizes are in rem, because the user can enlarge text to 150 %. A pixel size for text or for a control that holds text is a bug.
 
+**The Eleven Pixel Rule.** Text on the drawn keys grows with the keyboard, but never gets smaller than 11 pixels at 100 % zoom. `captext.ts` measures names with the real widths of the font. A name that does not fit breaks into two lines, then gets smaller, then is cut with "…". The whole text is always in the tooltip and the accessible name.
+
 ## Layout
 
-The window is a column: top bar, optional notice, workspace, status bar. The side margin is 1.25rem.
+The window is a column: top bar, workspace and, only while something is unsaved, a bar at the bottom.
 
-- **Top bar:** the user's own work on the left (undo, redo, **Save & apply**), kanata in the middle (state, Start or Stop), and quiet ways to other windows on the right (Explore, Settings, Help). Important buttons never sit in the far corner.
-- **Workspace:** layer tabs, one line of explanation, the keyboard, a legend, then mouse and combos next to each other. The keyboard grows with the window up to a largest key size and always leaves room for its legend.
-- **Pane:** 23.5rem at the right from 66rem of window width. Below that, the settings of a key dock at the bottom, at most about half of the height, while the keyboard scrolls behind them.
-- **Status bar:** problems, saved or not, advanced options, language.
+- **Top bar:** the logo and name on the left, the kanata button and the menu on the right. At rest these are the only two controls, and nothing gets added. New ways to other windows go into the menu.
+- **Layer row:** the layers on the left, the switch for keyboard, mouse and combos on the right. Combos work on every layer, so that view has no layers.
+- **Messages** come between the layer row and the picture, with a link to what has to be changed.
+- **Panel:** closed until something is selected. From 79.5rem of window width it is a card of 18rem beside the picture. Below that it is a sheet at the bottom with at most 45 % of the height, and the selected key is scrolled into view above it.
+- **Unsaved changes:** the bar has a row of its own at the bottom center, so it never covers the keyboard or the panel.
 
-Layout reacts to the size of its container (`@container`), in rem, so enlarged text and a narrow window lead to the same arrangement. The top bar keeps its words down to 48rem and then shows only the icons. The smallest window is 960 × 600.
+### Named Rules
 
-Spacing is tight inside a group (0.375rem between buttons, 0.75rem between a name and its controls) and wide between groups (1.25rem to 1.75rem).
+**The Two Edges Rule.** Everything in the window shares one left and one right edge (`.frame` in `App.svelte`), 1.5rem from the window, or 1rem in a narrow one. The logo, the layers and the picture start on the left edge. The menu and the panel, or the picture while the panel is closed, end on the right one. The top of the panel is the top of the layer row.
+
+Spaces between things are multiples of 0.5rem: 0.5rem inside a group, 1rem between groups, 1.5rem beside the panel. Layout reacts to the size of its container (`@container`) in rem, so enlarged text and a narrow window lead to the same arrangement. The smallest window is 960 × 600.
 
 ## Elevation & Depth
 
@@ -200,83 +195,88 @@ Flat, with tones for layers: the case is darker than the ground, the pane is lig
 
 ### Shadow Vocabulary
 
-- **Lift** (`--lift`: `0 0.75rem 2.5rem -0.75rem rgb(12 16 34 / 0.45), 0 0.125rem 0.375rem rgb(12 16 34 / 0.12)`): dialogs, messages and the tour.
-- **Dock** (`0 -0.75rem 2rem -1rem rgb(12 16 34 / 0.45)`): the key settings when they are docked at the bottom.
+- **Lift** (`--lift`: `0 0.75rem 2.5rem -0.75rem rgb(12 16 34 / 0.45), 0 0.125rem 0.375rem rgb(12 16 34 / 0.12)`): dialogs, messages, the menu, the tour and the bar for unsaved changes.
+- **Dock** (`0 -0.75rem 2rem -1rem rgb(12 16 34 / 0.45)`): the panel when it is a sheet at the bottom.
 
 ### Named Rules
 
-**The Keys Have Depth Rule.** The thicker lower edge belongs to keys. A button, a card or a tab never gets one, or it looks like something you can remap.
+**The Keys Have Depth Rule.** The thicker lower edge belongs to keys, and to values that are set to one. A button, a card or a tab never gets one.
 
 ## Shapes
 
-Corners grow with the object: controls 0.375rem, slots and caps 0.5rem, dialogs 0.75rem, the pane and the case of the keyboard 0.875rem. The pane is only rounded at the corner that faces the window.
+Corners grow with the object: controls 0.375rem, caps 0.5rem, dialogs 0.75rem, the panel and the case of the keyboard 0.875rem.
 
-Outlines mean focus or selection. Thin lines (1px, `border`) separate rows of a list and the status bar. A dashed line means "nothing here yet" or "same as on the layer below".
+Outlines mean focus or selection. A dashed line means "nothing here yet" or "same as on the first layer".
 
-Icons are one set in `Icon.svelte`: 16 × 16, a line of 1.5 with round ends. The same thing always has the same icon, so the stack that marks **Open a layer** is also drawn on a key that opens one.
+Icons are one set in `Icon.svelte`: 16 × 16, a line of 1.5 with round ends. The same thing always has the same icon.
 
 ## Components
 
 ### Buttons
 
-Flat and quiet, 2.25rem high, with a semibold label only on the solid one.
+Flat and quiet, 2.25rem high, 0.375rem corners, with a semibold label only on the solid one.
 
-- **Shape:** gently rounded (0.375rem), padding 0.375rem × 0.75rem, icon and label 0.375rem apart.
-- **Normal** (`.btn`): Fill, darker when pointed at.
-- **Primary** (`.btn-primary`): Action Blue with white text, 12 % darker when pointed at.
-- **On** (`.btn-on`): Ink. A choice that is switched on, always together with `aria-pressed`, `aria-selected` or `aria-current`.
+- **Normal** (`.btn`): Fill. **Primary** (`.btn-primary`): Action Blue with white text. **On** (`.btn-on`): Ink, always together with `aria-pressed`, `aria-selected` or `aria-current`.
 - **Quiet** (`.btn-quiet`) and **icon** (`.btn-icon`): no fill until pointed at. An icon button has its name in `aria-label` and `title`.
 - **Focus:** a 2px ink outline, 2px away. **Disabled:** half opacity.
 
+The **kanata button** says what is the case, **On** with a green dot, **Off** or **Set up kanata**, and a click changes it.
+
 ### Keys
 
-The signature of the app. `Keycap.svelte` draws them in the picture, `.cap` anywhere else.
+The signature of the app. `Keycap.svelte` draws them in the picture, `KeyButton.svelte` beside it, `.cap` anywhere else. Each cue has one meaning:
 
-- **Normal:** white face, grey-blue body, thicker at the bottom. In the dark theme the face is grey.
-- **Changed:** Icon Blue face with dark text and the old name in the corner, so the cue does not depend on colour.
-- **Selected:** an ink ring around the key. **Focus:** the same ring, dashed.
-- **Pressed:** Pressed Blue, moved down into its body.
-- **Empty** (`.cap-empty`): a dashed outline with **Choose…**
+| Cue | Meaning |
+| --- | --- |
+| Icon Blue face | changed |
+| Ink ring around the key | selected; dashed: focus |
+| The key moves down | held down right now |
+| Dot in the colour of a layer | opens that layer |
+| Dashed outline | same as on the first layer |
 
-### Slot
+- **Text:** a changed key has its old name small in the top left corner and the new action in the center. If a tap still does what is printed on the key, only that name is shown, in the center.
+- **Hold:** the dot of the layer or a short name, such as **Ctrl**, in the bottom right corner. There are never more than two lines.
+- **Icons** stand for mute, volume and playback.
 
-What a key should do (`PressField.svelte`). An inset area with its name on the left, the value as a key on the right, and two buttons below: **Press a key** and **Choose from a list**. While it listens, held keys appear as caps, and the first button turns into **Cancel**. Escape is a key like any other here, so it never cancels. The slot to fill in next has the solid button.
+### Panel
 
-### Layer tabs
+The name of the key and an X. Then one row per use: **Tap** and **Hold**, or **One tap**, **Two taps** and **Three taps**. A row is a name and one button, drawn as a key, that shows the value. A dashed **Nothing** is an empty row. **Reset key** is only there when the key is changed. There is no button to confirm, because **Save & apply** is the only one that applies anything.
 
-Current layer: Pane background, semibold name and a 3px line below in the colour of the layer. The others are only text with a coloured dot.
+### Picker
+
+One dialog for everything a value can be, with the tabs **Key**, **Layer** and **Special**. The Key tab listens for a key press while its box has the focus, and has a searchable list that starts with Ctrl, Shift, Alt and Win. Choosing closes it. Values inside a special action open a second level with a way back.
+
+### Layer tabs and view switch
+
+Current layer: Pane background, semibold name, a 3px line below in the colour of the layer and a menu for the layer. The layer that kanata uses right now has a green dot. The view switch is a group of buttons on one fill, with the current one in Ink and the number of changes on the others.
 
 ### Inputs
 
-`.field`: Pane background, 1px `border-strong`, 0.375rem corners, 2.25rem high. Focus is the same ink outline as everywhere.
-
-### Lists of offers
-
-Ready-made changes and Explore are rows: name, one line of explanation, button at the right, thin line below. No cards.
+`.field`: Pane background, 1px `border-strong`, 0.375rem corners, 2.25rem high.
 
 ### Dialogs
 
-Pane background, 0.75rem corners, Lift, at most 94 % of the window height. The title and the buttons stay while the content scrolls. Buttons sit at the bottom right on an inset strip.
+Pane background, 0.75rem corners, Lift, at most 94 % of the window height. The title and the buttons stay while the content scrolls. Offers inside, such as ready-made changes, are rows with a thin line below, not cards.
 
 ### Motion
 
-Short and only where something moves: the pane and the docked settings slide in over 180ms, a message rises in 160ms, a key goes down in 70ms, hover takes 90ms to 120ms. Everything stops with "reduce motion".
+Short and only where something moves: the panel slides in over 180ms, the bar and a message rise in 160ms, a key goes down in 70ms, hover takes 90ms to 120ms. Everything stops with "reduce motion".
 
 ## Do's and Don'ts
 
 ### Do:
 
+- **Do** ask what can go before adding a control to the main window. It belongs in the panel, the picker or the menu.
 - **Do** draw every changed thing in Icon Blue (`key-changed`), and nothing else.
-- **Do** use the classes in `src/app.css` (`.btn`, `.btn-on`, `.btn-primary`, `.btn-quiet`, `.btn-icon`, `.field`, `.choice`, `.cap`) before writing new styles.
-- **Do** use tokens in components, never raw colours, and add a new pair of colours to `src/lib/contrast.test.ts`.
+- **Do** use the classes and tokens in `src/app.css` before writing new styles, and add a new pair of colours to `src/lib/contrast.test.ts`.
 - **Do** check a new view in both themes, at 150 % text, in a 960 × 600 window and in all four languages.
-- **Do** give colour a companion: a word, an icon or a shape.
+- **Do** give colour a companion: a word, an icon, a shape or a tooltip.
 
 ### Don't:
 
+- **Don't** give a cue on a key a second meaning, or a meaning a second cue.
+- **Don't** say that everything is fine, and don't repeat in a sentence what a value already shows.
 - **Don't** put an outline around a group. Use space, or Fill.
 - **Don't** give anything but keys a thick lower edge.
-- **Don't** use a second solid blue button in the same area.
 - **Don't** use characters such as ▸ or ✓ as icons. Add the icon to `Icon.svelte`.
-- **Don't** start listening for keys without a click, and don't let Escape cancel it.
-- **Don't** place the most important button in the corner of the window.
+- **Don't** let anything lie on top of the keyboard or the panel, except dialogs and short messages.
