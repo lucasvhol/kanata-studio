@@ -5,6 +5,9 @@
   import { t } from '../i18n/index.svelte';
   import { studio } from '../state.svelte';
 
+  /** Why it cannot be saved now. There is no other way to turn the button off. */
+  let reason = $derived(!studio.native ? t('changes.desktopOnly') : studio.problem ? t('changes.problem') : undefined);
+
   let count = $derived(studio.changes === 1 ? t('changes.one') : t('changes.count', { count: studio.changes }));
 
   async function undo() {
@@ -18,13 +21,17 @@
 <div class="row">
   {#if studio.changes}
     <div class="bar" role="group" aria-label={t('changes.label')} data-tour="changes">
-      <p class="text-sm font-semibold tabular-nums" role="status">{count}</p>
+      <div role="status">
+        <p class="text-sm font-semibold tabular-nums">{count}</p>
+        {#if reason}<p id="why-not" class="text-xs text-muted">{reason}</p>{/if}
+      </div>
       <div class="flex gap-2">
         <button class="btn" disabled={!studio.canUndo} title="Ctrl+Z" onclick={undo}>{t('common.undo')}</button>
         <button
           class="btn-primary"
-          disabled={!studio.native || !!studio.problem}
-          title={studio.native ? 'Ctrl+S' : t('changes.desktopOnly')}
+          disabled={!!reason}
+          title={reason ?? 'Ctrl+S'}
+          aria-describedby={reason && 'why-not'}
           onclick={saveAndApply}>{t('changes.save')}</button
         >
       </div>

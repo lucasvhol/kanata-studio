@@ -27,6 +27,7 @@ export const es: Messages = {
   'changes.count': '{count} cambios sin guardar',
   'changes.label': 'Cambios que aún no se guardaron',
   'changes.desktopOnly': 'Para guardar, usa la aplicación de escritorio',
+  'changes.problem': 'Corrige primero el problema que se muestra arriba',
 
   // ---- kanata status ----
   'runner.stopped': 'Detenido',

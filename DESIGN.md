@@ -115,7 +115,7 @@ The craft bar is Windows 11 Settings and PowerToys: flat fills in familiar place
 **Key Characteristics:**
 
 - One view at a time: the keyboard, the mouse or the key combos.
-- Silence means everything is fine. Only problems and unsaved changes are mentioned.
+- Silence means everything is fine. Only problems and unsaved changes are mentioned. If something cannot be saved, the reason is next to **Save & apply**, not only in its tooltip.
 - One place for each thing. There are no two ways to do the same step in the same window.
 - Three colours with a fixed meaning: changed, selected, action.
 - Light and dark themes with the same roles, plus Windows contrast themes.

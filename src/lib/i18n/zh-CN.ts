@@ -26,6 +26,7 @@ export const zhCN: Messages = {
   'changes.count': '{count} 项更改未保存',
   'changes.label': '尚未保存的更改',
   'changes.desktopOnly': '需要桌面应用才能保存',
+  'changes.problem': '请先解决上方显示的问题',
 
   'runner.stopped': '已停止',
   'runner.offIn': '在 {name} 中已关闭',

@@ -29,6 +29,7 @@ export const en = {
   'changes.count': '{count} changes not saved',
   'changes.label': 'Changes that are not saved yet',
   'changes.desktopOnly': 'Saving needs the desktop app',
+  'changes.problem': 'Fix the problem shown above first',
 
   // ---- kanata status ----
   'runner.stopped': 'Stopped',

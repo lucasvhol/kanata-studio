@@ -20,6 +20,15 @@ export const WINDOWS = [
   { width: 1280, height: 800 },
 ] as const;
 
+/** Lets the browser version save like the desktop app. Call it before `open`. */
+export const asDesktop = (page: Page) =>
+  page.route('**/src/lib/preview.ts*', async (route) => {
+    const response = await route.fetch();
+    const text = await response.text();
+    if (!text.includes('native: false')) throw new Error('preview.ts looks different');
+    await route.fulfill({ response, body: text.replace('native: false', 'native: true') });
+  });
+
 /** Opens the app after the setup, with `window.app` within reach. */
 export async function open(page: Page, lang: Locale = 'en') {
   await page.addInitScript((lang) => {

@@ -27,6 +27,7 @@ export const ptBR: Messages = {
   'changes.count': '{count} mudanças não salvas',
   'changes.label': 'Mudanças que ainda não foram salvas',
   'changes.desktopOnly': 'Para salvar, use o aplicativo para computador',
+  'changes.problem': 'Primeiro corrija o problema mostrado acima',
 
   // ---- kanata status ----
   'runner.stopped': 'Parado',

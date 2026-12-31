@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { open } from './app';
 
 const bar = (page: Page) => page.locator('.bar');
-const count = (page: Page) => page.locator('.bar [role="status"]');
+const count = (page: Page) => page.locator('.bar [role="status"] > :first-child');
 
 /** Opens a value of the selected key and chooses something from the list. */
 async function choose(page: Page, slot: 'tap' | 'hold', name: string) {
