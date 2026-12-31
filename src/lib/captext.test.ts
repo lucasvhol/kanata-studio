@@ -70,6 +70,14 @@ describe('layoutCap', () => {
     expect(layoutCap({ face: face(1, 50), ...two, corner: 'dot' })).toMatchObject({ main: [{ text: 'Num…' }], dot: {} });
   });
 
+  it('has room for the sign of a problem on every key', () => {
+    for (const height of [54, 57]) {
+      const { main, old, sign } = layoutCap({ face: face(1, height), main: { texts: ['PgDn'], max: 14.9 }, old: 'F12', sign: true, ...tight });
+      expect([main[0]?.text, old?.text]).toEqual(['PgDn', 'F12']);
+      expect((sign!.r * 2) / tight.pixel).toBeGreaterThan(10);
+    }
+  });
+
   it('makes an icon smaller, too', () => {
     expect(layoutCap({ face: face(1), main: { icon: 20 }, ...tight }).icon?.size).toBe(20);
     expect(layoutCap({ face: face(1), main: { icon: 20 }, old: 'F7', ...tight }).icon?.size).toBeLessThan(20);

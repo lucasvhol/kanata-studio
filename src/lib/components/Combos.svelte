@@ -10,6 +10,7 @@
   let { onselect }: { onselect: (index: number, byKeyboard: boolean) => void } = $props();
 
   let combos = $derived(studio.project?.combos ?? []);
+  let wrong = $derived(studio.problemAt?.kind === 'combo' ? studio.problemAt.index : null);
 </script>
 
 <section class="combos" aria-labelledby="combos-title">
@@ -17,11 +18,16 @@
   {#if combos.length}
     <ul class="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-2">
       {#each combos as c, i (i)}
+        {@const does = actionPhrase(c.action, studio.project ?? undefined)}
         <li>
           <button class="combo" aria-pressed={ui.comboOpen === i} data-combo={i} onclick={(e) => onselect(i, e.detail === 0)}>
             {#each c.keys as k, n (k)}{#if n}<span class="text-muted">{' + '}</span>{/if}<span class="cap">{keyLabel(k)}</span>{/each}
             <Icon name="to" class="text-muted" />
-            <span class="cap cap-changed">{actionPhrase(c.action, studio.project ?? undefined)}</span>
+            {#if i === wrong}
+              <span class="cap cap-problem"><Icon name="problem" /><span aria-hidden="true">{does}</span><span class="sr-only">{t('problem.here', { action: does })}</span></span>
+            {:else}
+              <span class="cap cap-changed">{does}</span>
+            {/if}
           </button>
         </li>
       {/each}

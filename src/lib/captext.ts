@@ -30,10 +30,10 @@ const heights = (table: Record<number, string>) =>
 
 /** How far characters reach up and down from the baseline, in em. Capitals and digits are not listed. */
 const UP = heights({
-  15: '.,…_', 51: 'acegmnopqrsuvwxyz:;<>+-−=~×→←⇥·●¡¿ç', 62: 't', 72: 'bdfhklíáéóúâêôãõñü()[]{}/\\⇧⊞%', 74: 'ij✕⟳', 78: '$▶',
+  15: '.,…_', 51: 'acegmnopqrsuvwxyz:;<>+-−=~×⇥·¡¿ç', 54: '●', 59: '→←', 62: 't', 72: '`´¨bdfhklíáéóúâêôãõñü()[]{}/\\⇧⊞%', 74: 'ij✕⟳', 78: '$▶',
   81: '↑↓', 88: '|ÁÉÍÓÚÂÊÔÃÕÑ',
 });
-const DOWN = heights({ 5: 'Q⇧↑↓✕⟳', 8: '▶', 11: '/\\_$@⊞', 15: ',;', 17: 'jpqy()[]{}|', 18: 'çÇ¿¡', 20: 'g' });
+const DOWN = heights({ 5: 'Q⇧↑↓✕⟳', 8: '▶', 11: '/\\_$@⊞', 15: ',;', 17: 'jpqy()[]{}|§', 18: 'çÇ¿¡', 20: 'g' });
 
 /** How far the text reaches up and down from its baseline, in em. */
 export function reach(text: string): { up: number; down: number } {
@@ -116,6 +116,8 @@ export interface CapWanted {
   old?: string | undefined;
   /** Bottom right: the same in several ways, longest first, or the dot of a layer. */
   corner?: readonly string[] | 'dot' | undefined;
+  /** Top right: the sign of a problem. */
+  sign?: boolean | undefined;
   /** Size of the text in the corners. */
   small: number;
   smallest: number;
@@ -123,12 +125,19 @@ export interface CapWanted {
   pixel: number;
 }
 
+interface Round {
+  x: number;
+  y: number;
+  r: number;
+}
+
 export interface CapLayout {
   main: Placed[];
   icon?: { x: number; y: number; size: number };
   old?: Placed;
   corner?: Placed;
-  dot?: { x: number; y: number; r: number };
+  dot?: Round;
+  sign?: Round;
 }
 
 interface Box {
@@ -144,6 +153,8 @@ const MIDDLE = 0.35;
 /** What there is to see of an icon in its square. */
 const ICON_INK = 0.9;
 const DOTS = [4.5, 3.75, 3];
+/** Radius of the sign of a problem, for the size of the text beside it. */
+const SIGN = 0.46;
 
 function inkOf({ text, size, x, y }: Placed, from: 'left' | 'middle' | 'right'): Box {
   const width = textWidth(text) * size;
@@ -151,6 +162,8 @@ function inkOf({ text, size, x, y }: Placed, from: 'left' | 'middle' | 'right'):
   const { up, down } = reach(text);
   return { left, right: left + width, top: y - up * size, bottom: y + down * size };
 }
+
+const around = ({ x, y, r }: Round): Box => ({ left: x - r, right: x + r, top: y - r, bottom: y + r });
 
 const apart = (a: Box, b: Box, gap: number) =>
   a.bottom + gap <= b.top || b.bottom + gap <= a.top || a.right + 4 * gap <= b.left || b.right + 4 * gap <= a.left;
@@ -160,7 +173,7 @@ const apart = (a: Box, b: Box, gap: number) =>
  * would touch it, the text for holding gets shorter first. Only then the main
  * label takes less room: smaller, in a shorter form, or cut off.
  */
-export function layoutCap({ face, main, old, corner, small, smallest, pixel }: CapWanted): CapLayout {
+export function layoutCap({ face, main, old, corner, sign, small, smallest, pixel }: CapWanted): CapLayout {
   const room = face.right - face.left;
   const x = (face.left + face.right) / 2;
   const y = (face.top + face.bottom) / 2;
@@ -180,7 +193,7 @@ export function layoutCap({ face, main, old, corner, small, smallest, pixel }: C
   if ('icon' in main) {
     for (const size of sizes(main.icon, smallest)) {
       const r = (size * ICON_INK) / 2;
-      middles.push({ main: [], icon: { x, y, size }, ink: [{ left: x - r, right: x + r, top: y - r, bottom: y + r }] });
+      middles.push({ main: [], icon: { x, y, size }, ink: [around({ x, y, r })] });
     }
   } else {
     // The names of the keys themselves may be a little wider: nothing is beside them.
@@ -192,18 +205,23 @@ export function layoutCap({ face, main, old, corner, small, smallest, pixel }: C
 
   const fits = (m: Middle, others: Box[], gap: number) => m.ink.every((a) => others.every((b) => apart(a, b, gap)));
   // With room around the texts if possible, and close to the edges in the smallest windows.
-  const tries = ([[1, 0.5 * pixel, 0.72], [0.1, 0.15 * pixel, 0]] as const).map(([edge, gap, level]) => {
-    let above: Placed | undefined;
-    if (old) {
-      const { text, size } = fitLine([old], room + 1, small, smallest);
-      above = { text, size, x: face.left, y: face.top + edge + Math.max(reach(text).up, level) * size };
+  const tries = ([[1, 0.5 * pixel, 0.72, small * SIGN], [0.1, 0.15 * pixel, 0, smallest * SIGN]] as const).map(([edge, gap, level, r]) => {
+    const top: Box[] = [];
+    const above: Pick<CapLayout, 'old' | 'sign'> = {};
+    if (sign) {
+      above.sign = { x: face.right - r, y: face.top + edge + r, r };
+      top.push(around(above.sign));
     }
-    const top = above ? [inkOf(above, 'left')] : [];
+    if (old) {
+      const { text, size } = fitLine([old], sign ? room - 2 * r - 5 * gap : room + 1, small, smallest);
+      above.old = { text, size, x: face.left, y: face.top + edge + Math.max(reach(text).up, level) * size };
+      top.push(inkOf(above.old, 'left'));
+    }
     const corners: { result: Pick<CapLayout, 'corner' | 'dot'>; ink: Box[] }[] = [];
     if (corner === 'dot') {
       for (const r of DOTS) {
         const at = { x: face.right - edge - r, y: face.bottom - 2 * edge - r, r };
-        corners.push({ result: { dot: at }, ink: [{ left: at.x - r, right: at.x + r, top: at.y - r, bottom: at.y + r }] });
+        corners.push({ result: { dot: at }, ink: [around(at)] });
       }
     } else if (corner) {
       for (const text of corner)
@@ -215,23 +233,23 @@ export function layoutCap({ face, main, old, corner, small, smallest, pixel }: C
     } else corners.push({ result: {}, ink: [] });
     return { gap, above, top, corners, possible: middles.filter((m) => fits(m, top, gap)) };
   });
-  const result = ({ main, icon }: Middle, rest: Pick<CapLayout, 'corner' | 'dot'>, above?: Placed): CapLayout => ({
+  const result = ({ main, icon }: Middle, rest: Omit<CapLayout, 'main' | 'icon'>): CapLayout => ({
     main,
     ...(icon ? { icon } : {}),
     ...rest,
-    ...(above ? { old: above } : {}),
   });
 
   for (const { gap, above, corners, possible } of tries) {
     const [usual] = possible;
     const beside = usual && corners.find((c) => fits(usual, c.ink, gap));
-    if (beside) return result(usual, beside.result, above);
+    if (beside) return result(usual, { ...beside.result, ...above });
   }
   for (const { gap, above, corners, possible } of tries) {
     const last = corners.at(-1);
     const smaller = last && possible.find((m) => fits(m, last.ink, gap));
-    if (smaller) return result(smaller, last.result, above);
+    if (smaller) return result(smaller, { ...last.result, ...above });
   }
   // Not even the shortest forms fit: what a tap does matters most.
-  return result(middles.at(-1)!, {});
+  const { sign: mark } = tries.at(-1)!.above;
+  return result(middles.at(-1)!, mark ? { sign: mark } : {});
 }

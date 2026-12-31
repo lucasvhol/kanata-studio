@@ -154,6 +154,7 @@ export const zhCN: Messages = {
   'spoken.normal': '{visible}。未修改',
   'spoken.inherited': '{visible}。与 {base} 层相同',
   'spoken.changed': '{visible}。已修改：{action}',
+  'spoken.problem': '{visible}。kanata 无法使用：{action}',
 
   'say.selected': '已选中 {key}。请在按键设置中选择它的功能。',
   'say.changed': '{layer} 层的 {key}：{action}',
@@ -536,8 +537,14 @@ export const zhCN: Messages = {
   'settings.args': '额外的 kanata 参数',
 
   'status.problem': 'kanata 暂时无法使用此设置：{message}',
-  'problem.show': '查看 {name}',
-  'problem.code': '打开自己的代码',
+  'problem.key': 'kanata 无法使用 **{name}** 的设置。',
+  'problem.keyOn': 'kanata 无法使用 {layer} 层上 **{name}** 的设置。',
+  'problem.layer': 'kanata 无法使用 **{name}** 层。',
+  'problem.combo': 'kanata 无法使用组合键 **{name}**。',
+  'problem.code': 'kanata 无法使用**自己的代码**。',
+  'problem.file': 'kanata 无法使用**生成的文件**。',
+  'problem.here': '{action}。kanata 无法使用此设置',
+  'problem.details': '详情',
 
   'saved.applied': '已保存，您的修改现在已生效。',
   'saved.notRunning': '已保存。启动 kanata 即可使用您的修改。',

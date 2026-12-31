@@ -22,6 +22,8 @@ const ACTIONS = {
   'the mouse pointer': '(movemouse-accel-up 10 700 1 14)',
   'text': '(macro (unicode "g") j (unicode "Á") p q)',
   'code': '(cmd something)',
+  'a problem': '(tap-hold 200 200 (cmd something) lctl)',
+  'a problem, tapped it is itself': '(tap-hold 200 200 _ (cmd something))',
 };
 
 /** The texts, icons and dots that touch another one, or stick out of their key. */
@@ -52,7 +54,7 @@ const wrong = (page: Page) =>
     const out: string[] = [];
     for (const key of document.querySelectorAll<SVGGElement>('#keyboard .keycap')) {
       const face = key.querySelector('.top')!.getBoundingClientRect();
-      const parts = [...key.querySelectorAll<SVGGraphicsElement>('text, .icon, .dot')].map((e) => ({ name: e.textContent.trim() || e.classList[0], main: e.matches('.main, .icon'), ...ink(e) }));
+      const parts = [...key.querySelectorAll<SVGGraphicsElement>('text, .icon, .dot, .sign')].map((e) => ({ name: e.textContent.trim() || e.classList[0], main: e.matches('.main, .icon'), ...ink(e) }));
       const where = key.dataset.key ?? 'fn';
       for (const [i, a] of parts.entries()) {
         if (a.left < face.left || a.right > face.right || a.top < face.top - 0.1 || a.bottom > face.bottom + 0.1) out.push(`${where}: ${a.name} sticks out`);
@@ -90,6 +92,7 @@ for (const lang of ['en', 'es', 'pt-BR', 'zh-CN'] satisfies Locale[]) {
               const keys = keyboard.keys.filter((k) => !k.fixed).map((k) => k.name);
               // All keys at once, which no single edit does.
               const map = code ? Object.fromEntries(keys.map((k) => [k, parseAction(code.replace(' _ ', ` ${k} `))])) : {};
+              studio.hasProblem = () => !!code?.includes('(cmd');
               const [base, ...rest] = studio.project.layers;
               studio.project = { ...studio.project, layouts: [id], layers: [{ ...base!, map }, ...rest] };
               await new Promise(requestAnimationFrame);
@@ -117,7 +120,7 @@ test('texts on a mouse button never touch, and all buttons are equally high', as
     const { touching, heights } = await page.evaluate(() => {
       const keys = [...document.querySelectorAll('#mouse button[data-key]')];
       const touching = keys.flatMap((key) => {
-        const parts = [...key.querySelectorAll('.old, .new, .corner, .dot')].map((e) => ({ name: e.textContent.trim(), ...e.getBoundingClientRect().toJSON() }));
+        const parts = [...key.querySelectorAll('.old, .new, .corner, .dot, .sign')].map((e) => ({ name: e.textContent.trim(), ...e.getBoundingClientRect().toJSON() }));
         return parts.flatMap((a, i) => parts.slice(i + 1).filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5).map((b) => `${a.name} touches ${b.name}`));
       });
       return { touching, heights: [...new Set(keys.map((k) => Math.round(k.getBoundingClientRect().height)))] };

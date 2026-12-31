@@ -162,6 +162,7 @@ export const es: Messages = {
   'spoken.normal': '{visible}. Sin cambios',
   'spoken.inherited': '{visible}. Igual que en la capa {base}',
   'spoken.changed': '{visible}. Cambio: {action}',
+  'spoken.problem': '{visible}. Kanata no puede usar esto: {action}',
 
   'say.selected': 'Selección: {key}. En Ajustes de la tecla, elige qué debe hacer.',
   'say.changed': '{key} en la capa {layer}: {action}',
@@ -557,8 +558,14 @@ export const es: Messages = {
 
   // ---- status bar and messages ----
   'status.problem': 'Kanata todavía no puede usar esto: {message}',
-  'problem.show': 'Mostrar {name}',
-  'problem.code': 'Abrir tu propio código',
+  'problem.key': 'Kanata no puede usar el ajuste de **{name}**.',
+  'problem.keyOn': 'Kanata no puede usar el ajuste de **{name}** en la capa {layer}.',
+  'problem.layer': 'Kanata no puede usar la capa **{name}**.',
+  'problem.combo': 'Kanata no puede usar la combinación **{name}**.',
+  'problem.code': 'Kanata no puede usar **tu propio código**.',
+  'problem.file': 'Kanata no puede usar el **archivo generado**.',
+  'problem.here': '{action}. Kanata no puede usar esto',
+  'problem.details': 'Detalles',
 
   'saved.applied': 'Guardado. Tus cambios ya funcionan.',
   'saved.notRunning': 'Guardado. Inicia kanata para usar tus cambios.',

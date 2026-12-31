@@ -3,6 +3,7 @@ import { t } from './i18n/index.svelte';
 import { isMouseKey, keyLabel } from './keys';
 import { DEFAULT_KEYBOARD, LAYOUTS, type KeyboardLayout } from './layout';
 import { legends } from './legends.svelte';
+import { locate } from './problem';
 import { actionPhrase } from './summary';
 import { ui } from './ui.svelte';
 import type { Action, Intent, Problem, Project, Snapshot } from './types';
@@ -44,6 +45,15 @@ class Studio {
       ? this.project?.layers.find((l) => l.name === this.activeLayer)?.map[this.selectedKey]
       : undefined,
   );
+
+  /** What has to be changed so that kanata can use the keys. */
+  problemAt = $derived(this.project && this.problem ? locate(this.project, this.kbd, this.problem) : null);
+
+  /** True if it is this key, on the layer in the picture. */
+  hasProblem(key: string): boolean {
+    const at = this.problemAt;
+    return at?.kind === 'key' && at.key === key && at.layer === this.activeLayer;
+  }
 
   layerColor(name: string): string | undefined {
     return this.project?.layers.find((l) => l.name === name)?.color ?? undefined;

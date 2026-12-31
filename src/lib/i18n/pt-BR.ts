@@ -162,6 +162,7 @@ export const ptBR: Messages = {
   'spoken.normal': '{visible}. Sem mudança',
   'spoken.inherited': '{visible}. Igual à camada {base}',
   'spoken.changed': '{visible}. Mudança: {action}',
+  'spoken.problem': '{visible}. O kanata não consegue usar isto: {action}',
 
   'say.selected': 'Seleção: {key}. Em Ajustes da tecla, escolha o que deve acontecer.',
   'say.changed': '{key} na camada {layer}: {action}',
@@ -557,8 +558,14 @@ export const ptBR: Messages = {
 
   // ---- status bar and messages ----
   'status.problem': 'O kanata ainda não consegue usar isto: {message}',
-  'problem.show': 'Mostrar {name}',
-  'problem.code': 'Abrir seu próprio código',
+  'problem.key': 'O kanata não consegue usar a configuração de **{name}**.',
+  'problem.keyOn': 'O kanata não consegue usar a configuração de **{name}** na camada {layer}.',
+  'problem.layer': 'O kanata não consegue usar a camada **{name}**.',
+  'problem.combo': 'O kanata não consegue usar o combo **{name}**.',
+  'problem.code': 'O kanata não consegue usar **seu próprio código**.',
+  'problem.file': 'O kanata não consegue usar o **arquivo gerado**.',
+  'problem.here': '{action}. O kanata não consegue usar isto',
+  'problem.details': 'Detalhes',
 
   'saved.applied': 'Salvo. Suas mudanças já funcionam.',
   'saved.notRunning': 'Salvo. Inicie o kanata para usar suas mudanças.',

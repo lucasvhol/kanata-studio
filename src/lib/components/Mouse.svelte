@@ -70,6 +70,7 @@
           class:pressed={pressed.has(p.name)}
           class:selected={selected === p.name}
           class:changed={s.kind !== 'default' && !s.inherited}
+          class:problem={s.problem}
           class:hot={hot === p.name}
           d={p.d}
           role="presentation"
@@ -164,6 +165,12 @@
   }
   .part.changed.hot {
     fill: color-mix(in oklab, var(--key-changed) 82%, white);
+  }
+  .part.problem {
+    fill: var(--err);
+  }
+  .part.problem.hot {
+    fill: color-mix(in oklab, var(--err) 88%, var(--err-fg));
   }
   .part.pressed {
     transform: translateY(3px);

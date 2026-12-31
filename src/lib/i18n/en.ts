@@ -164,6 +164,7 @@ export const en = {
   'spoken.normal': '{visible}. Not changed',
   'spoken.inherited': '{visible}. Same as on layer {base}',
   'spoken.changed': '{visible}. Changed: {action}',
+  'spoken.problem': '{visible}. Kanata cannot use this: {action}',
 
   'say.selected': '{key} selected. Choose what it does in Key settings.',
   'say.changed': '{key} on layer {layer}: {action}',
@@ -559,8 +560,14 @@ export const en = {
 
   // ---- status bar and messages ----
   'status.problem': 'Kanata cannot use this yet: {message}',
-  'problem.show': 'Show {name}',
-  'problem.code': 'Open your own code',
+  'problem.key': 'Kanata cannot use the setting of **{name}**.',
+  'problem.keyOn': 'Kanata cannot use the setting of **{name}** on the layer {layer}.',
+  'problem.layer': 'Kanata cannot use the layer **{name}**.',
+  'problem.combo': 'Kanata cannot use the combo **{name}**.',
+  'problem.code': 'Kanata cannot use **your own code**.',
+  'problem.file': 'Kanata cannot use the **generated file**.',
+  'problem.here': '{action}. Kanata cannot use this',
+  'problem.details': 'Details',
 
   'saved.applied': 'Saved. Your changes work now.',
   'saved.notRunning': 'Saved. Start kanata to use your changes.',

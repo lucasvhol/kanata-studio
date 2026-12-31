@@ -180,7 +180,7 @@ The window is one column at every size: top bar, layer row, picture, editor row 
 
 - **Top bar:** the logo and name on the left, the kanata button and the menu on the right. At rest these are the only two controls, and nothing gets added. New ways to other windows go into the menu.
 - **Layer row:** the layers on the left, the switch for keyboard, mouse and combos on the right. Combos work on every layer, so that view has no layers.
-- **Messages** about a problem come between the layer row and the picture, with a link to what has to be changed. Two hints take the place of the editor row, so that they move nothing: to press the key to find, and that no key opens the layer in the picture.
+- **Messages** about a problem come between the layer row and the picture, in one plain sentence. The name in it is the link to what has to be changed, and the text of kanata is behind **Details**. Two hints take the place of the editor row, so that they move nothing: to press the key to find, and that no key opens the layer in the picture.
 - **Editor row:** a single row directly below the picture, empty until something is selected. It is the same for keys, counted taps, mouse buttons and combos.
 - **Unsaved changes:** the bar has a row of its own at the bottom center, so it never covers the keyboard or the editor row.
 
@@ -235,11 +235,13 @@ The signature of the app. `Keycap.svelte` draws them in the picture, `KeyButton.
 | The key moves down | held down right now |
 | Dot in the colour of a layer | holding it opens that layer |
 | Dashed outline | same as on the first layer |
+| Error Red face and a sign in the top right corner | kanata cannot use what it does |
 
 - **Text:** a changed key has its old name small in the top left corner and the new action in the center. If a tap still does what is printed on the key, only that name is shown, in the center.
 - **Hold:** the dot of the layer or a short name, such as **Ctrl**, in the bottom right corner. The label in the center stays there, whatever is in the corners.
 - **Layers:** a key that only opens a layer shows the name of the layer, without a dot.
 - **Icons** stand for mute, volume and playback.
+- **Problem:** the old name leaves room for the sign. A mouse button and the action of a combo have the same cue.
 
 ### Editor row
 

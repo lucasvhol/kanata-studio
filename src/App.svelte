@@ -61,8 +61,11 @@
     }
   });
 
-  const summary = (key: string): KeySummary =>
-    studio.project ? summarize(studio.project, studio.activeLayer, key) : { phrase: '', kind: 'default' };
+  function summary(key: string): KeySummary {
+    if (!studio.project) return { phrase: '', kind: 'default' };
+    const s = summarize(studio.project, studio.activeLayer, key);
+    return studio.hasProblem(key) ? { ...s, problem: true } : s;
+  }
   const spoken = (key: string, s: KeySummary) => spokenLabel(key, s, studio.baseLayer);
 
   async function select(key: string, byKeyboard = false) {

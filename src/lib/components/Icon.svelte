@@ -11,6 +11,7 @@
       'M6.7 3.4 6.9 1.7h2.2l.2 1.7 1 .5 1.4-1.1 1.5 1.5-1.1 1.4.5 1 1.7.2v2.2l-1.7.2-.5 1 1.1 1.4-1.5 1.5-1.4-1.1-1 .5-.2 1.7H6.9l-.2-1.7-1-.5-1.4 1.1-1.5-1.5 1.1-1.4-.5-1-1.7-.2V6.9l1.7-.2.5-1-1.1-1.4 1.5-1.5 1.4 1.1zM10 8a2 2 0 1 1-4 0a2 2 0 1 1 4 0',
     help: `${ROUND}M6.2 6.3a1.9 1.9 0 1 1 2.7 1.8c-.6.3-.9.7-.9 1.2M8 11.5v.1`,
     alert: `${ROUND}M8 4.8v3.7M8 11.1v.1`,
+    problem: '',
     info: `${ROUND}M8 7.4v3.7M8 4.8v.1`,
     explore: `${ROUND}M10.6 5.4 9.1 9.1l-3.7 1.5 1.5-3.7z`,
     dots: 'M3 8h.01M8 8h.01M13 8h.01',
@@ -47,6 +48,8 @@
 
   /** Filled parts, on top of the lines. */
   export const SOLID: Partial<Record<keyof typeof PATHS, string>> = {
+    // The sign is a hole in it, so it has the colour of what is below.
+    problem: 'M8 1a7 7 0 1 1 0 14A7 7 0 1 1 8 1zM7 4v5h2V4zM7 10.4v2h2v-2z',
     layer: 'm8 2.4 5.5 2.8L8 8 2.5 5.2z',
     dots: [3, 8, 13].map((x) => `M${x + 1.1} 8a1.1 1.1 0 1 1-2.2 0a1.1 1.1 0 1 1 2.2 0`).join(''),
     start: PATHS.start,

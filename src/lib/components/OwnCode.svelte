@@ -3,7 +3,6 @@
   import { backend } from '../api';
   import { EXAMPLES } from '../examples';
   import { t } from '../i18n/index.svelte';
-  import { locate } from '../problem';
   import { studio } from '../state.svelte';
   import type { Problem } from '../types';
   import { ui } from '../ui.svelte';
@@ -16,7 +15,7 @@
   let extra = $state(studio.project?.extra ?? '');
   let options = $state((studio.project?.defcfg ?? []).map((o) => o.join(' ')).join('\n'));
   // Opened from a message about this code, it says the same here.
-  let problem = $state(studio.project && studio.problem && locate(studio.project, studio.kbd, studio.problem)?.kind === 'code' ? explain(studio.problem) : '');
+  let problem = $state(studio.problem && studio.problemAt?.kind === 'code' ? explain(studio.problem) : '');
 
   function explain(found: Problem): string {
     const line = ownLine(found.line);

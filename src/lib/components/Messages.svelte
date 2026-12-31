@@ -2,41 +2,13 @@
      everything is fine. -->
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
-  import { keyLabel } from '../keys';
-  import { locate } from '../problem';
   import { runner } from '../runner.svelte';
   import { studio } from '../state.svelte';
   import { ui } from '../ui.svelte';
   import Icon from './Icon.svelte';
+  import Problem from './Problem.svelte';
 
   let status = $derived(runner.state.status);
-  let place = $derived(studio.problem && studio.project ? locate(studio.project, studio.kbd, studio.problem) : null);
-
-  /** Text of the link to what has to be changed. */
-  let show = $derived.by(() => {
-    switch (place?.kind) {
-      case 'key':
-        return t('problem.show', { name: keyLabel(place.key) });
-      case 'layer':
-        return t('problem.show', { name: place.layer });
-      case 'combo':
-        return t('problem.show', { name: (studio.project?.combos[place.index]?.keys ?? []).map(keyLabel).join(' + ') });
-      case 'code':
-        return t('problem.code');
-      default:
-        return t('banner.details');
-    }
-  });
-
-  function go() {
-    if (place?.kind === 'key') studio.show(place.layer, place.key);
-    else if (place?.kind === 'layer') studio.show(place.layer, null);
-    else if (place?.kind === 'combo') {
-      studio.selectedKey = null;
-      ui.view = 'combos';
-      ui.comboOpen = place.index;
-    } else ui.advancedOpen = place?.kind === 'code' ? 'code' : 'file';
-  }
 </script>
 
 <!-- Always there, so that a new message is read out. -->
@@ -57,13 +29,7 @@
     </div>
   {/if}
   {#if studio.problem}
-    <div class="banner failed">
-      <Icon name="alert" class="size-5 text-err" />
-      <p class="line-clamp-4 min-w-0 flex-1 basis-80 break-words select-text"
-        >{t('status.problem', { message: studio.problem.help ?? studio.problem.message })}</p
-      >
-      <button class="link min-h-9" onclick={go}>{show}</button>
-    </div>
+    <div class="banner failed"><Problem /></div>
   {/if}
 </div>
 

@@ -1,6 +1,7 @@
 <!--
   One key of the picture. Each cue means one thing: blue is a change, the outline
   is the selection, a key that went down is pressed, and a dot opens a layer.
+  Red with a sign is something kanata cannot use.
 -->
 <script lang="ts">
   import { layoutCap } from '../captext';
@@ -62,6 +63,7 @@
           ? { texts: [summary.main, ...(summary.short ? [summary.short] : [])], max: isSign(summary.main) ? limit(17, 21) : word }
           : { texts: [label], max: isSign(label) ? letter : word, ...(isSign(label) ? {} : { wrap: limit(12.5, 14) }) },
       old: replaced ? label : undefined,
+      sign: summary.problem,
       corner: summary.dot ? 'dot' : summary.corner ? [summary.corner, ...(summary.cornerShort ? [summary.cornerShort] : []), '…'] : undefined,
       small,
       smallest,
@@ -82,6 +84,7 @@
       </g>
     {/if}
     {#each on.main as { text, size, x, y }, i (i)}<text class="main" {x} {y} font-size={size}>{text}{' '}</text>{/each}
+    {#if on.sign}<path class="sign" d={SOLID.problem} transform="translate({on.sign.x - on.sign.r} {on.sign.y - on.sign.r}) scale({on.sign.r / 8})" />{/if}
     {#if on.dot}
       <circle class="dot" cx={on.dot.x} cy={on.dot.y} r={on.dot.r} style:fill={summary.dot} />
     {:else if on.corner}
@@ -102,6 +105,7 @@
     class:selected
     class:inherited={summary.inherited}
     class:changed
+    class:problem={summary.problem}
     transform="translate({geom.x} {geom.y})"
     role="button"
     tabindex={tabbable ? 0 : -1}
@@ -117,7 +121,7 @@
       }
     }}
   >
-    {#if changed || summary.inherited}<title>{t('picker.title', { name: keyLabel(name), row: summary.phrase })}</title>{/if}
+    {#if summary.problem}<title>{spoken}</title>{:else if changed || summary.inherited}<title>{t('picker.title', { name: keyLabel(name), row: summary.phrase })}</title>{/if}
     {@render cap()}
     <path class="ring" d={roundedPath(outline(geom, RING), 10)} />
   </g>
@@ -156,6 +160,23 @@
   }
   .keycap.changed:hover .top {
     fill: color-mix(in oklab, var(--key-changed) 82%, white);
+  }
+  .problem .body {
+    fill: color-mix(in oklab, var(--err) 72%, black);
+  }
+  .problem .top,
+  .keycap.problem:hover .top {
+    fill: var(--err);
+  }
+  .problem :is(text, .icon, .sign) {
+    fill: var(--err-fg) !important;
+    color: var(--err-fg) !important;
+  }
+  .sign {
+    pointer-events: none;
+  }
+  .keycap.problem:hover .top {
+    fill: color-mix(in oklab, var(--err) 88%, var(--err-fg));
   }
   .pressed .face {
     transform: translateY(4px);

@@ -26,6 +26,8 @@ export interface KeySummary {
   kind: Action['kind'] | 'default';
   /** True when the action is inherited through `_`. */
   inherited?: boolean;
+  /** True when kanata cannot use what it does. */
+  problem?: boolean;
 }
 
 /** Everybody knows these better as signs, and they fit on every key. */
@@ -197,6 +199,7 @@ export function valueText(a: Action, project?: Project): string {
 export function spokenLabel(key: string, s: KeySummary, base: string): string {
   const visible = [keyLabel(key), s.main, s.corner].filter(Boolean).join(' ');
   if (s.inherited) return t('spoken.inherited', { visible, base });
+  if (s.problem) return t('spoken.problem', { visible, action: s.phrase });
   if (s.kind === 'default') return t('spoken.normal', { visible });
   return t('spoken.changed', { visible, action: s.phrase });
 }

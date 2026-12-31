@@ -18,17 +18,19 @@
   let { name, summary, selected, pressed = false, onclick }: Props = $props();
 
   let normal = $derived(summary.kind === 'default');
+  let phrase = $derived(summary.problem ? t('problem.here', { action: summary.phrase }) : summary.phrase);
 </script>
 
 <button
   class="cap key"
   class:cap-changed={!normal && !summary.inherited}
+  class:cap-problem={summary.problem}
   class:inherited={summary.inherited}
   class:selected
   class:pressed
   data-key={name}
   aria-pressed={selected}
-  title={normal ? undefined : summary.phrase}
+  title={normal ? undefined : phrase}
   onclick={(e) => onclick(e.detail === 0)}
 >
   {#if summary.main === undefined}
@@ -37,8 +39,9 @@
     <span class="old">{keyLabel(name)}</span>
     <span class="new">{#if summary.icon}<Icon name={summary.icon} class="mx-auto -my-0.5 block size-5" /><span class="sr-only">{summary.main}</span>{:else}{summary.main}{/if}</span>
   {/if}
+  {#if summary.problem}<span class="sign"><Icon name="problem" class="size-3.5" /></span>{/if}
   {#if summary.dot}<span class="dot" style:background={summary.dot}></span>{:else if summary.corner}<span class="corner">{summary.corner}</span>{/if}
-  <span class="sr-only">{normal ? t('mouse.normal') : summary.phrase}</span>
+  <span class="sr-only">{normal ? t('mouse.normal') : phrase}</span>
 </button>
 
 <style>
@@ -100,11 +103,26 @@
     border-radius: 999px;
     box-shadow: 0 0 0 1.5px var(--key-top);
   }
+  /* In the free corner, where the texts leave room for it. */
+  .sign {
+    position: absolute;
+    top: 0.125rem;
+    right: 0.25rem;
+  }
+  .cap-problem .old {
+    max-width: calc(100% - 0.75rem);
+  }
+  .cap-problem .own {
+    padding-inline: 0.75rem;
+  }
   .key:hover {
     background: color-mix(in oklab, var(--key-top) 91%, var(--ink));
   }
   .cap-changed:hover {
     background: color-mix(in oklab, var(--key-changed) 82%, white);
+  }
+  .cap-problem:hover {
+    background: color-mix(in oklab, var(--err) 88%, var(--err-fg));
   }
   .inherited {
     border-style: dashed;
