@@ -131,6 +131,12 @@
   li :global(.key) {
     width: 100%;
   }
+  /* For the longest name in any language. */
+  @container mouse (max-width: 30rem) {
+    li :global(.key) {
+      padding-inline: 0.25rem;
+    }
+  }
   .left {
     right: var(--edge);
     justify-content: flex-end;
