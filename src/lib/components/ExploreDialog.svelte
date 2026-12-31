@@ -1,5 +1,5 @@
-<!-- Everything keys can do, from first steps to power tools. Each card leads to
-     the place where it is set up. -->
+<!-- Changes to add with one click, then everything keys can do, from first steps
+     to power tools. Each of those leads to the place where it is set up. -->
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
   import { os } from '../platform';
@@ -39,7 +39,7 @@
     close();
     if (item === 'explore.combo') ui.comboOpen = -1;
     else if (item === 'explore.app') ui.appOpen = -1;
-    else if (item === 'explore.code') ui.codeOpen = true;
+    else if (item === 'explore.code') ui.advancedOpen = 'code';
     else {
       const wanted: Wanted =
         item in TABS ? { tab: TABS[item as keyof typeof TABS] } : { tab: 'more', recipe: item.slice('recipe.'.length) as RecipeId };
@@ -50,18 +50,21 @@
   }
 </script>
 
-<Modal open={ui.exploreOpen} title={t('explore.title')} width="w-[68rem]" onclose={close}>
-  <p class="mb-5 text-sm text-muted">{t('explore.intro')}</p>
+<Modal open={ui.exploreOpen} title={t('explore.ready')} width="w-[68rem]" onclose={close}>
+  <p class="mb-2 text-sm text-muted">{t('explore.readyBody')}</p>
+  <IdeaList notify all />
+  <h3 class="mt-10 text-lg font-semibold">{t('explore.title')}</h3>
+  <p class="mb-6 text-sm text-muted">{t('explore.intro')}</p>
   <div class="space-y-9">
     {#each LEVELS as level (level.id)}
       <section aria-labelledby="explore-{level.id}">
-        <h3 id="explore-{level.id}" class="text-lg font-semibold">{t(`explore.${level.id}`)}</h3>
+        <h4 id="explore-{level.id}" class="font-semibold">{t(`explore.${level.id}`)}</h4>
         <p class="text-sm text-muted">{t(`explore.${level.id}Body`)}</p>
         <ul class="mt-2 grid grid-cols-[repeat(auto-fill,minmax(24rem,1fr))] gap-x-10">
           {#each level.items as item (item)}
             <li class="flex items-start gap-4 border-b border-border py-3.5 text-sm">
               <div class="min-w-0 flex-1">
-                <h4 class="font-semibold">{t(item)}</h4>
+                <h5 class="font-semibold">{t(item)}</h5>
                 <p class="mt-0.5"><Rich key={`${item}.body`} /></p>
                 <p class="mt-0.5 text-xs text-muted">{t('recipe.example', { example: t(`${item}.example`) })}</p>
               </div>
@@ -71,11 +74,5 @@
         </ul>
       </section>
     {/each}
-
-    <section aria-labelledby="explore-ready">
-      <h3 id="explore-ready" class="text-lg font-semibold">{t('explore.ready')}</h3>
-      <p class="mb-2 text-sm text-muted">{t('explore.readyBody')}</p>
-      <IdeaList notify all />
-    </section>
   </div>
 </Modal>

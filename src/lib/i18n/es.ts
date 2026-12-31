@@ -16,18 +16,11 @@ export const es: Messages = {
 
   // ---- header ----
   'header.find': 'Buscar una tecla presionándola',
-  'header.finding': 'Presiona una tecla o un botón…',
-  'header.findHint': 'Presiona la tecla o el botón del ratón que quieres seleccionar. Esc cancela.',
-  'header.findWhileRunning': 'Kanata está funcionando. Por eso, si ya cambiaste una tecla, aparece la tecla que envía ahora.',
-  'header.undo': 'Deshacer (Ctrl+Z)',
-  'header.redo': 'Rehacer (Ctrl+Y)',
+  'find.hint': 'Presiona la tecla o el botón del ratón que quieres seleccionar.',
+  'find.whileRunning': 'Kanata está funcionando. Por eso, si ya cambiaste una tecla, aparece la tecla que envía ahora.',
+  'header.more': 'Más',
+  'changes.save': 'Guardar y aplicar',
   'header.language': 'Idioma',
-  'header.settings': 'Configuración',
-  'header.help': 'Ayuda',
-  'header.explore': 'Explorar',
-  'header.save': 'Guardar y aplicar',
-  'header.saveHint': 'Guardar y usar los cambios ahora (Ctrl+S)',
-  'header.saveDesktopOnly': 'Para guardar necesitas la aplicación de escritorio',
 
   // ---- kanata status ----
   'runner.stopped': 'Detenido',
@@ -38,13 +31,11 @@ export const es: Messages = {
   'runner.connecting': 'Conectando',
   'runner.restarting': 'Reiniciando',
   'runner.failed': 'Falló',
+  'runner.on': 'Activado',
+  'runner.off': 'Desactivado',
   'runner.start': 'Iniciar kanata',
   'runner.stop': 'Detener kanata',
-  'runner.startShort': 'Iniciar',
-  'runner.stopShort': 'Detener',
-  'runner.reload': 'Volver a cargar la configuración guardada',
-  'runner.reloaded': 'Kanata volvió a cargar la configuración guardada.',
-  'runner.onLayer': 'en la capa {layer}',
+  'runner.restarted': 'Kanata se inició de nuevo con la configuración guardada.',
 
   // ---- banners ----
   'banner.missing': '**Kanata todavía no está configurado.** Es el programa gratuito que cambia tus teclas. Aquí ya puedes probarlo todo.',
@@ -427,7 +418,6 @@ export const es: Messages = {
   'explore.code.example': 'reemplazar un atajo en todas partes, o convertir abreviaturas en palabras completas.',
 
   // ---- own code ----
-  'code.title': 'Tu propio código de kanata',
   'code.intro': 'Todo lo que escribas aquí se añade al final del archivo generado. Kanata revisa el código antes de guardarlo.',
   'code.guide': 'Abrir la guía de kanata',
   'code.extra': 'Código',
@@ -440,6 +430,11 @@ export const es: Messages = {
   'code.use': 'Usar este código',
   'code.ok': 'Kanata acepta este código.',
   'code.line': 'Línea {line}:',
+  'advanced.title': 'Avanzado',
+  'advanced.code': 'Tu propio código',
+  'advanced.file': 'Archivo generado',
+  'advanced.log': 'Registro',
+  'advanced.restart': 'Reiniciar kanata',
 
   // ---- ideas ----
   'ideas.title': 'O añade un cambio listo para usar',
@@ -540,7 +535,7 @@ export const es: Messages = {
   'setup.readySave': 'Tu teclado solo cambia después de hacer clic en **Guardar y aplicar**.',
   'setup.readyUndo': 'Puedes deshacer cualquier cambio con **Deshacer** o Ctrl+Z.',
   'setup.readyStop': 'Si alguna vez tus teclas hacen cosas raras, presiona **Ctrl izquierdo + Espacio + Esc** a la vez. Kanata se detiene y todo vuelve a funcionar con normalidad.',
-  'setup.readyExplore': '¿Quieres saber qué más se puede hacer? **Explorar**, en la parte de arriba, muestra todo lo que pueden hacer tus teclas, desde los primeros pasos hasta los trucos avanzados.',
+  'setup.readyExplore': '¿Quieres saber qué más se puede hacer? **Cambios listos para usar**, en el menú de arriba a la derecha, muestra todo lo que pueden hacer tus teclas, desde los primeros pasos hasta los trucos avanzados.',
   'setup.finish': 'Empezar a usarlo',
   'setup.tour': 'Ver el recorrido',
 
@@ -579,6 +574,7 @@ export const es: Messages = {
   'settings.theme.dark': 'Oscuro',
   'settings.theme.system': 'Igual que el sistema',
   'settings.textSize': 'Tamaño del texto',
+  'settings.keyboard': 'Tu teclado',
   'settings.advanced': 'Mostrar opciones avanzadas',
   'settings.advancedHint': 'Tiempos, código de kanata, registro y archivo generado.',
   'settings.perApp': 'Usar otras teclas, o desactivar kanata, en algunos programas',
@@ -612,8 +608,6 @@ export const es: Messages = {
   'status.line': '(línea {line})',
   'status.unsaved': 'Sin guardar todavía',
   'status.saved': 'Todos los cambios guardados',
-  'status.log': 'Registro',
-  'status.kbd': 'Archivo generado',
 
   'saved.applied': 'Guardado. Tus cambios ya funcionan.',
   'saved.notRunning': 'Guardado. Inicia kanata para usar tus cambios.',
@@ -623,7 +617,6 @@ export const es: Messages = {
   'log.title': 'Registro de kanata',
   'log.count': 'Líneas: {count}',
   'log.clear': 'Borrar',
-  'log.close': 'Cerrar registro',
   'log.empty': 'Todavía no hay nada aquí. Inicia kanata para ver el registro.',
 
   // ---- errors; `{detail}` is the technical part ----
@@ -655,23 +648,15 @@ export const es: Messages = {
   'tour.skip': 'Omitir recorrido',
   'tour.finish': 'Terminar',
   'tour.keyboard.title': 'Tu teclado',
-  'tour.keyboard.body': 'Haz clic en cualquier tecla para cambiar lo que hace. Las teclas cambiadas son azules. Si la imagen no se parece a tu teclado, haz clic en Cambiar teclado.',
+  'tour.keyboard.body': 'Haz clic en cualquier tecla para cambiar lo que hace. Las teclas cambiadas son azules. Si la imagen no se parece a tu teclado, elige otro en Configuración.',
   'tour.panel.title': 'Elige qué hace',
   'tour.panel.body': 'Aquí decides qué hace la tecla seleccionada: presiona la tecla que quieras o elígela de una lista. Cuando no hay ninguna seleccionada, encuentras aquí cambios listos para usar. Ocultar barra lateral deja más espacio para el teclado.',
-  'tour.capture.title': 'Buscar una tecla presionándola',
-  'tour.capture.body': '¿No sabes qué tecla es cuál? Haz clic aquí y luego presiona la tecla en tu teclado o el botón en tu ratón.',
   'tour.layers.title': 'Capas',
   'tour.layers.body': 'Una capa es un segundo juego de teclas en el mismo teclado. La usas mientras mantienes presionada una tecla que tú eliges, por ejemplo para convertir I, J, K y L en flechas.',
   'tour.mouse.title': 'También los botones del ratón',
   'tour.mouse.body': 'Los botones laterales, el clic central y la rueda se pueden cambiar igual que las teclas.',
-  'tour.undo.title': 'Prueba sin miedo',
-  'tour.undo.body': 'Puedes deshacer cualquier cambio, así que no puedes romper nada.',
-  'tour.save.title': 'Guardar y aplicar',
-  'tour.save.body': 'Tu teclado de verdad cambia cuando haces clic aquí. Si la configuración no va a funcionar, no se guarda.',
   'tour.runner.title': 'Enciéndelo y apágalo',
   'tour.runner.body': 'Kanata hace que los cambios funcionen en segundo plano. Detenlo aquí y tu teclado vuelve a ser normal.',
-  'tour.explore.title': 'Cuando quieras más',
-  'tour.explore.body': 'Explorar muestra todo lo que pueden hacer tus teclas, desde los primeros pasos hasta los trucos avanzados, y te lleva directamente allí.',
-  'tour.help.title': 'Eso es todo',
-  'tour.help.body': 'Ayuda explica las palabras que usamos aquí, muestra los atajos y te dice qué hacer si una tecla se queda atascada.',
+  'tour.more.title': 'Todo lo demás',
+  'tour.more.body': 'En este menú encuentras cambios listos para usar, una forma de buscar una tecla presionándola, la configuración y ayuda por si una tecla se queda atascada.',
 };

@@ -4,34 +4,32 @@
   import { saveAndApply } from './lib/actions';
   import { backend } from './lib/api';
   import ActionPanel from './lib/components/ActionPanel.svelte';
+  import AdvancedDialog from './lib/components/AdvancedDialog.svelte';
   import AppDialog from './lib/components/AppDialog.svelte';
   import Apps from './lib/components/Apps.svelte';
   import Banner from './lib/components/Banner.svelte';
-  import CodeDialog from './lib/components/CodeDialog.svelte';
   import ComboDialog from './lib/components/ComboDialog.svelte';
   import Combos from './lib/components/Combos.svelte';
   import EngineDialog from './lib/components/EngineDialog.svelte';
   import ExploreDialog from './lib/components/ExploreDialog.svelte';
   import HelpDialog from './lib/components/HelpDialog.svelte';
   import Icon from './lib/components/Icon.svelte';
-  import KbdPreview from './lib/components/KbdPreview.svelte';
+  import KanataButton from './lib/components/KanataButton.svelte';
   import KeyboardDialog from './lib/components/KeyboardDialog.svelte';
   import Keyboard from './lib/components/Keyboard.svelte';
   import KeyPickerDialog from './lib/components/KeyPickerDialog.svelte';
   import LayerBar from './lib/components/LayerBar.svelte';
-  import LogDrawer from './lib/components/LogDrawer.svelte';
+  import Menu, { type MenuItem } from './lib/components/Menu.svelte';
   import Mouse from './lib/components/Mouse.svelte';
   import OffKeyboard from './lib/components/OffKeyboard.svelte';
-  import RunnerControl from './lib/components/RunnerControl.svelte';
   import SettingsDialog from './lib/components/SettingsDialog.svelte';
   import SetupWizard from './lib/components/SetupWizard.svelte';
   import StatusBar from './lib/components/StatusBar.svelte';
   import Toast from './lib/components/Toast.svelte';
   import Tour from './lib/components/Tour.svelte';
   import UpdateDialog from './lib/components/UpdateDialog.svelte';
-  import { hasMessage, i18n, t } from './lib/i18n/index.svelte';
-  import { codeToName, keyLabel, mouseButtonToName, wheelToName } from './lib/keys';
-  import type { Layout } from './lib/layout';
+  import { i18n, t } from './lib/i18n/index.svelte';
+  import { codeToName, keyboardName, keyLabel, mouseButtonToName, wheelToName } from './lib/keys';
   import { os } from './lib/platform';
   import { runner } from './lib/runner.svelte';
   import { studio } from './lib/state.svelte';
@@ -62,12 +60,6 @@
       ui.fail(e);
     }
   });
-
-  const layoutName = (l: Layout) => {
-    if (l.kind === 'keyboard') return t('keyboard.name', { size: t(`size.${l.size}`), standard: t(`standard.${l.standard}`) });
-    const key = `layout.${l.id}`;
-    return hasMessage(key) ? t(key) : l.name;
-  };
 
   const summary = (key: string): KeySummary =>
     studio.project ? summarize(studio.project, studio.activeLayer, key) : { main: keyLabel(key), phrase: '', kind: 'default' };
@@ -104,6 +96,22 @@
   /** Whether any key in the pictures opens a layer, for the legend. */
   let opensLayers = $derived((studio.project?.layers.length ?? 0) > 1);
 
+  function find() {
+    studio.capturing = true;
+    ui.announce(t('find.hint'));
+  }
+
+  let menu = $derived<MenuItem[]>([
+    ...(updates.available
+      ? [{ icon: 'reload' as const, label: t('update.available', { version: updates.available.version }), run: () => (ui.updateOpen = true) }]
+      : []),
+    { icon: 'explore', label: t('explore.ready'), run: () => (ui.exploreOpen = true) },
+    { icon: 'find', label: t('header.find'), run: find },
+    { icon: 'settings', label: t('settings.title'), run: () => (ui.settingsOpen = true) },
+    { icon: 'code', label: t('advanced.title'), run: () => (ui.advancedOpen = 'code') },
+    { icon: 'help', label: t('help.title'), run: () => (ui.helpOpen = true) },
+  ]);
+
   /** True while typing in a form field, where key presses must not be stolen. */
   const typing = (e: Event) =>
     e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement;
@@ -132,7 +140,10 @@
     if (typing(e) && !studio.capturing) return;
     const name = codeToName(e.code);
     if (!name) return;
-    if (studio.capturing) e.preventDefault();
+    if (studio.capturing) {
+      e.preventDefault();
+      if (e.repeat) return; // still the key that started this
+    }
     if (e.key === 'Escape' && studio.capturing) {
       studio.capturing = false;
       return;
@@ -147,7 +158,7 @@
 
   function onpointerdown(e: PointerEvent) {
     const name = mouseButtonToName(e.button);
-    if (!name) return;
+    if (!name || (e.target as Element).closest?.('[data-no-capture]')) return;
     // Only left-click is ordinary UI interaction; the others are captured.
     if (studio.capturing || e.button !== 0) {
       e.preventDefault();
@@ -191,44 +202,14 @@
 >
 
 <div class="@container/app flex h-full flex-col">
-  <!-- Work on the left, kanata in the middle, and only what is rarely needed at
-       the edge of the window. -->
   <header class="topbar">
-    <div class="flex items-center gap-1">
-      <div class="brand flex items-center gap-2.5">
-        <img src={icon} alt="" class="size-7" />
-        <h1 class="word text-sm font-semibold whitespace-nowrap">Kanata Studio</h1>
-      </div>
-      <div class="flex" data-tour="undo">
-        <button class="btn-icon" disabled={!studio.canUndo} title={t('header.undo')} aria-label={t('common.undo')} onclick={() => studio.undo()}
-          ><Icon name="undo" /></button
-        >
-        <button class="btn-icon" disabled={!studio.canRedo} title={t('header.redo')} aria-label={t('common.redo')} onclick={() => studio.redo()}
-          ><Icon name="redo" /></button
-        >
-      </div>
-      <!-- Only stands out while there is something to save. -->
-      <button
-        data-tour="save"
-        class="{studio.dirty ? 'btn-primary' : 'btn'} ml-1 whitespace-nowrap"
-        disabled={!studio.native || !!studio.problem}
-        title={studio.native ? t('header.saveHint') : t('header.saveDesktopOnly')}
-        onclick={saveAndApply}>{t('header.save')}</button
-      >
+    <div class="flex items-center gap-2.5">
+      <img src={icon} alt="" class="size-7" />
+      <h1 class="text-sm font-semibold whitespace-nowrap">Kanata Studio</h1>
     </div>
-
-    <div data-tour="runner"><RunnerControl /></div>
-
-    <div class="flex items-center justify-end">
-      <button class="btn-quiet" data-tour="explore" title={t('explore.title')} onclick={() => (ui.exploreOpen = true)}
-        ><Icon name="explore" /><span class="word">{t('header.explore')}</span></button
-      >
-      <button class="btn-icon" title={t('header.settings')} aria-label={t('header.settings')} onclick={() => (ui.settingsOpen = true)}
-        ><Icon name="settings" class="size-4.5" /></button
-      >
-      <button class="btn-icon" data-tour="help" title={t('header.help')} aria-label={t('header.help')} onclick={() => (ui.helpOpen = true)}
-        ><Icon name="help" class="size-4.5" /></button
-      >
+    <div class="flex items-center gap-2">
+      <KanataButton />
+      <div data-tour="more"><Menu label={t('header.more')} items={menu} button="btn size-9 !p-0" /></div>
     </div>
   </header>
 
@@ -239,19 +220,6 @@
       <div class="mx-auto flex flex-col gap-3" style:max-width="{Math.max(60, studio.keyboard.width * 3.75)}rem">
         <LayerBar>
           {#snippet tools()}
-            <button
-              data-tour="capture"
-              class={studio.capturing ? 'btn-on' : 'btn'}
-              aria-pressed={studio.capturing}
-              onclick={() => {
-                studio.capturing = !studio.capturing;
-                if (studio.capturing) ui.announce(t('header.findHint'));
-              }}
-              title={t('header.findHint')}
-            >
-              <Icon name="find" />
-              {studio.capturing ? t('header.finding') : t('header.find')}
-            </button>
             <button
               class="btn"
               aria-expanded={sidebar}
@@ -264,7 +232,7 @@
         </LayerBar>
 
         {#if board?.kind === 'keyboard'}
-          {@const name = layoutName(board)}
+          {@const name = keyboardName(board)}
           <section class="space-y-2" aria-labelledby="layout-keyboard" id="keyboard">
             <h2 id="layout-keyboard" class="sr-only">{name}</h2>
             <div data-tour="keyboard">
@@ -302,7 +270,7 @@
         <div class="mt-3 grid gap-x-12 gap-y-7 @min-[46rem]/main:grid-cols-2">
           {#if mouse}
             <section aria-labelledby="layout-mouse" data-tour="mouse" id="mouse">
-              <h2 id="layout-mouse" class="mb-1 flex min-h-9 items-center text-base font-semibold">{layoutName(mouse)}</h2>
+              <h2 id="layout-mouse" class="mb-1 flex min-h-9 items-center text-base font-semibold">{t('layout.mouse_5btn')}</h2>
               <Mouse summarize={summary} {accentFor} selected={studio.selectedKey} pressed={studio.pressed} onselect={select} />
             </section>
           {/if}
@@ -314,19 +282,12 @@
             {/if}
           </div>
         </div>
-
-        {#if studio.showKbd && ui.advanced}
-          <KbdPreview />
-        {/if}
       </div>
     </main>
 
     {#if sidebar}<ActionPanel />{/if}
   </div>
 
-  {#if runner.showLogs && ui.advanced}
-    <LogDrawer />
-  {/if}
   <StatusBar />
 </div>
 
@@ -339,7 +300,7 @@
 <KeyboardDialog />
 <EngineDialog />
 <ExploreDialog />
-<CodeDialog />
+<AdvancedDialog />
 <ComboDialog />
 <AppDialog />
 <KeyPickerDialog />
@@ -351,20 +312,10 @@
     display: flex;
     min-height: 3.25rem;
     flex-shrink: 0;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.25rem 0.5rem;
+    gap: 0.5rem;
     padding: 0.375rem 1.25rem;
-  }
-  .brand {
-    margin-right: 0.75rem;
-  }
-  @container app (min-width: 56rem) {
-    .topbar {
-      display: grid;
-      grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
-    }
   }
 
   /* Narrow: one column that scrolls, with the key settings at the bottom. */
@@ -389,21 +340,6 @@
     .workspace main {
       flex: 1 1 0;
       overflow-y: auto;
-    }
-  }
-  /* The symbols stay when there is no room for the words, which are then only
-     read out and shown as a hint. */
-  @container app (max-width: 48rem) {
-    .brand {
-      margin-right: 0;
-    }
-    .word {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
     }
   }
   @container main (max-width: 48rem) {

@@ -17,12 +17,14 @@
     globe: `${ROUND}M10.6 8c0 3.3-1.2 6-2.6 6s-2.6-2.7-2.6-6 1.2-6 2.6-6 2.6 2.7 2.6 6M2.4 6h11.2M2.4 10h11.2`,
     sidebar: PANE,
     'sidebar-open': PANE,
+    dots: 'M3 8h.01M8 8h.01M13 8h.01',
     plus: 'M8 3v10M3 8h10',
     close: 'm4 4 8 8M12 4l-8 8',
     check: 'm3 8.5 3.2 3.2L13 5',
     to: 'M3 8h10M9 4l4 4-4 4',
     back: 'M13 8H3M7 4 3 8l4 4',
     external: 'M6.5 3.5h-3v9h9v-3M9 3h4v4M13 3 7.5 8.5',
+    code: 'M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5',
     find: 'M11.5 7a4.5 4.5 0 1 1-9 0a4.5 4.5 0 1 1 9 0M10.3 10.3l3.2 3.2',
     start: 'M5 3.2v9.6L12.5 8z',
     stop: 'M4.5 4.5h7v7h-7z',
@@ -42,6 +44,7 @@
   export const SOLID: Partial<Record<keyof typeof PATHS, string>> = {
     'sidebar-open': 'M10 3h2.5A1.5 1.5 0 0 1 14 4.5v7a1.5 1.5 0 0 1-1.5 1.5H10z',
     layer: 'm8 2.4 5.5 2.8L8 8 2.5 5.2z',
+    dots: [3, 8, 13].map((x) => `M${x + 1.1} 8a1.1 1.1 0 1 1-2.2 0a1.1 1.1 0 1 1 2.2 0`).join(''),
     start: PATHS.start,
     stop: PATHS.stop,
   };

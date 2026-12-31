@@ -9,17 +9,20 @@
 
   let status = $derived(runner.state.status);
 
-  function details() {
-    ui.setMode('advanced');
-    runner.showLogs = true;
-  }
+  /** The key that is pressed next must not be the click on this button. */
+  const cancel = () => (studio.capturing = false);
 </script>
 
 <div role="status">
   {#if studio.capturing}
-    {#if runner.active}
-      <div class="banner"><Icon name="info" class="size-5" /><p class="min-w-0 flex-1">{t('header.findWhileRunning')}</p></div>
-    {/if}
+    <div class="banner">
+      <Icon name="find" class="size-5" />
+      <p class="min-w-0 flex-1 basis-80">
+        <strong class="font-semibold">{t('find.hint')}</strong>
+        {#if runner.active}{t('find.whileRunning')}{/if}
+      </p>
+      <button class="btn" data-no-capture onclick={cancel}>{t('common.cancel')}</button>
+    </div>
   {:else if runner.missing}
     <div class="banner">
       <Icon name="info" class="size-5" />
@@ -30,8 +33,8 @@
     <div class="banner failed">
       <Icon name="alert" class="size-5 text-err" />
       <p class="min-w-0 flex-1 basis-80">{t(`banner.failed.${status.cause}`)}</p>
-      <button class="btn" onclick={details}>{t('banner.details')}</button>
-      <button class="btn" onclick={() => (ui.settingsOpen = true)}>{t('header.settings')}</button>
+      <button class="btn" onclick={() => (ui.advancedOpen = 'log')}>{t('banner.details')}</button>
+      <button class="btn" onclick={() => (ui.settingsOpen = true)}>{t('settings.title')}</button>
       <button class="btn-primary" disabled={runner.busy} onclick={runner.start}>{t('banner.retry')}</button>
     </div>
   {:else if status.state === 'stopped' && status.reason}

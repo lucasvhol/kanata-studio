@@ -1,8 +1,10 @@
 <!-- Every setting applies as soon as it is changed. -->
 <script lang="ts">
   import { i18n, LOCALES, t, type LocaleChoice } from '../i18n/index.svelte';
+  import { keyboardName } from '../keys';
   import { os } from '../platform';
   import { runner } from '../runner.svelte';
+  import { studio } from '../state.svelte';
   import { theme, type ThemeChoice } from '../theme.svelte';
   import { TEXT_SIZES, ui } from '../ui.svelte';
   import { updates } from '../updates.svelte';
@@ -36,6 +38,13 @@
         value={i18n.choice}
         onchange={(c) => i18n.set(c)}
       />
+      <div>
+        <h4 class="text-sm font-medium">{t('settings.keyboard')}</h4>
+        <p class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          {keyboardName(studio.keyboard)}
+          <button class="btn" onclick={() => (ui.keyboardOpen = true)}>{t('keyboard.change')}</button>
+        </p>
+      </div>
       <Segmented
         label={t('settings.theme')}
         options={THEMES.map((v) => ({ value: v, label: t(`settings.theme.${v}`) }))}

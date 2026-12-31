@@ -4,6 +4,7 @@
  */
 import { hasMessage, t } from './i18n/index.svelte';
 import { legends } from './legends.svelte';
+import type { KeyboardLayout } from './layout';
 import type { Mod } from './types';
 
 /** As printed on the keys. Keys named with words are translated (`key.*`). */
@@ -85,3 +86,7 @@ export function wheelToName(e: { deltaX: number; deltaY: number }): string | und
   }
   return e.deltaX < 0 ? 'mwl' : 'mwr';
 }
+
+/** For example "No number pad (TKL), American (ANSI)". */
+export const keyboardName = (k: KeyboardLayout): string =>
+  t('keyboard.name', { size: t(`size.${k.size}`), standard: t(`standard.${k.standard}`) });

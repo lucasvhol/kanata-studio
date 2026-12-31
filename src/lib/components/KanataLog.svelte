@@ -1,7 +1,7 @@
+<!-- What kanata itself says while it runs. -->
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
   import { runner } from '../runner.svelte';
-  import Icon from './Icon.svelte';
 
   let box = $state<HTMLDivElement>();
   let stick = $state(true);
@@ -27,15 +27,14 @@
   let failure = $derived(runner.state.status.state === 'failed' ? runner.state.status.message : null);
 </script>
 
-<section aria-labelledby="log-title" class="flex h-56 shrink-0 flex-col border-t border-border bg-panel">
-  <header class="flex items-center gap-3 border-b border-border px-3 py-1.5 text-xs">
-    <h2 id="log-title" class="font-semibold">{t('log.title')}</h2>
+<section aria-labelledby="log-title" class="flex h-[26rem] max-h-[60vh] flex-col">
+  <header class="mb-2 flex items-center gap-3 text-sm">
+    <h3 id="log-title" class="font-semibold">{t('log.title')}</h3>
     <span class="text-muted">{t('log.count', { count: runner.logs.length })}</span>
     <button class="btn-quiet ml-auto" onclick={() => (runner.logs = [])}>{t('log.clear')}</button>
-    <button class="btn-icon" aria-label={t('log.close')} title={t('log.close')} onclick={() => (runner.showLogs = false)}><Icon name="close" /></button>
   </header>
   {#if failure}
-    <pre class="border-b border-border bg-err/10 px-3 py-2 font-mono text-xs whitespace-pre-wrap text-err select-text">{failure}</pre>
+    <pre class="mb-2 rounded-lg bg-err/10 px-3 py-2 font-mono text-xs whitespace-pre-wrap text-err select-text">{failure}</pre>
   {/if}
   <!-- Focusable, so it can be scrolled with the keyboard. -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -45,7 +44,7 @@
     role="log"
     aria-live="off"
     aria-labelledby="log-title"
-    class="flex-1 overflow-auto px-3 py-1 font-mono text-xs leading-5 select-text"
+    class="flex-1 overflow-auto rounded-lg bg-panel-2 px-3 py-2 font-mono text-xs leading-5 select-text"
     onscroll={() => box && (stick = box.scrollHeight - box.scrollTop - box.clientHeight < 24)}
   >
     {#each runner.logs as line, i (i)}

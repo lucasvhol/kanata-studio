@@ -58,11 +58,11 @@
   function close() {
     ui.tourOpen = false;
     // Return focus where it came from; on first launch that was the page
-    // itself, so use the Help button the last step pointed to.
+    // itself, so use the menu the last step pointed to.
     const back =
       returnFocus instanceof HTMLElement && returnFocus !== document.body
         ? returnFocus
-        : document.querySelector<HTMLElement>('[data-tour="help"]');
+        : document.querySelector<HTMLElement>('[data-tour="more"] button');
     back?.focus();
   }
 

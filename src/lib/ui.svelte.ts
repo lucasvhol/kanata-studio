@@ -49,6 +49,8 @@ export interface Toast {
 }
 
 export type PanelTab = 'key' | 'tap-hold' | 'layer' | 'more';
+/** What the window for advanced users shows. */
+export type AdvancedView = 'code' | 'file' | 'log';
 export interface Wanted {
   tab: PanelTab;
   recipe?: RecipeId;
@@ -69,7 +71,7 @@ class Ui {
   keyboardOpen = $state(false);
   engineOpen = $state(false);
   exploreOpen = $state(false);
-  codeOpen = $state(false);
+  advancedOpen = $state<AdvancedView | null>(null);
   updateOpen = $state(false);
   /** The combo being edited: its place in the list, or -1 for a new one. */
   comboOpen = $state<number | null>(null);

@@ -122,7 +122,7 @@
     if (what === 'layer') {
       studio.activeLayer = target;
       ui.notify(t('apps.nowKeys', { name: app.name }));
-    } else ui.notify(t('apps.nowSave'), { label: t('header.save'), run: saveAndApply });
+    } else ui.notify(t('apps.nowSave'), { label: t('changes.save'), run: saveAndApply });
   }
 
   async function remove() {

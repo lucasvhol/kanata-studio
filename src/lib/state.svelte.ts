@@ -24,7 +24,6 @@ class Studio {
   pressed = $state(new Set<string>());
   /** When on, the next physical press selects that key. */
   capturing = $state(false);
-  showKbd = $state(false);
 
   readonly native = backend.native;
 

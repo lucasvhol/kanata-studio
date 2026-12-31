@@ -66,7 +66,7 @@
       onclick={() => {
         close();
         ui.exploreOpen = true;
-      }}>{t('explore.title')}</button
+      }}>{t('explore.ready')}</button
     >
     <button
       class="btn"

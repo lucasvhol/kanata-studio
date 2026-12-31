@@ -1,6 +1,5 @@
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
-  import { runner } from '../runner.svelte';
   import { studio } from '../state.svelte';
   import { ui } from '../ui.svelte';
   import { updates } from '../updates.svelte';
@@ -28,17 +27,6 @@
   <span class="ml-auto flex flex-wrap items-center gap-4">
     {#if updates.available}
       <button class="link font-semibold" onclick={() => (ui.updateOpen = true)}>{t('update.available', { version: updates.available.version })}</button>
-    {/if}
-    {#if ui.advanced}
-      <button class="link" onclick={() => (ui.codeOpen = true)}>{t('code.title')}</button>
-      <label class="flex cursor-pointer items-center gap-1.5 text-muted">
-        <input type="checkbox" bind:checked={runner.showLogs} />
-        {t('status.log')}
-      </label>
-      <label class="flex cursor-pointer items-center gap-1.5 text-muted">
-        <input type="checkbox" bind:checked={studio.showKbd} />
-        {t('status.kbd')}
-      </label>
     {/if}
     <label class="flex cursor-pointer items-center gap-1.5 text-muted">
       <input

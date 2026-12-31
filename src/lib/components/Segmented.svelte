@@ -2,17 +2,19 @@
 <script lang="ts" generics="T extends string | number">
   interface Props {
     label: string;
+    /** Only read the label out, where the place already says what this is. */
+    bare?: boolean;
     options: readonly { value: T; label: string }[];
     value: T;
     onchange: (value: T) => void;
   }
 
-  let { label, options, value, onchange }: Props = $props();
+  let { label, bare = false, options, value, onchange }: Props = $props();
   const id = $props.id();
 </script>
 
 <fieldset>
-  <legend class="mb-1.5 text-sm font-medium">{label}</legend>
+  <legend class={bare ? 'sr-only' : 'mb-1.5 text-sm font-medium'}>{label}</legend>
   <div class="inline-flex flex-wrap gap-0.5 rounded-lg bg-panel-2 p-1">
     {#each options as o (o.value)}
       <label class="segment relative cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium" class:on={value === o.value}>

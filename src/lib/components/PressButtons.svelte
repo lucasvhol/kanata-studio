@@ -59,7 +59,7 @@
       <div class="space-y-1 pt-2.5 text-sm">
         <p class="font-semibold">{t('press.now')}</p>
         <p class="text-xs text-muted">{t('press.hint', { seconds: LISTEN_SECONDS })}</p>
-        {#if runner.active}<p class="text-xs text-muted">{t('header.findWhileRunning')}</p>{/if}
+        {#if runner.active}<p class="text-xs text-muted">{t('find.whileRunning')}</p>{/if}
       </div>
     {/if}
   </div>

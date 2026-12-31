@@ -18,18 +18,11 @@ export const en = {
 
   // ---- header ----
   'header.find': 'Find a key by pressing it',
-  'header.finding': 'Press a key or button…',
-  'header.findHint': 'Press any key or mouse button to select it. Escape cancels.',
-  'header.findWhileRunning': 'Kanata is running, so a key you already changed shows up as what it sends now.',
-  'header.undo': 'Undo (Ctrl+Z)',
-  'header.redo': 'Redo (Ctrl+Y)',
+  'find.hint': 'Press any key or mouse button to select it.',
+  'find.whileRunning': 'Kanata is running, so a key you already changed shows up as what it sends now.',
+  'header.more': 'More',
+  'changes.save': 'Save & apply',
   'header.language': 'Language',
-  'header.settings': 'Settings',
-  'header.help': 'Help',
-  'header.explore': 'Explore',
-  'header.save': 'Save & apply',
-  'header.saveHint': 'Save and use the changes now (Ctrl+S)',
-  'header.saveDesktopOnly': 'Saving needs the desktop app',
 
   // ---- kanata status ----
   'runner.stopped': 'Stopped',
@@ -40,13 +33,11 @@ export const en = {
   'runner.connecting': 'Connecting',
   'runner.restarting': 'Restarting',
   'runner.failed': 'Failed',
+  'runner.on': 'On',
+  'runner.off': 'Off',
   'runner.start': 'Start kanata',
   'runner.stop': 'Stop kanata',
-  'runner.startShort': 'Start',
-  'runner.stopShort': 'Stop',
-  'runner.reload': 'Reload the saved setup',
-  'runner.reloaded': 'Kanata reloaded the saved setup.',
-  'runner.onLayer': 'on layer {layer}',
+  'runner.restarted': 'Kanata was started again with the saved setup.',
 
   // ---- banners ----
   'banner.missing': '**Kanata is not set up yet.** It is the free program that changes your keys. You can already try everything out here.',
@@ -429,7 +420,6 @@ export const en = {
   'explore.code.example': 'replace a shortcut everywhere, or expand short words into long ones.',
 
   // ---- own code ----
-  'code.title': 'Your own kanata code',
   'code.intro': 'Anything you write here is added to the end of the generated file. Kanata checks it before it is saved.',
   'code.guide': 'Open the kanata guide',
   'code.extra': 'Code',
@@ -442,6 +432,11 @@ export const en = {
   'code.use': 'Use this code',
   'code.ok': 'Kanata accepts this code.',
   'code.line': 'Line {line}:',
+  'advanced.title': 'Advanced',
+  'advanced.code': 'Your own code',
+  'advanced.file': 'Generated file',
+  'advanced.log': 'Log',
+  'advanced.restart': 'Restart kanata',
 
   // ---- ideas ----
   'ideas.title': 'Or add a ready-made change',
@@ -542,7 +537,7 @@ export const en = {
   'setup.readySave': 'Your keyboard only changes after you click **Save & apply**.',
   'setup.readyUndo': 'Every change can be undone with **Undo** or Ctrl+Z.',
   'setup.readyStop': 'If your keys ever act strangely, press **Left Ctrl + Space + Esc** together. Kanata stops and everything works normally again.',
-  'setup.readyExplore': 'Curious what else is possible? **Explore** at the top shows everything your keys can do, from first steps to power tools.',
+  'setup.readyExplore': 'Curious what else is possible? **Ready-made changes** in the menu at the top right shows everything your keys can do, from first steps to power tools.',
   'setup.finish': 'Start using it',
   'setup.tour': 'Show me around',
 
@@ -581,6 +576,7 @@ export const en = {
   'settings.theme.dark': 'Dark',
   'settings.theme.system': 'Same as the system',
   'settings.textSize': 'Text size',
+  'settings.keyboard': 'Your keyboard',
   'settings.advanced': 'Show advanced options',
   'settings.advancedHint': 'Timing, kanata code, the log and the generated file.',
   'settings.perApp': 'Use other keys, or turn kanata off, in some programs',
@@ -614,8 +610,6 @@ export const en = {
   'status.line': '(line {line})',
   'status.unsaved': 'Not saved yet',
   'status.saved': 'All changes saved',
-  'status.log': 'Log',
-  'status.kbd': 'Generated file',
 
   'saved.applied': 'Saved. Your changes work now.',
   'saved.notRunning': 'Saved. Start kanata to use your changes.',
@@ -625,7 +619,6 @@ export const en = {
   'log.title': 'Kanata log',
   'log.count': 'Lines: {count}',
   'log.clear': 'Clear',
-  'log.close': 'Close log',
   'log.empty': 'Nothing here yet. Start kanata to see its log.',
 
   // ---- errors; `{detail}` is the technical part ----
@@ -657,23 +650,15 @@ export const en = {
   'tour.skip': 'Skip tour',
   'tour.finish': 'Finish',
   'tour.keyboard.title': 'Your keyboard',
-  'tour.keyboard.body': 'Click any key to change what it does. Changed keys are blue. If the picture does not look like your keyboard, click Change keyboard.',
+  'tour.keyboard.body': 'Click any key to change what it does. Changed keys are blue. If the picture does not look like your keyboard, choose another one in Settings.',
   'tour.panel.title': 'Choose what it does',
   'tour.panel.body': 'Here you decide what the selected key does: press the key you want, or choose it from a list. While no key is selected, you find ready-made changes here. Hide sidebar gives the keyboard more room.',
-  'tour.capture.title': 'Find a key by pressing it',
-  'tour.capture.body': 'Not sure which key is which? Click this, then press the real key or mouse button.',
   'tour.layers.title': 'Layers',
   'tour.layers.body': 'A layer is a second set of keys on the same keyboard. Hold a key you choose to use it, for example to turn I, J, K and L into arrow keys.',
   'tour.mouse.title': 'Mouse buttons too',
   'tour.mouse.body': 'Side buttons, middle click and the wheel can be changed just like keys.',
-  'tour.undo.title': 'Try things out',
-  'tour.undo.body': 'Every change can be undone, so there is nothing to break.',
-  'tour.save.title': 'Save & apply',
-  'tour.save.body': 'Your real keyboard changes when you click this. A setup that would not work is never saved.',
   'tour.runner.title': 'Turn it on and off',
   'tour.runner.body': 'Kanata makes the changes work in the background. Stop it here and your keyboard is normal again.',
-  'tour.explore.title': 'When you want more',
-  'tour.explore.body': 'Explore shows everything your keys can do, from first steps to power tools, and takes you straight there.',
-  'tour.help.title': 'That is it',
-  'tour.help.body': 'Help explains the words used here, lists the shortcuts and tells you what to do if a key gets stuck.',
+  'tour.more.title': 'Everything else',
+  'tour.more.body': 'This menu has ready-made changes, a way to find a key by pressing it, your settings, and help for when a key gets stuck.',
 } as const satisfies Record<string, string>;
