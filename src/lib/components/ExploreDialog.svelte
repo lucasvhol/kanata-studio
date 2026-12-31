@@ -1,5 +1,5 @@
-<!-- Everything keys can do, from first steps to power tools. Each card leads to
-     the place where it is set up. -->
+<!-- One tab with changes to add with one click, and one with everything keys can do,
+     from first steps to power tools. Each of those leads to the place where it is set up. -->
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
   import { os } from '../platform';
@@ -9,6 +9,7 @@
   import IdeaList from './IdeaList.svelte';
   import Modal from './Modal.svelte';
   import Rich from './Rich.svelte';
+  import Tabs from './Tabs.svelte';
 
   type Place = 'key' | 'shortcut' | 'tapHold' | 'layer' | 'combo' | 'app' | 'code';
   type Item = `explore.${Place}` | `recipe.${RecipeId}`;
@@ -31,54 +32,75 @@
     },
   ];
 
-  const TABS = { 'explore.key': 'key', 'explore.shortcut': 'key', 'explore.tapHold': 'tap-hold', 'explore.layer': 'layer' } as const;
+  const START: Partial<Record<Item, Wanted>> = {
+    'explore.key': { slot: 'tap', tab: 'key' },
+    'explore.shortcut': { slot: 'tap', tab: 'key' },
+    'explore.tapHold': { slot: 'hold', tab: 'key' },
+    'explore.layer': { slot: 'hold', tab: 'layer' },
+  };
+
+  const TABS = ['ready', 'learn'] as const;
+  const id = $props.id();
+  let tab = $state<(typeof TABS)[number]>('ready');
+  let content = $state<HTMLElement>();
+  $effect(() => {
+    if (ui.exploreOpen) tab = 'ready';
+  });
+
+  function show(to: typeof tab) {
+    tab = to;
+    content?.parentElement?.scrollTo({ top: 0 });
+  }
 
   const close = () => (ui.exploreOpen = false);
 
   function start(item: Item) {
     close();
-    if (item === 'explore.combo') ui.comboOpen = -1;
-    else if (item === 'explore.app') ui.appOpen = -1;
-    else if (item === 'explore.code') ui.codeOpen = true;
+    if (item === 'explore.combo') {
+      studio.selectedKey = null;
+      ui.view = 'combos';
+      ui.comboOpen = -1;
+    } else if (item === 'explore.app') ui.appOpen = -1;
+    else if (item === 'explore.code') ui.advancedOpen = 'code';
     else {
-      const wanted: Wanted =
-        item in TABS ? { tab: TABS[item as keyof typeof TABS] } : { tab: 'more', recipe: item.slice('recipe.'.length) as RecipeId };
-      ui.wanted = wanted;
+      ui.wanted = START[item] ?? { slot: 'tap', tab: 'special', recipe: item.slice('recipe.'.length) as RecipeId };
       // The key settings follow at once if a key is selected already.
       if (!studio.selectedKey) ui.notify(t('explore.pickKey', { title: t(item) }));
     }
   }
 </script>
 
-<Modal open={ui.exploreOpen} title={t('explore.title')} width="w-[68rem]" onclose={close}>
-  <p class="mb-5 text-sm text-muted">{t('explore.intro')}</p>
-  <div class="space-y-7">
-    {#each LEVELS as level, i (level.id)}
-      <section aria-labelledby="explore-{level.id}">
-        <div class="mb-3 flex items-center gap-3">
-          <span class="grid size-8 shrink-0 place-items-center rounded-full bg-accent font-semibold text-accent-fg" aria-hidden="true">{i + 1}</span>
-          <div>
-            <h3 id="explore-{level.id}" class="text-base font-semibold">{t(`explore.${level.id}`)}</h3>
-            <p class="text-sm text-muted">{t(`explore.${level.id}Body`)}</p>
-          </div>
-        </div>
-        <ul class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3">
-          {#each level.items as item (item)}
-            <li class="flex flex-col gap-1.5 rounded-xl border border-border-strong p-4 text-sm">
-              <h4 class="font-semibold">{t(item)}</h4>
-              <p><Rich key={`${item}.body`} /></p>
-              <p class="text-xs text-muted">{t('recipe.example', { example: t(`${item}.example`) })}</p>
-              <button class="btn mt-auto self-start" aria-label="{t('explore.try')}: {t(item)}" onclick={() => start(item)}>{t('explore.try')}</button>
-            </li>
-          {/each}
-        </ul>
-      </section>
-    {/each}
-
-    <section aria-labelledby="explore-ready">
-      <h3 id="explore-ready" class="text-base font-semibold">{t('explore.ready')}</h3>
-      <p class="mb-3 text-sm text-muted">{t('explore.readyBody')}</p>
+<!-- As high as it can be for both, so that the tabs stay where they are. -->
+<Modal open={ui.exploreOpen} title={t('explore.title')} width="w-[68rem]" height="h-[44rem]" onclose={close}>
+  <div bind:this={content} class="sticky -top-1 z-10 -mx-6 -mt-1 bg-panel px-6 pt-1 pb-4">
+    <Tabs {id} label={t('explore.title')} tabs={TABS.map((value) => ({ value, label: t(`explore.tab.${value}`) }))} value={tab} onchange={show} />
+  </div>
+  <div id="{id}-panel" role="tabpanel" aria-labelledby="{id}-{tab}">
+    {#if tab === 'ready'}
+      <p class="mb-2 text-sm text-muted">{t('explore.readyBody')}</p>
       <IdeaList notify all />
-    </section>
+    {:else}
+      <p class="mb-6 text-sm text-muted">{t('explore.intro')}</p>
+      <div class="space-y-9">
+        {#each LEVELS as level (level.id)}
+          <section aria-labelledby="explore-{level.id}">
+            <h3 id="explore-{level.id}" class="font-semibold">{t(`explore.${level.id}`)}</h3>
+            <p class="text-sm text-muted">{t(`explore.${level.id}Body`)}</p>
+            <ul class="mt-2 grid grid-cols-[repeat(auto-fill,minmax(24rem,1fr))] gap-x-10">
+              {#each level.items as item (item)}
+                <li class="flex items-start gap-4 border-b border-border py-3.5 text-sm">
+                  <div class="min-w-0 flex-1">
+                    <h4 class="font-semibold">{t(item)}</h4>
+                    <p class="mt-0.5"><Rich key={`${item}.body`} /></p>
+                    <p class="mt-0.5 text-xs text-muted">{t('recipe.example', { example: t(`${item}.example`) })}</p>
+                  </div>
+                  <button class="btn shrink-0" aria-label="{t('explore.try')}: {t(item)}" onclick={() => start(item)}>{t('explore.try')}</button>
+                </li>
+              {/each}
+            </ul>
+          </section>
+        {/each}
+      </div>
+    {/if}
   </div>
 </Modal>

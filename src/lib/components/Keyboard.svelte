@@ -12,7 +12,6 @@
     summarize?: (key: string) => KeySummary;
     /** What screen readers say for a key. */
     spoken?: (key: string, s: KeySummary) => string;
-    accentFor?: (s: KeySummary) => string | undefined;
     /** Leave out when a click picks a key instead of selecting it. */
     selected?: string | null;
     pressed?: ReadonlySet<string>;
@@ -22,9 +21,8 @@
   let {
     layout,
     label,
-    summarize = (k) => ({ main: keyLabel(k), phrase: '', kind: 'default' }),
+    summarize = () => ({ phrase: '', kind: 'default' }),
     spoken = keyLabel,
-    accentFor = () => undefined,
     selected,
     pressed = new Set(),
     onselect,
@@ -32,14 +30,17 @@
 
   /** Pixels per layout unit in the drawing. It scales to the space it gets. */
   const UNIT = 54;
-  const px = (k: KeyGeom): KeyGeom => ({
-    ...k,
-    x: k.x * UNIT,
-    y: k.y * UNIT,
-    w: k.w * UNIT,
-    h: k.h * UNIT,
-    ...(k.extra ? { extra: { x: k.extra.x * UNIT, y: k.extra.y * UNIT, w: k.extra.w * UNIT, h: k.extra.h * UNIT } } : {}),
-  });
+  let shown = $state(0);
+  let tall = $state(0);
+  /** The same for the height. In a low window, the keys are lower than they are wide. */
+  let rise = $derived(shown && tall ? (UNIT * tall * layout.width) / (shown * layout.height) : UNIT);
+  const box = (k: Pick<KeyGeom, 'x' | 'y' | 'w' | 'h'>) => ({ x: k.x * UNIT, y: k.y * rise, w: k.w * UNIT, h: k.h * rise });
+  const px = (k: KeyGeom): KeyGeom => ({ ...k, ...box(k), ...(k.extra ? { extra: box(k.extra) } : {}) });
+
+  /** In the smallest window. It only gets narrower when everything is magnified, and the text with it. */
+  const NARROWEST = 896;
+  /** One CSS pixel in the units of the drawing, for text that has to stay readable. */
+  let pixel = $derived(shown ? (layout.width * UNIT) / Math.max(shown, NARROWEST) : 1);
 
   let keys = $derived(layout.keys.filter((k) => !k.fixed));
   let svg = $state<SVGSVGElement>();
@@ -92,27 +93,50 @@
   }
 </script>
 
-<svg
-  bind:this={svg}
-  {onkeydown}
-  viewBox="0 0 {layout.width * UNIT} {layout.height * UNIT}"
-  class="h-auto w-full"
-  role="toolbar"
-  tabindex="-1"
-  aria-label={t('keyboard.instructions', { name: label })}
->
-  {#each layout.keys as k (k.name)}
-    {@const s = summarize(k.name)}
-    <Keycap
-      geom={px(k)}
-      summary={s}
-      spoken={spoken(k.name, s)}
-      accent={accentFor(s)}
-      selected={selected === undefined ? undefined : selected === k.name}
-      pressed={pressed.has(k.name)}
-      tabbable={tabStop === k.name}
-      onfocus={(n) => (current = n)}
-      {onselect}
-    />
-  {/each}
-</svg>
+<div class="case">
+  <div class="h-full" bind:clientWidth={shown} bind:clientHeight={tall}>
+    <svg
+      bind:this={svg}
+      {onkeydown}
+      viewBox="0 0 {layout.width * UNIT} {layout.height * rise}"
+      class="block size-full overflow-visible"
+      role="toolbar"
+      tabindex="-1"
+      aria-label={t('keyboard.instructions', { name: label })}
+    >
+      {#each layout.keys as k (k.name)}
+        {@const s = summarize(k.name)}
+        <Keycap
+          geom={px(k)}
+          summary={s}
+          spoken={spoken(k.name, s)}
+          {pixel}
+          selected={selected === undefined ? undefined : selected === k.name}
+          pressed={pressed.has(k.name)}
+          tabbable={tabStop === k.name}
+          onfocus={(n) => (current = n)}
+          {onselect}
+        />
+      {/each}
+    </svg>
+  </div>
+</div>
+
+<style>
+  .case {
+    --pad: 0.5rem;
+    /* With keys as high as they are wide. */
+    --full: calc((100cqw - 2 * var(--pad)) / var(--ratio));
+    /* Lower keys would have no room for two lines of text. */
+    --lowest: calc(var(--rows) * 42px);
+    height: calc(max(min(var(--room) - 2 * var(--pad), var(--full)), min(var(--lowest), var(--full))) + 2 * var(--pad));
+    border-radius: 0.875rem;
+    background: var(--case);
+    padding: var(--pad);
+  }
+  @media (forced-colors: active) {
+    .case {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

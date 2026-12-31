@@ -7,6 +7,7 @@ import type {
   AppProfile_Serialize,
   AppProgram_Serialize,
   Combo_Serialize,
+  AtRisk as GenAtRisk,
   FrontApp as GenFrontApp,
   Intent_Deserialize,
   KanataInfo_Serialize,
@@ -30,6 +31,7 @@ import type {
 export type UpdateInfo = GenUpdateInfo;
 export type AppProfile = AppProfile_Serialize;
 export type AppProgram = AppProgram_Serialize;
+export type AtRisk = GenAtRisk;
 export type FrontApp = GenFrontApp;
 export type OpenProgram = OpenProgram_Serialize;
 export type Action = Action_Serialize;

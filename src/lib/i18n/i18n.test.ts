@@ -42,14 +42,14 @@ describe('completeness', () => {
     // Keys built from an id, such as `error.${kind}`, are listed by prefix.
     const dynamic = [...source.matchAll(/`([\w.-]+[.])\$\{[^}]+\}([\w.-]*)`/g)].map((m) => [m[1]!, m[2]!] as const);
     const partial = [...source.matchAll(/`([\w-]+\.)\$\{[^}]+\}Hint`/g)].map((m) => m[1]!);
-    const unused = keys.filter(
-      (k) =>
-        !source.includes(`'${k}'`) &&
-        !source.includes(`"${k}"`) &&
-        !dynamic.some(([a, b]) => k.startsWith(a) && k.endsWith(b)) &&
-        !partial.some((a) => k.startsWith(a) && k.endsWith('Hint')),
-    );
-    expect(unused).toEqual([]);
+    const isUsed = (k: string): boolean =>
+      source.includes(`'${k}'`) ||
+      source.includes(`"${k}"`) ||
+      dynamic.some(([a, b]) => k.startsWith(a) && k.endsWith(b)) ||
+      partial.some((a) => k.startsWith(a) && k.endsWith('Hint'));
+    // `tFor` chooses these in place of the message without the ending.
+    const other = (k: string) => k.replace(/\.(mouse|wheel)$/, '');
+    expect(keys.filter((k) => !isUsed(k) && !(other(k) !== k && keys.includes(other(k) as MessageKey) && isUsed(other(k))))).toEqual([]);
   });
 });
 

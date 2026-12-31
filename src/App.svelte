@@ -3,42 +3,42 @@
 
   import { saveAndApply } from './lib/actions';
   import { backend } from './lib/api';
-  import ActionPanel from './lib/components/ActionPanel.svelte';
+  import AdvancedDialog from './lib/components/AdvancedDialog.svelte';
   import AppDialog from './lib/components/AppDialog.svelte';
-  import Apps from './lib/components/Apps.svelte';
-  import Banner from './lib/components/Banner.svelte';
-  import CodeDialog from './lib/components/CodeDialog.svelte';
-  import ComboDialog from './lib/components/ComboDialog.svelte';
+  import ChangesBar from './lib/components/ChangesBar.svelte';
+  import ComboEditor from './lib/components/ComboEditor.svelte';
   import Combos from './lib/components/Combos.svelte';
   import EngineDialog from './lib/components/EngineDialog.svelte';
   import ExploreDialog from './lib/components/ExploreDialog.svelte';
   import HelpDialog from './lib/components/HelpDialog.svelte';
-  import KbdPreview from './lib/components/KbdPreview.svelte';
+  import Hint from './lib/components/Hint.svelte';
+  import Icon from './lib/components/Icon.svelte';
+  import KanataButton from './lib/components/KanataButton.svelte';
   import KeyboardDialog from './lib/components/KeyboardDialog.svelte';
   import Keyboard from './lib/components/Keyboard.svelte';
-  import KeyPickerDialog from './lib/components/KeyPickerDialog.svelte';
-  import LanguageSelect from './lib/components/LanguageSelect.svelte';
+  import KeyEditor from './lib/components/KeyEditor.svelte';
   import LayerBar from './lib/components/LayerBar.svelte';
-  import LogDrawer from './lib/components/LogDrawer.svelte';
+  import Menu, { type MenuItem } from './lib/components/Menu.svelte';
+  import Messages from './lib/components/Messages.svelte';
   import Mouse from './lib/components/Mouse.svelte';
   import OffKeyboard from './lib/components/OffKeyboard.svelte';
-  import RunnerControl from './lib/components/RunnerControl.svelte';
+  import PickerDialog from './lib/components/PickerDialog.svelte';
+  import QuitDialog from './lib/components/QuitDialog.svelte';
   import SettingsDialog from './lib/components/SettingsDialog.svelte';
   import SetupWizard from './lib/components/SetupWizard.svelte';
-  import StatusBar from './lib/components/StatusBar.svelte';
   import Toast from './lib/components/Toast.svelte';
   import Tour from './lib/components/Tour.svelte';
   import UpdateDialog from './lib/components/UpdateDialog.svelte';
-  import { hasMessage, i18n, t } from './lib/i18n/index.svelte';
-  import { codeToName, keyLabel, mouseButtonToName, wheelToName } from './lib/keys';
-  import type { Layout } from './lib/layout';
-  import { os } from './lib/platform';
+  import ViewSwitch from './lib/components/ViewSwitch.svelte';
+  import { i18n, t } from './lib/i18n/index.svelte';
+  import { codeToName, keyboardName, mouseButtonToName, wheelToName } from './lib/keys';
   import { runner } from './lib/runner.svelte';
   import { studio } from './lib/state.svelte';
   import { spokenLabel, summarize, type KeySummary } from './lib/summary';
   import { theme } from './lib/theme.svelte';
   import { ui } from './lib/ui.svelte';
   import { updates } from './lib/updates.svelte';
+  import icon from '../src-tauri/icons/64x64.png';
 
   theme.apply();
 
@@ -54,6 +54,9 @@
   onMount(async () => {
     if (!ui.setupDone) ui.setupOpen = true;
     try {
+      // Nothing is being written yet, also after the page was loaded again.
+      await backend.setUnaddedText(false);
+      await backend.onQuitAsked((risk) => (ui.quitAsked = risk));
       await studio.load();
       await runner.init();
       await updates.init();
@@ -62,27 +65,57 @@
     }
   });
 
-  const layoutName = (l: Layout) => {
-    if (l.kind === 'keyboard') return t('keyboard.name', { size: t(`size.${l.size}`), standard: t(`standard.${l.standard}`) });
-    const key = `layout.${l.id}`;
-    return hasMessage(key) ? t(key) : l.name;
-  };
-
-  const summary = (key: string): KeySummary =>
-    studio.project ? summarize(studio.project, studio.activeLayer, key) : { main: keyLabel(key), phrase: '', kind: 'default' };
+  function summary(key: string): KeySummary {
+    if (!studio.project) return { phrase: '', kind: 'default' };
+    const s = summarize(studio.project, studio.activeLayer, key);
+    return studio.hasProblem(key) ? { ...s, problem: true } : s;
+  }
   const spoken = (key: string, s: KeySummary) => spokenLabel(key, s, studio.baseLayer);
-  const accentFor = (s: KeySummary) => (s.layer ? studio.layerColor(s.layer) : undefined);
 
   async function select(key: string, byKeyboard = false) {
     studio.toggle(key);
-    if (!byKeyboard || !studio.selectedKey) return;
-    // Keyboard users go on to the settings; "Done" brings them back here.
-    await tick();
-    document.getElementById('panel-title')?.focus();
+    if (byKeyboard && studio.selectedKey) await toEditor();
   }
 
-  /** Whether any key in the pictures opens a layer, for the legend. */
-  let opensLayers = $derived((studio.project?.layers.length ?? 0) > 1);
+  async function selectCombo(index: number, byKeyboard: boolean) {
+    ui.comboOpen = ui.comboOpen === index ? null : index;
+    if (byKeyboard && ui.comboOpen !== null) await toEditor();
+  }
+
+  /** Keyboard users go on to the settings. Closing them leads back. */
+  async function toEditor() {
+    await tick();
+    document.getElementById('editor-title')?.focus({ preventScroll: true });
+  }
+
+  let editing = $derived(ui.view === 'combos' ? ui.comboOpen !== null : !!studio.selectedKey);
+
+  /** Height of the layers and messages above the picture. */
+  let above = $state(0);
+
+  // Everything fits, and nothing moves, except with enlarged text. Then the row
+  // may be further down.
+  $effect(() => {
+    if (!editing && !studio.capturing) return;
+    void [studio.selectedKey, ui.comboOpen];
+    void tick().then(() => document.querySelector('.editor-space')?.scrollIntoView({ block: 'nearest' }));
+  });
+
+  function find() {
+    studio.capturing = true;
+    ui.announce(t('find.hint'));
+  }
+
+  let menu = $derived<MenuItem[]>([
+    ...(updates.available
+      ? [{ icon: 'reload' as const, label: t('update.available', { version: updates.available.version }), run: () => (ui.updateOpen = true) }]
+      : []),
+    { icon: 'explore', label: t('explore.title'), run: () => (ui.exploreOpen = true) },
+    { icon: 'find', label: t('header.find'), run: find },
+    { icon: 'settings', label: t('settings.title'), run: () => (ui.settingsOpen = true) },
+    { icon: 'code', label: t('advanced.title'), run: () => (ui.advancedOpen = 'code') },
+    { icon: 'help', label: t('help.title'), run: () => (ui.helpOpen = true) },
+  ]);
 
   /** True while typing in a form field, where key presses must not be stolen. */
   const typing = (e: Event) =>
@@ -112,7 +145,10 @@
     if (typing(e) && !studio.capturing) return;
     const name = codeToName(e.code);
     if (!name) return;
-    if (studio.capturing) e.preventDefault();
+    if (studio.capturing) {
+      e.preventDefault();
+      if (e.repeat) return; // still the key that started this
+    }
     if (e.key === 'Escape' && studio.capturing) {
       studio.capturing = false;
       return;
@@ -127,7 +163,7 @@
 
   function onpointerdown(e: PointerEvent) {
     const name = mouseButtonToName(e.button);
-    if (!name) return;
+    if (!name || (e.target as Element).closest?.('[data-no-capture]')) return;
     // Only left-click is ordinary UI interaction; the others are captured.
     if (studio.capturing || e.button !== 0) {
       e.preventDefault();
@@ -166,127 +202,89 @@
   class="sr-only z-50 rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-accent-fg focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
   onclick={(e) => {
     e.preventDefault();
-    document.querySelector<SVGGElement>('#keyboard [data-key][tabindex="0"]')?.focus();
+    ui.view = 'keyboard';
+    void tick().then(() => document.querySelector<SVGGElement>('#keyboard [data-key][tabindex="0"]')?.focus());
   }}>{t('app.skip')}</a
 >
 
+{#snippet editor()}
+  <!-- Its space is always there, so that selecting something moves nothing. -->
+  <div class="editor-space">
+    {#if !studio.capturing}
+      {#if studio.selectedKey}<KeyEditor />{:else if ui.comboOpen !== null}<ComboEditor />{/if}
+    {/if}
+    <Hint {editing} />
+  </div>
+{/snippet}
+
 <div class="@container/app flex h-full flex-col">
-  <header class="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-border bg-panel px-4 py-2">
-    <div class="mr-2 flex items-center gap-2">
-      <span class="grid size-8 place-items-center rounded-lg bg-accent text-sm font-bold text-accent-fg" aria-hidden="true">K</span>
-      <h1 class="text-sm font-semibold">Kanata Studio</h1>
-    </div>
+  <!-- Everything is in one scrolling area, so all of it has the same edges. -->
+  <div
+    class="scroller"
+    style:--ratio={studio.keyboard.width / studio.keyboard.height}
+    style:--rows={studio.keyboard.height}
+    style:--above={above ? `${above}px` : undefined}
+  >
+    <header class="topbar">
+      <div class="frame flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <img src={icon} alt="" class="size-7" />
+          <h1 class="text-sm font-semibold whitespace-nowrap">Kanata Studio</h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <KanataButton />
+          <div data-tour="more"><Menu label={t('header.more')} items={menu} button="btn size-9 !p-0" /></div>
+        </div>
+      </div>
+    </header>
 
-    <div class="flex gap-1" data-tour="undo">
-      <button class="btn" disabled={!studio.canUndo} title={t('header.undo')} onclick={() => studio.undo()}>
-        <span aria-hidden="true">↶</span> {t('common.undo')}
-      </button>
-      <button class="btn" disabled={!studio.canRedo} title={t('header.redo')} aria-label={t('common.redo')} onclick={() => studio.redo()}>
-        <span aria-hidden="true">↷</span>
-      </button>
-    </div>
-    <button class="btn" data-tour="explore" title={t('explore.title')} onclick={() => (ui.exploreOpen = true)}
-      ><span aria-hidden="true">✦</span> {t('header.explore')}</button
-    >
+    <main class="frame outline-none" tabindex="-1" aria-label={t('app.main')}>
+      <div class="flow-root" bind:offsetHeight={above}>
+        <div class="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          {#if ui.view === 'combos'}
+            <button class="btn" data-combo="-1" onclick={(e) => selectCombo(-1, e.detail === 0)}><Icon name="plus" />{t('combos.new')}</button>
+          {:else}
+            <div class="min-w-0 flex-1 basis-96"><LayerBar /></div>
+          {/if}
+          <ViewSwitch />
+        </div>
+        <Messages />
+      </div>
 
-    <div class="ml-auto flex flex-wrap items-center gap-2">
-      <div data-tour="runner"><RunnerControl /></div>
-      <span class="h-6 w-px bg-border" aria-hidden="true"></span>
-      <LanguageSelect />
-      <button class="btn" onclick={() => (ui.settingsOpen = true)}><span aria-hidden="true">⚙</span> {t('header.settings')}</button>
-      <button class="btn" data-tour="help" onclick={() => (ui.helpOpen = true)}><span aria-hidden="true">?</span> {t('header.help')}</button>
-      <button
-        data-tour="save"
-        class="btn-primary"
-        disabled={!studio.native || !!studio.problem}
-        title={studio.native ? t('header.saveHint') : t('header.saveDesktopOnly')}
-        onclick={saveAndApply}
-      >
-        {#if studio.dirty}<span class="mr-1 inline-block size-2 rounded-full bg-accent-fg" aria-hidden="true"></span>{/if}
-        {t('header.save')}
-      </button>
-    </div>
-  </header>
-
-  <Banner />
-
-  <div class="flex min-h-0 flex-1 flex-col @max-[66rem]/app:overflow-y-auto @min-[66rem]/app:flex-row">
-    <main class="flex min-w-0 flex-col gap-4 p-5 @min-[66rem]/app:flex-1 @min-[66rem]/app:overflow-y-auto" aria-label={t('app.main')}>
-      <LayerBar />
-
-      {#each studio.layouts as layout (layout.kind)}
-        <section
-          class="rounded-2xl border border-border bg-panel p-4 shadow-sm"
-          aria-labelledby="layout-{layout.kind}"
-          data-tour={layout.kind}
-          id={layout.kind}
-        >
-          <div class="mb-3 flex flex-wrap items-center gap-2">
-            <h2 id="layout-{layout.kind}" class="text-sm font-semibold">{layoutName(layout)}</h2>
-            {#if layout.kind === 'keyboard'}
-              <button class="btn-quiet underline" onclick={() => (ui.keyboardOpen = true)}>{t('keyboard.change')}</button>
-              <button
-                data-tour="capture"
-                class="ml-auto {studio.capturing ? 'btn-on animate-pulse' : 'btn'}"
-                aria-pressed={studio.capturing}
-                onclick={() => {
-                  studio.capturing = !studio.capturing;
-                  if (studio.capturing) ui.announce(t('header.findHint'));
-                }}
-                title={t('header.findHint')}
-              >
-                <span aria-hidden="true">◎</span>
-                {studio.capturing ? t('header.finding') : t('header.find')}
-              </button>
-            {/if}
-          </div>
-          {#if layout.kind === 'keyboard'}
+      {#if ui.view === 'keyboard'}
+        {@const name = keyboardName(studio.keyboard)}
+        <section aria-labelledby="layout-keyboard" id="keyboard">
+          <h2 id="layout-keyboard" class="sr-only">{name}</h2>
+          <div class="picture" data-tour="keyboard">
             <Keyboard
-              {layout}
-              label={layoutName(layout)}
+              layout={studio.keyboard}
+              label={name}
               summarize={summary}
               {spoken}
-              {accentFor}
               selected={studio.selectedKey}
               pressed={studio.pressed}
               onselect={select}
             />
-            <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label={t('legend.label')}>
-              <li class="flex items-center gap-1.5"><span class="legend-swatch changed"></span>{t('legend.changed')}</li>
-              {#if !studio.isBase}
-                <li class="flex items-center gap-1.5">
-                  <span class="legend-swatch inherited"></span>{t('legend.inherited', { base: studio.baseLayer })}
-                </li>
-              {/if}
-              <li class="flex items-center gap-1.5"><span class="legend-swatch selected"></span>{t('legend.selected')}</li>
-              <li class="flex items-center gap-1.5"><span class="legend-swatch pressed"></span>{t('legend.pressed')}</li>
-              {#if opensLayers}<li class="flex items-center gap-1.5"><span aria-hidden="true">▸</span>{t('legend.layer')}</li>{/if}
-            </ul>
-          {:else}
-            <div class="max-w-xl">
-              <Mouse summarize={summary} {accentFor} selected={studio.selectedKey} pressed={studio.pressed} onselect={select} />
-            </div>
-          {/if}
-        </section>
-        {#if layout.kind === 'keyboard'}
+          </div>
+          {@render editor()}
           <OffKeyboard summarize={summary} />
-          <Combos />
-          {#if runner.settings?.perApp && os === 'windows'}<Apps />{/if}
-        {/if}
-      {/each}
-
-      {#if studio.showKbd && ui.advanced}
-        <KbdPreview />
+        </section>
+      {:else if ui.view === 'mouse'}
+        <section aria-labelledby="layout-mouse" id="mouse">
+          <h2 id="layout-mouse" class="sr-only">{t('layout.mouse_5btn')}</h2>
+          <div class="picture"><Mouse summarize={summary} selected={studio.selectedKey} pressed={studio.pressed} onselect={select} /></div>
+          {@render editor()}
+          <OffKeyboard summarize={summary} mouse />
+        </section>
+      {:else}
+        <div class="picture"><Combos onselect={selectCombo} /></div>
+        {@render editor()}
+        {#if ui.comboOpen === -1}<p class="max-w-prose pb-4 text-xs text-muted">{t('combos.hint')}</p>{/if}
       {/if}
     </main>
-
-    <ActionPanel />
   </div>
 
-  {#if runner.showLogs && ui.advanced}
-    <LogDrawer />
-  {/if}
-  <StatusBar />
+  <ChangesBar />
 </div>
 
 <div class="sr-only" role="status" aria-live="polite">{ui.message}</div>
@@ -298,40 +296,49 @@
 <KeyboardDialog />
 <EngineDialog />
 <ExploreDialog />
-<CodeDialog />
-<ComboDialog />
+<AdvancedDialog />
 <AppDialog />
-<KeyPickerDialog />
+<PickerDialog />
 <SetupWizard />
 <Tour />
+<QuitDialog />
 
 <style>
-  .legend-swatch {
-    display: inline-block;
-    width: 1.1rem;
-    height: 0.8rem;
-    border-radius: 3px;
-    border: 1px solid var(--key-side);
-    background: var(--key-top);
+  .scroller {
+    --edge: 1.5rem;
+    /* What is around the picture: the top bar, the layers and messages, and the
+       spaces that are kept for the editor row and for the bar with unsaved
+       changes. The picture gets the rest, whatever is selected or unsaved. */
+    --top: 3.25rem;
+    --editor: 4.5rem;
+    --room: calc(100vh - var(--top) - var(--above, 3.25rem) - var(--editor) - var(--bar));
+    /* As wide as the window. If it is low, the keys get lower first, down to two
+       thirds of their width. After that, everything gets narrower. */
+    --frame: min(90rem, max(60rem, var(--room) * var(--ratio) * 1.5));
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    /* A scrollbar must not make the picture narrower when it appears. */
+    scrollbar-gutter: stable both-edges;
   }
-  .legend-swatch.changed {
-    background: var(--key-changed);
+  .frame {
+    /* Measured from the window, because a scrollbar takes some of the area. */
+    width: min(100cqw - 2 * var(--edge), var(--frame));
+    margin-inline: auto;
   }
-  .legend-swatch.inherited {
-    border: 1.5px dashed var(--key-transparent);
+  .topbar {
+    padding-block: 0.5rem;
   }
-  .legend-swatch.selected {
-    border: 2px solid var(--key-selected);
+  .picture {
+    container: picture / inline-size;
   }
-  .legend-swatch.pressed {
-    background: var(--key-pressed);
+  .editor-space {
+    min-height: var(--editor);
+    padding-block: 0.5rem;
   }
-  @media (forced-colors: active) {
-    .legend-swatch.changed {
-      border: 2px solid Highlight;
-    }
-    .legend-swatch.selected {
-      border-width: 4px;
+  @container app (max-width: 40rem) {
+    .scroller {
+      --edge: 1rem;
     }
   }
 </style>

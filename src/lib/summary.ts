@@ -3,28 +3,55 @@
  * readers. Pure apart from the current language, so it is unit-tested.
  */
 import { t } from './i18n/index.svelte';
-import { keyLabel, MOD_LABEL, MOD_ORDER } from './keys';
+import { keyLabel, MOD_LABEL, MOD_ORDER, shortLabel, tFor } from './keys';
 import { DIRECTIONS, recognise, type Values } from './recipes';
+import type { IconName } from './components/Icon.svelte';
 import type { Action, Mod, Project } from './types';
 
 export interface KeySummary {
-  /** Main text on the keycap. */
-  main: string;
-  /** Second line (tap-hold hold action). */
-  sub?: string;
+  /** What a tap does now. Left out while that is still what is printed on the key. */
+  main?: string;
+  /** The same with the fixed short names of keys, for a key too small for it. */
+  short?: string;
+  /** The same with signs for Ctrl, Shift and Win, for an even smaller one. */
+  signs?: string;
+  /** Drawn in place of `main`. */
+  icon?: IconName;
+  /** In the corner: the modifier it is when held, or a sign that there is more. */
+  corner?: string;
+  /** The same for a key too small for it: with short names, then with signs. */
+  cornerShort?: string[];
+  /** Colour of the layer it opens when held, for the dot in the corner. */
+  dot?: string;
   /** What the key does, in words. */
   phrase: string;
   kind: Action['kind'] | 'default';
-  /** Layer whose colour should tint the key. */
-  layer?: string;
   /** True when the action is inherited through `_`. */
   inherited?: boolean;
+  /** True when kanata cannot use what it does. */
+  problem?: boolean;
 }
 
-function comboText(a: Extract<Action, { kind: 'key' }>): string {
+/** Everybody knows these better as signs, and they fit on every key. */
+const ICONS: Partial<Record<string, IconName>> = {
+  mute: 'mute', vold: 'volume-down', volu: 'volume-up', pp: 'play-pause', prev: 'previous', next: 'next',
+};
+
+function comboText(a: Extract<Action, { kind: 'key' }>, brief = false): string {
   const mods = [...a.mods].sort((x, y) => MOD_ORDER.indexOf(x) - MOD_ORDER.indexOf(y));
-  return [...mods.map((m) => MOD_LABEL[m]), keyLabel(a.name)].join('+');
+  return [...mods.map((m) => MOD_LABEL[m]), (brief ? shortLabel : keyLabel)(a.name)].join('+');
 }
+
+/** The others have no sign, or are short already. */
+const SIGNS: Partial<Record<string, string>> = { Ctrl: '^', Shift: '⇧', Win: '⊞' };
+/** For keys too small for the whole shortcut. The thin space keeps the arrow off the letter. */
+const withSigns = (text: string) =>
+  text
+    .replace(/Ctrl\+/g, '^')
+    .replace(/Shift\+/g, '⇧\u200a')
+    .replace(/Win\+/g, '⊞\u200a')
+    // A modifier alone, also one that counts for the next key.
+    .replace(/^(1× )?(Ctrl|Shift|Win)$/, (_, once = '', mod) => once + SIGNS[mod]);
 
 const shorten = (text: string, max: number) => {
   const chars = [...text.replace(/\s+/g, ' ')];
@@ -39,30 +66,27 @@ interface Filled {
 const filled = (v: Values) => v as unknown as Filled;
 
 const ARROW = { up: '↑', down: '↓', left: '←', right: '→' } as const;
-/** Printed before what a key does together with a modifier. */
-const MOD_SIGN: Record<Mod, string> = { shift: '⇧', ctrl: 'Ctrl+', alt: 'Alt+', altgr: 'AltGr+', meta: 'Win+' };
-
-/** One or two lines for a keycap, for special actions. */
-function specialText(a: Action, project?: Project): { main: string; sub?: string } | undefined {
+/** Text for a keycap, and what goes in its corner, for special actions. */
+function specialText(a: Action, project?: Project, brief = false): { main: string; corner?: string } | undefined {
   const known = recognise(a);
   if (!known) return undefined;
   const v = filled(known.values);
-  const say = (x: Action) => actionText(x, project);
+  const say = (x: Action) => actionText(x, project, brief);
   switch (known.recipe.id) {
     case 'text':
       return { main: `“${shorten(v.text, 12)}”` };
     case 'capsWord':
-      return { main: t('cap.capsWord') };
+      return { main: t(brief ? 'short.capsWord' : 'cap.capsWord') };
     case 'again':
-      return { main: t('cap.again') };
+      return { main: t(brief ? 'short.again' : 'cap.again') };
     case 'taps':
-      return { main: say(v.once), sub: `2× ${say(v.twice)}` };
+      return { main: say(v.once), corner: v.thrice ? '3×' : '2×' };
     case 'withMod':
-      return { main: say(v.normally), sub: `${MOD_SIGN[v.mod]}${say(v.other)}` };
+      return { main: say(v.normally), corner: v.mod === 'shift' ? '⇧' : MOD_LABEL[v.mod] };
     case 'both':
-      return { main: say(v.first), sub: `+ ${say(v.second)}` };
+      return { main: say(v.first), corner: '+' };
     case 'sequence':
-      return { main: say(v.steps[0]!), sub: `… ${say(v.steps.at(-1)!)}` };
+      return { main: say(v.steps[0]!), corner: '…' };
     case 'repeat':
       return { main: `⟳ ${say(v.what)}` };
     case 'record':
@@ -70,16 +94,16 @@ function specialText(a: Action, project?: Project): { main: string; sub?: string
     case 'play':
       return { main: `▶ ${v.slot}` };
     case 'pointer':
-      return { main: t('cap.pointer', { arrow: ARROW[v.direction] }) };
+      return { main: t(brief ? 'short.pointer' : 'cap.pointer', { arrow: ARROW[v.direction] }) };
     case 'scroll':
-      return { main: t('cap.scroll', { arrow: ARROW[v.direction] }) };
+      return { main: t(brief ? 'short.scroll' : 'cap.scroll', { arrow: ARROW[v.direction] }) };
     default:
       return undefined;
   }
 }
 
 /** Special actions in words. */
-function specialPhrase(a: Action, project?: Project): string | undefined {
+function specialPhrase(a: Action, project?: Project, key = ''): string | undefined {
   const known = recognise(a);
   if (!known) return undefined;
   const v = filled(known.values);
@@ -93,8 +117,8 @@ function specialPhrase(a: Action, project?: Project): string | undefined {
       return t('action.again');
     case 'taps':
       return v.thrice
-        ? t('action.taps3', { once: say(v.once), twice: say(v.twice), thrice: say(v.thrice) })
-        : t('action.taps2', { once: say(v.once), twice: say(v.twice) });
+        ? tFor(key, 'action.taps3', { once: say(v.once), twice: say(v.twice), thrice: say(v.thrice) })
+        : tFor(key, 'action.taps2', { once: say(v.once), twice: say(v.twice) });
     case 'withMod':
       return t('action.withMod', { normally: say(v.normally), other: say(v.other), mod: MOD_LABEL[v.mod] });
     case 'both':
@@ -114,41 +138,40 @@ function specialPhrase(a: Action, project?: Project): string | undefined {
   }
 }
 
-/** Short text for a keycap. Layers get a symbol, explained in the legend. */
-export function actionText(a: Action, project?: Project): string {
+/** Short text for a keycap. `brief` uses the fixed short names of keys. */
+export function actionText(a: Action, project?: Project, brief = false): string {
   switch (a.kind) {
     case 'key':
-      return comboText(a);
+      return comboText(a, brief);
     case 'tap-hold':
-      return `${actionText(a.tap, project)} / ${actionText(a.hold, project)}`;
+      return `${actionText(a.tap, project, brief)} / ${actionText(a.hold, project, brief)}`;
     case 'layer-while-held':
-      return `▸ ${a.layer}`;
     case 'layer-switch':
-      return `⇥ ${a.layer}`;
+      return a.layer;
     case 'one-shot':
-      return `1× ${actionText(a.action, project)}`;
+      return `1× ${actionText(a.action, project, brief)}`;
     case 'macro':
       return `Macro (${a.steps.length})`;
     case 'alias': {
       const target = project?.aliases[a.name];
-      return target ? actionText(target, project) : `@${a.name}`;
+      return target ? actionText(target, project, brief) : `@${a.name}`;
     }
     case 'transparent':
       return '▽';
     case 'no-op':
       return '✕';
     case 'raw':
-      return specialText(a, project)?.main ?? shorten(a.text, 14);
+      return specialText(a, project, brief)?.main ?? shorten(a.text, 14);
   }
 }
 
-/** The same in words, to use inside a sentence. */
-export function actionPhrase(a: Action, project?: Project): string {
+/** The same in words, to use inside a sentence. `key` is the one that does it. */
+export function actionPhrase(a: Action, project?: Project, key = ''): string {
   switch (a.kind) {
     case 'key':
       return comboText(a);
     case 'tap-hold':
-      return t('action.tapHold', { tap: actionPhrase(a.tap, project), hold: actionPhrase(a.hold, project) });
+      return tFor(key, 'action.tapHold', { tap: actionPhrase(a.tap, project), hold: actionPhrase(a.hold, project) });
     case 'layer-while-held':
       return t('action.layerHeld', { layer: a.layer });
     case 'layer-switch':
@@ -159,55 +182,32 @@ export function actionPhrase(a: Action, project?: Project): string {
       return t('action.macro', { count: a.steps.length });
     case 'alias': {
       const target = project?.aliases[a.name];
-      return target ? actionPhrase(target, project) : `@${a.name}`;
+      return target ? actionPhrase(target, project, key) : `@${a.name}`;
     }
     case 'transparent':
       return t('action.normal');
     case 'no-op':
       return t('action.nothing');
     case 'raw':
-      return specialPhrase(a, project) ?? a.text;
+      return specialPhrase(a, project, key) ?? a.text;
   }
 }
 
-/** One plain sentence saying what `key` does. */
-export function sentence(key: string, a: Action | undefined, project: Project, layer: string): string {
-  const name = keyLabel(key);
-  const base = project.layers[0]?.name ?? '';
-  if (!a || a.kind === 'transparent') {
-    return layer === base ? t('sentence.normal', { key: name }) : t('sentence.inherited', { key: name, base });
-  }
-  const say = (x: Action) => actionPhrase(x, project);
-  switch (a.kind) {
-    case 'key':
-      return t('sentence.key', { key: name, action: say(a) });
-    case 'tap-hold':
-      return t('sentence.tapHold', { key: name, tap: say(a.tap), hold: say(a.hold) });
-    case 'layer-while-held':
-      return t('sentence.layerHeld', { key: name, layer: a.layer });
-    case 'layer-switch':
-      return t('sentence.layerSwitch', { key: name, layer: a.layer });
-    case 'no-op':
-      return t('sentence.nothing', { key: name });
-    case 'alias': {
-      const target = project.aliases[a.name];
-      return target ? sentence(key, target, project, layer) : t('sentence.custom', { key: name, action: say(a) });
-    }
-    default:
-      return t(a.kind !== 'raw' || recognise(a) ? 'sentence.special' : 'sentence.custom', { key: name, action: say(a) });
-  }
+/** The same on its own, as the value of a row. Code and names of keys stay as they are. */
+export function valueText(a: Action, project?: Project): string {
+  if (a.kind === 'layer-while-held') return a.layer;
+  const text = actionPhrase(a, project);
+  return a.kind === 'key' || a.kind === 'alias' || (a.kind === 'raw' && !recognise(a)) ? text : text.charAt(0).toLocaleUpperCase() + text.slice(1);
 }
-
-/** The corner legend only adds information when a tap does something else. */
-export const showsLegend = (key: string, s: KeySummary) => s.main !== keyLabel(key);
 
 /**
  * What a screen reader says for a key: exactly the visible text first (so voice
  * control can target it), then what the key does in words.
  */
 export function spokenLabel(key: string, s: KeySummary, base: string): string {
-  const visible = [showsLegend(key, s) ? keyLabel(key) : '', s.main, s.sub ?? ''].filter(Boolean).join(' ');
+  const visible = [keyLabel(key), s.main, s.corner].filter(Boolean).join(' ');
   if (s.inherited) return t('spoken.inherited', { visible, base });
+  if (s.problem) return t('spoken.problem', { visible, action: s.phrase });
   if (s.kind === 'default') return t('spoken.normal', { visible });
   return t('spoken.changed', { visible, action: s.phrase });
 }
@@ -219,6 +219,10 @@ function layerOf(a: Action): string | undefined {
   if (a.kind === 'raw') return /\(layer-(?:while-held|switch) ([^\s()]+)\)/.exec(a.text)?.[1];
   return undefined;
 }
+
+/** True if the layer is all it is about, so that its name is what is on the key. */
+const namesLayer = (a: Action): boolean =>
+  a.kind === 'layer-while-held' || a.kind === 'layer-switch' || (a.kind === 'one-shot' && namesLayer(a.action));
 
 /** True if some key or program opens `layer`. Custom actions are searched as text. */
 export function isReachable(project: Project, layer: string): boolean {
@@ -256,27 +260,47 @@ export function summarize(project: Project, layerName: string, key: string): Key
   const layer = project.layers.find((l) => l.name === layerName);
   const base = project.layers[0];
   const own = layer?.map[key];
+  const resolve = (a: Action) => (a.kind === 'alias' ? (project.aliases[a.name] ?? a) : a);
 
-  const describe = (a: Action, inherited = false): KeySummary => {
-    const resolved = a.kind === 'alias' ? (project.aliases[a.name] ?? a) : a;
-    const layerRef = layerOf(resolved);
-    const common = {
-      kind: resolved.kind,
-      inherited,
-      phrase: actionPhrase(resolved, project),
-      ...(layerRef ? { layer: layerRef } : {}),
-    };
-    if (resolved.kind === 'tap-hold') {
-      return {
-        ...common,
-        main: actionText(resolved.tap, project),
-        sub: actionText(resolved.hold, project),
-      };
-    }
-    return { ...common, main: actionText(resolved, project), ...(resolved.kind === 'raw' ? specialText(resolved, project) : {}) };
+  /** What is centred on the key. Nothing if a tap still does what is printed on it. */
+  const onTap = (a: Action): Pick<KeySummary, 'main' | 'short' | 'signs' | 'icon' | 'corner'> => {
+    if (a.kind === 'transparent') return {};
+    const special = a.kind === 'raw' ? specialText(a, project) : undefined;
+    const main = special?.main ?? actionText(a, project);
+    const corner = special?.corner ? { corner: special.corner } : {};
+    if (main === keyLabel(key)) return corner;
+    const icon = a.kind === 'key' && !a.mods.length ? ICONS[a.name] : undefined;
+    const short = actionText(a, project, true);
+    const signs = withSigns(short);
+    return { main, ...(short === main ? {} : { short }), ...(signs === short ? {} : { signs }), ...(icon ? { icon } : {}), ...corner };
   };
 
-  const normal = { main: keyLabel(key), phrase: t('action.normal'), kind: 'default' } as const;
+  const onHold = (a: Action): Pick<KeySummary, 'corner' | 'cornerShort'> => {
+    if (a.kind === 'no-op') return {};
+    const corner = actionText(resolve(a), project);
+    const short = actionText(resolve(a), project, true);
+    const cornerShort = [...new Set([short, withSigns(short)])].filter((text) => text !== corner);
+    return { corner, ...(cornerShort.length ? { cornerShort } : {}) };
+  };
+
+  const describe = (a: Action, inherited = false): KeySummary => {
+    const does = resolve(a);
+    const taps = resolve(does.kind === 'tap-hold' ? does.tap : does);
+    // A key that shows the name of the layer does not need its dot as well.
+    const opens = does.kind === 'tap-hold' && layerOf(does.hold) ? layerOf(does.hold) : namesLayer(taps) ? undefined : layerOf(taps);
+    const { corner, ...tap } = onTap(taps);
+    // One thing at most fits in the corner, and a layer matters most.
+    const inCorner = opens
+      ? { dot: project.layers.find((l) => l.name === opens)?.color ?? 'var(--border-strong)' }
+      : does.kind === 'tap-hold'
+        ? onHold(does.hold)
+        : corner
+          ? { corner }
+          : {};
+    return { kind: does.kind, inherited, phrase: actionPhrase(does, project, key), ...tap, ...inCorner };
+  };
+
+  const normal = { phrase: t('action.normal'), kind: 'default' } as const;
   if (own) return describe(own);
   if (layer && base && layer !== base) {
     const fromBase = base.map[key];

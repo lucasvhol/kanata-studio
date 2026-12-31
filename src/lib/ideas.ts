@@ -1,5 +1,6 @@
 /** Popular changes that can be added with one click. */
 import type { MessageKey } from './i18n/index.svelte';
+import { isOwnKey } from './jobs';
 import { parseAction } from './kbd';
 import { recipe } from './recipes';
 import type { Action, Combo, Intent, Mod, Project } from './types';
@@ -115,6 +116,25 @@ function same(a: unknown, b: unknown): boolean {
 
 /** The order in which a combo's keys were chosen does not matter. */
 export const sameKeys = (a: Combo, b: Combo) => a.keys.length === b.keys.length && a.keys.every((k) => b.keys.includes(k));
+
+export interface Replaced {
+  /** Keys that are changed already, on the first layer or on the one the idea adds to. */
+  keys: { layer: string; keys: string[] }[];
+  combos: Combo[];
+}
+
+/** What the user set before and would lose. Empty if nothing is lost. */
+export function replaced(idea: Idea, project: Project, layerName: string): Replaced {
+  const keys = changes(idea, project, layerName).map(({ layer, map }, i) => {
+    const current = project.layers.find((l) => l.name === layer)?.map ?? {};
+    const lost = Object.keys(map).filter((k) => current[k] && !same(current[k], map[k]) && !(i === 0 && isOwnKey(current[k], k)));
+    return { layer, keys: lost };
+  });
+  return {
+    keys: keys.filter((l) => l.keys.length),
+    combos: (idea.combos ?? []).filter((n) => project.combos.some((c) => sameKeys(c, n) && !same(c.action, n.action))),
+  };
+}
 
 export function isIdeaUsed(idea: Idea, project: Project, layerName: string): boolean {
   const keys = changes(idea, project, layerName).every(({ layer, map }) => {

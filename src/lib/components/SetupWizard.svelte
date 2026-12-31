@@ -7,6 +7,7 @@
   import { TEXT_SIZES, ui } from '../ui.svelte';
   import { updates } from '../updates.svelte';
   import EngineSetup from './EngineSetup.svelte';
+  import Icon from './Icon.svelte';
   import IdeaList from './IdeaList.svelte';
   import KeyboardChooser from './KeyboardChooser.svelte';
   import Modal from './Modal.svelte';
@@ -85,26 +86,24 @@
       <IdeaList />
     {:else}
       <ul class="space-y-4 text-base leading-relaxed">
-        <li class="flex gap-3"><span class="font-bold text-ok" aria-hidden="true">✓</span><span><Rich key="setup.readySave" /></span></li>
-        <li class="flex gap-3"><span class="font-bold text-ok" aria-hidden="true">↶</span><span><Rich key="setup.readyUndo" /></span></li>
-        <li class="flex gap-3 rounded-xl border-2 border-accent p-3">
-          <span class="font-bold text-accent" aria-hidden="true">!</span><span><Rich key="setup.readyStop" /></span>
-        </li>
-        <li class="flex gap-3"><span class="font-bold text-accent" aria-hidden="true">✦</span><span><Rich key="setup.readyExplore" /></span></li>
+        <li class="flex gap-3"><Icon name="check" class="mt-1 size-5 text-muted" /><span><Rich key="setup.readySave" /></span></li>
+        <li class="flex gap-3"><Icon name="undo" class="mt-1 size-5 text-muted" /><span><Rich key="setup.readyUndo" /></span></li>
+        <li class="flex gap-3"><Icon name="stop" class="mt-1 size-5 text-muted" /><span><Rich key="setup.readyStop" /></span></li>
+        <li class="flex gap-3"><Icon name="explore" class="mt-1 size-5 text-muted" /><span><Rich key="setup.readyExplore" /></span></li>
       </ul>
       {#if updates.supported}<div class="mt-6 border-t border-border pt-4"><UpdateToggle /></div>{/if}
     {/if}
   </div>
 
   {#snippet footer()}
-    {#if !last}<button class="btn-quiet underline" onclick={skip}>{t('setup.skip')}</button>{/if}
+    {#if !last}<button class="btn-quiet" onclick={skip}>{t('setup.skip')}</button>{/if}
     <span class="ml-auto"></span>
     {#if index > 0}<button class="btn" onclick={() => go(index - 1)}>{t('common.back')}</button>{/if}
     {#if last}
       <button class="btn" onclick={() => finish(true)}>{t('setup.tour')}</button>
-      <button class="btn-primary" onclick={() => finish(false)}>{t('setup.finish')}</button>
+      <button class="btn" onclick={() => finish(false)}>{t('setup.finish')}</button>
     {:else}
-      <button class="btn-primary" onclick={() => go(index + 1)}>{t('common.next')}</button>
+      <button class="btn" onclick={() => go(index + 1)}>{t('common.next')}</button>
     {/if}
   {/snippet}
 </Modal>

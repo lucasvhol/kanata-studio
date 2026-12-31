@@ -4,9 +4,9 @@
  * conveniences, not project data.
  */
 
+import type { PickTab } from './picker.svelte';
 import type { RecipeId } from './recipes';
-
-export type Mode = 'simple' | 'advanced';
+import type { AtRisk } from './types';
 
 const KEY = 'ks-ui';
 
@@ -15,21 +15,19 @@ export const TEXT_SIZES = [100, 115, 130, 150] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
 
 interface Stored {
-  mode: Mode;
   /** The first-start setup was finished or skipped. */
   setupDone: boolean;
   textSize: TextSize;
 }
 
 function load(): Stored {
-  const fallback: Stored = { mode: 'simple', setupDone: false, textSize: 100 };
+  const fallback: Stored = { setupDone: false, textSize: 100 };
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return fallback;
     // Versions before the setup only stored whether the tour had been shown.
     const v = JSON.parse(raw) as Partial<Stored> & { tourDone?: boolean };
     return {
-      mode: v.mode === 'advanced' ? 'advanced' : 'simple',
       setupDone: v.setupDone === true || v.tourDone === true,
       textSize: TEXT_SIZES.find((s) => s === v.textSize) ?? 100,
     };
@@ -45,19 +43,23 @@ export interface Toast {
   action?: { label: string; run: () => unknown };
 }
 
-export type PanelTab = 'key' | 'tap-hold' | 'layer' | 'more';
+/** What the main window shows. */
+export type View = 'keyboard' | 'mouse' | 'combos';
+/** What the window for advanced users shows. */
+export type AdvancedView = 'code' | 'file' | 'log';
+/** Where the settings of a key start. */
 export interface Wanted {
-  tab: PanelTab;
+  slot: 'tap' | 'hold';
+  tab: PickTab;
   recipe?: RecipeId;
 }
 
 class Ui {
   #initial = load();
-  /** Simple mode hides raw actions, timings, logs and the .kbd view. */
-  mode = $state<Mode>(this.#initial.mode);
   textSize = $state<TextSize>(this.#initial.textSize);
   setupDone = $state(this.#initial.setupDone);
 
+  view = $state<View>('keyboard');
   tourOpen = $state(false);
   setupOpen = $state(false);
   helpOpen = $state(false);
@@ -65,9 +67,11 @@ class Ui {
   keyboardOpen = $state(false);
   engineOpen = $state(false);
   exploreOpen = $state(false);
-  codeOpen = $state(false);
+  advancedOpen = $state<AdvancedView | null>(null);
   updateOpen = $state(false);
-  /** The combo being edited: its place in the list, or -1 for a new one. */
+  /** Quitting was asked for, and would lose this. */
+  quitAsked = $state<AtRisk | null>(null);
+  /** The selected combo: its place in the list, or -1 for a new one. */
   comboOpen = $state<number | null>(null);
   /** The same for the programs with keys of their own. */
   appOpen = $state<number | null>(null);
@@ -79,20 +83,13 @@ class Ui {
   toast = $state<Toast | null>(null);
   #toastId = 0;
 
-  advanced = $derived(this.mode === 'advanced');
-
   #save() {
-    const { mode, setupDone, textSize } = this;
+    const { setupDone, textSize } = this;
     try {
-      localStorage.setItem(KEY, JSON.stringify({ mode, setupDone, textSize } satisfies Stored));
+      localStorage.setItem(KEY, JSON.stringify({ setupDone, textSize } satisfies Stored));
     } catch {
       /* ignore */
     }
-  }
-
-  setMode(mode: Mode) {
-    this.mode = mode;
-    this.#save();
   }
 
   setTextSize(size: TextSize) {

@@ -36,6 +36,8 @@ pub struct Snapshot {
     pub problem: Option<Problem>,
     /// Edited since the last save, so kanata does not use it yet.
     pub dirty: bool,
+    /// How many keys, combos and so on that are.
+    pub changes: u32,
     pub can_undo: bool,
     pub can_redo: bool,
 }
@@ -95,6 +97,7 @@ fn snapshot(history: &History) -> Snapshot {
         kbd,
         problem,
         dirty: history.dirty(),
+        changes: history.changes(),
         can_undo: history.can_undo(),
         can_redo: history.can_redo(),
     }
@@ -466,4 +469,18 @@ pub fn set_language(app: AppHandle, language: Language) {
     let state = app.state::<AppState>();
     *lock(&state.language) = language;
     tray::update(&app, &state.supervisor.state());
+}
+
+// ---- quitting ---------------------------------------------------------------
+
+/// Text that is only in the window, so the tray has to ask before it quits.
+#[tauri::command]
+pub fn set_unadded_text(state: State<'_, AppState>, there: bool) {
+    *lock(&state.unadded_text) = there;
+}
+
+/// The user was asked, and wants to quit anyway.
+#[tauri::command]
+pub async fn quit_app(app: AppHandle) {
+    crate::quit(&app).await;
 }

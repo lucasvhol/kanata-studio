@@ -5,6 +5,7 @@
  * kanata, including that it is missing until a program is chosen.
  */
 import type { Backend } from './api';
+import { renderAction } from './kbd';
 import type { Intent, Project, RunnerEvent, RunnerState, Settings, Snapshot } from './types';
 
 function blank(layouts: string[] = ['ansi_tkl', 'mouse_5btn']): Project {
@@ -103,6 +104,29 @@ function applyIntent(p: Project, intent: Intent): void {
   }
 }
 
+/** Mirrors `count_changes` in `crates/core/src/history.rs`, without renamed layers. */
+function countChanges(a: Project, b: Project): number {
+  /** Everything that has a name of its own, and what it is. */
+  const named = ({ layers, aliases, defcfg, extra }: Project) =>
+    new Map([
+      ...layers.map((l) => [`layer ${l.name}`, (l.color ?? '').toLowerCase()] as const),
+      ...layers.flatMap((l) => Object.entries(l.map).map(([key, action]) => [`key ${l.name} ${key}`, renderAction(action)] as const)),
+      ...Object.entries(aliases).map(([name, action]) => [`alias ${name}`, renderAction(action)] as const),
+      ...defcfg.map(([name, value]) => [`option ${name}`, value] as const),
+      ['extra', extra.trim()] as const,
+    ]);
+  const [now, old] = [named(a), named(b)];
+  /** The keys of a deleted layer went with it. */
+  const left = (name: string) => !name.startsWith('key ') || now.has(`layer ${name.split(' ')[1]}`);
+  const differing = [...now].filter(([name, is]) => old.get(name) !== is).length + [...old.keys()].filter((name) => !now.has(name) && left(name)).length;
+
+  const combos = (p: Project) => p.combos.map((c) => [[...c.keys].sort().join(' '), renderAction(c.action), c.timeoutMs].join(' '));
+  const apps = (p: Project) => p.apps.map((x) => JSON.stringify([x.name, x.keys, x.programs.map((y) => y.exe).sort()]));
+  const missing = (from: string[], other: string[]) => from.filter((x) => !other.includes(x)).length;
+  const lists = (x: string[], y: string[]) => Math.max(missing(x, y), missing(y, x));
+  return differing + lists(combos(a), combos(b)) + lists(apps(a), apps(b));
+}
+
 /** Made up, because real icons belong to their makers. */
 const icon = (colour: string, path: string) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="${colour}"/><path d="${path}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`)}`;
@@ -112,13 +136,14 @@ export function previewBackend(): Backend {
   let undo: Project[] = [];
   let redo: Project[] = [];
   const config = ({ layouts: _, ...rest }: Project) => JSON.stringify(rest);
-  const saved = config(current);
+  const saved = blank();
 
   const snap = async (): Promise<Snapshot> => ({
     project: structuredClone(current),
     kbd: ';; Browser preview: .kbd rendering and validation run in the Rust core.\n;; Start the desktop app with `npm run tauri dev`.\n',
     problem: null,
-    dirty: config(current) !== saved,
+    dirty: countChanges(current, saved) > 0,
+    changes: countChanges(current, saved),
     canUndo: undo.length > 0,
     canRedo: redo.length > 0,
   });
@@ -249,5 +274,8 @@ export function previewBackend(): Backend {
     },
     openReleases: async () => log('would open the releases page'),
     setLanguage: async () => {},
+    setUnaddedText: async () => {},
+    onQuitAsked: async () => () => {},
+    quit: async () => log('would quit'),
   };
 }

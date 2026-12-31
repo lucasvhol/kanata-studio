@@ -1,18 +1,22 @@
 <!-- Every setting applies as soon as it is changed. -->
 <script lang="ts">
   import { i18n, LOCALES, t, type LocaleChoice } from '../i18n/index.svelte';
+  import { keyboardName } from '../keys';
   import { os } from '../platform';
   import { runner } from '../runner.svelte';
+  import { studio } from '../state.svelte';
   import { theme, type ThemeChoice } from '../theme.svelte';
   import { TEXT_SIZES, ui } from '../ui.svelte';
   import { updates } from '../updates.svelte';
   import type { RunnerMode } from '../types';
+  import Apps from './Apps.svelte';
   import EngineSetup from './EngineSetup.svelte';
+  import Fold from './Fold.svelte';
   import Modal from './Modal.svelte';
   import Segmented from './Segmented.svelte';
   import UpdateToggle from './UpdateToggle.svelte';
 
-  const THEMES: readonly ThemeChoice[] = ['light', 'dark', 'system'];
+  const THEMES: readonly ThemeChoice[] = ['system', 'light', 'dark'];
   const MODES: readonly RunnerMode[] =
     os === 'linux' ? ['child-process', 'systemd-user', 'external'] : ['child-process', 'external'];
   const TOGGLES = ['startOnLaunch', 'launchAtLogin', 'closeToTray', 'followActiveLayer'] as const;
@@ -29,13 +33,24 @@
 <Modal open={ui.settingsOpen} title={t('settings.title')} width="w-[40rem]" onclose={() => (ui.settingsOpen = false)}>
   <div class="space-y-7">
     <section class="space-y-4">
-      <h3 class="heading">{t('settings.appearance')}</h3>
+      <h3 class="heading">{t('settings.general')}</h3>
       <Segmented
         label={t('settings.language')}
         options={[{ value: 'system' as LocaleChoice, label: t('settings.languageSystem') }, ...LOCALES.map((l) => ({ value: l.id, label: l.name }))]}
         value={i18n.choice}
         onchange={(c) => i18n.set(c)}
       />
+      <div>
+        <h4 class="text-sm font-medium">{t('settings.keyboard')}</h4>
+        <p class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          {keyboardName(studio.keyboard)}
+          <button class="btn" onclick={() => (ui.keyboardOpen = true)}>{t('keyboard.change')}</button>
+        </p>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h3 class="heading">{t('settings.appearance')}</h3>
       <Segmented
         label={t('settings.theme')}
         options={THEMES.map((v) => ({ value: v, label: t(`settings.theme.${v}`) }))}
@@ -48,19 +63,6 @@
         value={ui.textSize}
         onchange={(s) => ui.setTextSize(s)}
       />
-      <label class="flex cursor-pointer gap-2.5 text-sm">
-        <input
-          type="checkbox"
-          class="mt-0.5 size-4 accent-[var(--accent)]"
-          checked={ui.advanced}
-          aria-describedby="advanced-hint"
-          onchange={(e) => ui.setMode(e.currentTarget.checked ? 'advanced' : 'simple')}
-        />
-        <span
-          ><span class="block font-medium">{t('settings.advanced')}</span>
-          <span id="advanced-hint" class="block text-xs text-muted">{t('settings.advancedHint')}</span></span
-        >
-      </label>
     </section>
 
     {#if runner.settings}
@@ -76,7 +78,7 @@
           <label class="flex cursor-pointer items-center gap-2.5 text-sm">
             <input
               type="checkbox"
-              class="size-4 accent-[var(--accent)]"
+              class="size-4"
               checked={s[key]}
               onchange={(e) => runner.set({ [key]: e.currentTarget.checked })}
             />
@@ -91,9 +93,8 @@
           <label class="flex cursor-pointer gap-2.5 text-sm">
             <input
               type="checkbox"
-              class="mt-0.5 size-4 accent-[var(--accent)]"
-              checked={runner.settings?.perApp ?? false}
-              disabled={!runner.settings}
+              class="mt-0.5 size-4"
+              checked={s.perApp}
               aria-describedby="per-app-hint"
               onchange={(e) => runner.set({ perApp: e.currentTarget.checked })}
             />
@@ -102,6 +103,7 @@
               <span id="per-app-hint" class="block text-xs text-muted">{t('settings.perAppHint')}</span></span
             >
           </label>
+          {#if s.perApp}<Apps />{/if}
         </section>
       {/if}
 
@@ -118,18 +120,15 @@
         </section>
       {/if}
 
-      {#if ui.advanced}
-        <section class="space-y-3">
-          <h3 class="heading" id="mode-title">{t('settings.how')}</h3>
+      <Fold title={t('settings.how')} id="mode-title" size="heading">
+        <div class="mt-2 space-y-3">
           <div class="space-y-2" role="radiogroup" aria-labelledby="mode-title">
             {#each MODES as m (m)}
-              <label
-                class="flex cursor-pointer gap-3 rounded-lg border p-3 {s.mode === m ? 'border-accent bg-accent/10' : 'border-border-strong'}"
-              >
+              <label class="choice">
                 <input
                   type="radio"
                   name="runner-mode"
-                  class="mt-1 accent-[var(--accent)]"
+                  class="mt-1"
                   checked={s.mode === m}
                   aria-describedby="mode-{m}"
                   onchange={() => runner.set({ mode: m })}
@@ -166,13 +165,10 @@
             </label>
           </div>
           {#if badPort}<p id="port-error" class="text-sm text-err" role="alert">{t('settings.portError')}</p>{/if}
-        </section>
-      {/if}
+        </div>
+      </Fold>
     {/if}
   </div>
-  {#snippet footer()}
-    <button class="btn-primary ml-auto" onclick={() => (ui.settingsOpen = false)}>{t('common.done')}</button>
-  {/snippet}
 </Modal>
 
 <style>

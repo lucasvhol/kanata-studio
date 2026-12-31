@@ -1,7 +1,9 @@
 <!-- Short message with an optional next step. Good news leaves on its own. -->
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
+  import { studio } from '../state.svelte';
   import { ui } from '../ui.svelte';
+  import Icon from './Icon.svelte';
 
   /** Only the one in the main window counts down. */
   let { timed = false }: { timed?: boolean } = $props();
@@ -25,32 +27,29 @@
 </script>
 
 <!-- Always present, because screen readers only watch regions that exist. -->
-<div class="pointer-events-none fixed inset-x-0 bottom-14 z-30 flex justify-center px-4" role={toast?.tone === 'error' ? 'alert' : 'status'}>
+<div
+  class="pointer-events-none fixed inset-x-0 z-30 flex justify-center px-4"
+  style:bottom={timed && studio.changes ? 'var(--bar)' : '1rem'}
+  role={toast?.tone === 'error' ? 'alert' : 'status'}
+>
   {#if toast}
     {#key toast.id}
       <div
-        class="toast pointer-events-auto flex max-w-2xl items-center gap-3 rounded-xl border-2 bg-panel py-2.5 pr-2 pl-4 text-sm text-fg shadow-2xl {toast.tone ===
-        'error'
-          ? 'border-err'
-          : 'border-ok'}"
+        class="toast pointer-events-auto flex max-w-2xl items-center gap-3 rounded-lg border border-border bg-panel py-2 pr-2 pl-4 text-sm text-fg shadow-(--lift)"
         role="presentation"
         onpointerenter={() => (held = true)}
         onpointerleave={() => (held = false)}
         onfocusin={() => (held = true)}
         onfocusout={() => (held = false)}
       >
-        <span class="font-bold {toast.tone === 'error' ? 'text-err' : 'text-ok'}" aria-hidden="true">{toast.tone === 'error' ? '!' : '✓'}</span>
+        <Icon name={toast.tone === 'error' ? 'alert' : 'check'} class="size-5 {toast.tone === 'error' ? 'text-err' : 'text-ok'}" />
         <span class="min-w-0 break-words select-text">{toast.text}</span>
         {#if toast.action}
-          <button class="min-h-8 shrink-0 rounded-lg bg-accent px-3 font-semibold text-accent-fg" onclick={() => close(toast.action?.run)}
+          <button class="btn-primary shrink-0" onclick={() => close(toast.action?.run)}
             >{toast.action.label}</button
           >
         {/if}
-        <button
-          class="grid size-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-panel-2 hover:text-fg"
-          aria-label={t('common.close')}
-          onclick={() => close()}><span aria-hidden="true">✕</span></button
-        >
+        <button class="btn-icon" aria-label={t('common.close')} title={t('common.close')} onclick={() => close()}><Icon name="close" /></button>
       </div>
     {/key}
   {/if}

@@ -2,6 +2,31 @@
 
 What is new in each version of Kanata Studio. The release page and the update window in the app show these texts.
 
+## Next version
+
+Kanata Studio has a new look. The window shows your keyboard and little else, you see at a glance which keys you changed, and you can choose a key by pressing it.
+
+### Setting up a key
+
+- **Two values for each key.** Select a key and a row below the keyboard shows what it does when you **tap** it and when you **hold** it. Click one of the two to change it.
+- **Press the key you want.** The window that opens listens, so you can just press the key or shortcut. You can also search for it, for example with `volume` or `win+l`. Layers and special actions are in the same window.
+- **One button applies your changes.** **Save & apply** appears at the bottom with the number of changes as soon as there is something to save. If you set a key back to what it was, it no longer counts.
+
+### A calmer window
+
+- **Keyboard, mouse and combos have a view each.** Switch between them at the top right of the keyboard. The mouse is larger, every button has its label right at its place, and its settings say **Click** and **Scroll** instead of Tap. The wheel has no **Hold** any more, because kanata cannot hold it.
+- **On and off in one button.** It shows whether kanata is running, and a click starts or stops it.
+- **Everything else is in the menu** next to it: ready-made changes, finding a key by pressing it, Settings, Advanced and Help. The advanced options no longer have to be turned on.
+- **Ready-made changes tell you what they replace.** If you already set one of the keys, you see which one before you click. What keys can do is on a tab of its own, **Learn**.
+- **Advanced asks before your code is lost.** Closing it with text you have not added yet no longer throws that text away, and neither does **Quit** in the tray.
+- **Problems tell you where they are.** The key turns red, and a message above the keyboard says in one sentence what is wrong and leads you there.
+
+### Easier to read
+
+- **Changed keys stand out.** They look like the blue key of the app icon. A dot shows that a key opens a layer, in the colour of that layer.
+- **Larger text on keys**, and symbols for sound and playback. Point at a key to read everything it does.
+- **Small windows work better.** Even in the smallest one, the whole keyboard and the settings of a key are in view, and nothing moves when you select a key.
+
 ## 0.2.0
 
 Your keyboard can now work differently in some programs, for example with extra shortcuts in Word and completely normal in games. Kanata Studio can also update itself now, so this is the last version that you have to download by hand.

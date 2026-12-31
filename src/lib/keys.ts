@@ -2,8 +2,9 @@
  * Key naming helpers. Canonical names are kanata's (`caps`, `bspc`, `mbck`).
  * Rust tests check every layout legend against kanata's parser.
  */
-import { hasMessage, t } from './i18n/index.svelte';
+import { hasMessage, t, type MessageKey, type Params } from './i18n/index.svelte';
 import { legends } from './legends.svelte';
+import type { KeyboardLayout } from './layout';
 import type { Mod } from './types';
 
 /** As printed on the keys. Keys named with words are translated (`key.*`). */
@@ -31,6 +32,30 @@ export function keyLabel(name: string): string {
   if (name.length === 1) return name.toUpperCase();
   return name;
 }
+
+/** The same in every language, like the names they stand for. The others are `short.*`. */
+const SHORT: Record<string, string> = { bspc: 'Bksp', caps: 'Caps', nlck: 'Num', kprt: 'Enter' };
+
+/** The fixed short name of a key, for places too small for the whole one. */
+export function shortLabel(name: string): string {
+  const message = `short.${name}`;
+  if (legends.printed[name]) return keyLabel(name);
+  return hasMessage(message) ? t(message) : (SHORT[name] ?? keyLabel(name));
+}
+
+/** Buttons and wheel of a mouse. */
+export const isMouseKey = (name: string): boolean => /^m(lft|rgt|mid|bck|fwd|w[udlr])$/.test(name);
+export const isWheel = (name: string): boolean => /^mw[udlr]$/.test(name);
+
+/**
+ * Keys are tapped, mouse buttons clicked and the wheel scrolled. A text that is
+ * different for them has a version that ends in `.mouse` or `.wheel`.
+ */
+export function messageFor(key: string, message: MessageKey): MessageKey {
+  const versions = isWheel(key) ? ['.wheel', '.mouse'] : isMouseKey(key) ? ['.mouse'] : [];
+  return versions.map((v) => message + v).find(hasMessage) ?? message;
+}
+export const tFor = (key: string, message: MessageKey, params?: Params): string => t(messageFor(key, message), params);
 
 export const MOD_LABEL: Record<Mod, string> = {
   ctrl: 'Ctrl',
@@ -85,3 +110,7 @@ export function wheelToName(e: { deltaX: number; deltaY: number }): string | und
   }
   return e.deltaX < 0 ? 'mwl' : 'mwr';
 }
+
+/** For example "No number pad (TKL), American (ANSI)". */
+export const keyboardName = (k: KeyboardLayout): string =>
+  t('keyboard.name', { size: t(`size.${k.size}`), standard: t(`standard.${k.standard}`) });

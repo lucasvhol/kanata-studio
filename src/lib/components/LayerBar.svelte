@@ -1,21 +1,20 @@
-<!-- Choose, add, rename, colour and delete layers, above the keyboard. -->
+<!-- Choose, add, rename, colour and delete layers, above the pictures. -->
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
-  import { appsUsing, nextColor, toLayerName } from '../layers';
+  import { nextColor, toLayerName } from '../layers';
   import { runner } from '../runner.svelte';
   import { studio } from '../state.svelte';
-  import { isReachable } from '../summary';
   import { ui } from '../ui.svelte';
-  import Rich from './Rich.svelte';
+  import Icon from './Icon.svelte';
+  import Menu, { type MenuItem } from './Menu.svelte';
 
   let editing = $state<'none' | 'add' | 'rename'>('none');
   let draft = $state('');
   let bar = $state<HTMLElement>();
+  let colour = $state<HTMLInputElement>();
 
   let layers = $derived(studio.project?.layers ?? []);
   let active = $derived(studio.activeLayer);
-  let apps = $derived(studio.project ? appsUsing(studio.project, active) : []);
-  let unreachable = $derived(!studio.isBase && !!studio.project && !isReachable(studio.project, active));
 
   function edit(what: 'add' | 'rename') {
     draft = what === 'rename' ? active : '';
@@ -49,40 +48,60 @@
     done();
   }
 
+  let live = $derived(runner.state);
+  /** Only worth saying if it is not the layer in the picture. */
+  let inUse = $derived(layers.find((l) => l.name === live.activeLayer && l.name !== active)?.name);
+  let options = $derived<MenuItem[]>([
+    ...(live.tcpConnected && live.layerNames.includes(active) && live.activeLayer !== active
+      ? [{ icon: 'layer' as const, label: t('layers.use'), run: () => runner.changeLayer(active) }]
+      : []),
+    { icon: 'rename', label: t('layers.rename'), run: () => edit('rename') },
+    { icon: 'colour', label: t('layers.colour'), run: () => colour?.showPicker() },
+    ...(studio.isBase ? [] : [{ icon: 'delete' as const, label: t('layers.delete'), danger: true, run: remove }]),
+  ]);
+
   function focus(node: HTMLInputElement) {
     node.focus();
     node.select();
   }
 </script>
 
-<section bind:this={bar} class="space-y-2" aria-label={t('layers.label')} data-tour="layers">
-  <div class="flex flex-wrap items-center gap-1.5">
+<section bind:this={bar} class="space-y-2" aria-label={t('layers.label')}>
+  <div class="flex min-w-0 flex-wrap items-center gap-1" data-tour="layers">
     {#each layers as l (l.name)}
       {@const on = active === l.name}
-      <button
-        class="tab flex min-h-9 items-center gap-2 rounded-lg border-2 px-3 text-sm font-medium {on
-          ? 'bg-panel text-fg'
-          : 'border-transparent text-muted hover:bg-panel hover:text-fg'}"
-        style:border-color={on ? (l.color ?? 'var(--accent)') : undefined}
-        aria-current={on ? 'true' : undefined}
-        onclick={() => (studio.activeLayer = l.name)}
-      >
-        {#if l.color}<span class="size-3 rounded-full border border-border-strong" style:background={l.color} aria-hidden="true"></span>{/if}
-        {l.name}
-        {#if runner.state.activeLayer === l.name}
-          <span class="rounded bg-ok px-1.5 text-xs font-semibold text-accent-fg">{t('layers.live')}</span>
-        {/if}
-      </button>
+      <div class="tab" class:on style:--layer={l.color}>
+        <button class="name" aria-current={on ? 'true' : undefined} onclick={() => (studio.activeLayer = l.name)}>
+          {#if l.color}<span class="size-2.5 rounded-full" style:background={l.color} aria-hidden="true"></span>{/if}
+          <span class="text" data-text={l.name}>{l.name}</span>
+          {#if inUse === l.name}<span class="use">{t('layers.live')}</span>{/if}
+        </button>
+        {#if on}<Menu label={t('layers.options', { layer: l.name })} items={options} icon="open" button="btn-icon !size-7" align="left" />{/if}
+      </div>
     {/each}
-    <button class="btn" aria-expanded={editing === 'add'} onclick={() => (editing === 'add' ? done() : edit('add'))}
-      ><span aria-hidden="true">+</span> {t('layers.new')}</button
-    >
+    <div class="flex items-center">
+      <button class="btn-quiet" aria-expanded={editing === 'add'} onclick={() => (editing === 'add' ? done() : edit('add'))}
+        ><Icon name="plus" />{t('layers.new')}</button
+      >
+      <!-- The same width in every case, so that choosing a layer never adds a second line. -->
+      {#if !inUse}<span class="use invisible ml-2" aria-hidden="true">{t('layers.live')}</span>{/if}
+    </div>
+    <!-- Opened from the options of a layer. -->
+    <input
+      bind:this={colour}
+      type="color"
+      class="sr-only"
+      tabindex="-1"
+      aria-hidden="true"
+      value={studio.layerColor(active) ?? '#888888'}
+      onchange={(e) => studio.apply({ kind: 'set-layer-color', name: active, color: e.currentTarget.value })}
+    />
   </div>
 
   {#if editing !== 'none'}
     {#key editing}
       <form
-        class="flex flex-wrap items-end gap-2 rounded-xl border border-border-strong bg-panel p-3"
+        class="flex flex-wrap items-end gap-2 rounded-lg bg-panel p-3"
         onsubmit={(e) => {
           e.preventDefault();
           void submit();
@@ -106,47 +125,61 @@
     {/key}
   {/if}
 
-  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-    <p class="min-w-0 flex-1 basis-80 text-sm text-muted">
-      {#if studio.isBase}
-        <Rich key="layers.explainBase" params={{ layer: active }} />
-      {:else if apps.length}
-        <Rich key="layers.explainApp" params={{ layer: active, apps: apps.map((a) => a.name).join(', '), base: studio.baseLayer }} />
-      {:else if unreachable}
-        <Rich key="layers.unreachable" params={{ base: studio.baseLayer }} />
-      {:else}
-        <Rich key="layers.explainOther" params={{ layer: active, base: studio.baseLayer }} />
-      {/if}
-    </p>
-    {#if !studio.isBase || ui.advanced}
-      {@const color = studio.layerColor(active)}
-      <div class="flex flex-wrap items-center gap-1.5">
-        {#if runner.state.tcpConnected && runner.state.layerNames.includes(active) && runner.state.activeLayer !== active}
-          <button class="btn-quiet" onclick={() => runner.changeLayer(active)}>{t('layers.use')}</button>
-        {/if}
-        <button class="btn-quiet" onclick={() => edit('rename')}>{t('layers.rename')}</button>
-        <label class="btn-quiet colour flex cursor-pointer items-center gap-1.5">
-          <span class="size-3.5 rounded-full border border-border-strong" style:background={color ?? 'var(--muted)'}></span>
-          {t('layers.colour')}
-          <input
-            type="color"
-            class="sr-only"
-            aria-label={t('layers.colourOf', { layer: active })}
-            value={color ?? '#888888'}
-            onchange={(e) => studio.apply({ kind: 'set-layer-color', name: active, color: e.currentTarget.value })}
-          />
-        </label>
-        {#if !studio.isBase}
-          <button class="btn-quiet hover:!text-err" onclick={remove}>{t('layers.delete')}</button>
-        {/if}
-      </div>
-    {/if}
-  </div>
 </section>
 
 <style>
-  .colour:has(:focus-visible) {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+  .tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    border-radius: 0.375rem;
+    color: var(--muted);
+  }
+  .name {
+    display: flex;
+    min-height: 2.25rem;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.375rem;
+    padding-inline: 0.875rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  /* As wide as when it is bold, so the tabs keep their places. */
+  .text::after {
+    content: attr(data-text) / '';
+    display: block;
+    height: 0;
+    overflow: hidden;
+    font-weight: 600;
+    visibility: hidden;
+  }
+  .use {
+    font-size: var(--text-xs);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  .tab:not(.on):hover {
+    background: var(--fill);
+    color: var(--fg);
+  }
+  .on {
+    background: var(--panel);
+    padding-right: 0.25rem;
+    color: var(--fg);
+  }
+  .on .name {
+    padding-right: 0.25rem;
+    font-weight: 600;
+  }
+  .on::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.875rem 0.1875rem;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--layer, var(--ink));
+    pointer-events: none;
   }
 </style>

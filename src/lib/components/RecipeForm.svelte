@@ -8,20 +8,28 @@
   import { studio } from '../state.svelte';
   import { actionPhrase } from '../summary';
   import type { Action, Mod } from '../types';
-  import { ui } from '../ui.svelte';
-  import ActionField from './ActionField.svelte';
+  import Icon from './Icon.svelte';
   import MsSlider from './MsSlider.svelte';
   import Rich from './Rich.svelte';
   import Segmented from './Segmented.svelte';
+  import ValueButton from './ValueButton.svelte';
 
-  /** `initial` is what the key does now, if it was made with this form. */
-  let { recipe, initial }: { recipe: Recipe; initial: Values | undefined } = $props();
+  interface Props {
+    recipe: Recipe;
+    /** What is set now, if it was made with this form. */
+    initial: Values | undefined;
+    value: Action | undefined;
+    onuse: (action: Action) => unknown;
+  }
 
-  // The parent creates a new form for every key, recipe and stored action.
+  let { recipe, initial, value, onuse }: Props = $props();
+  const id = $props.id();
+
+  // The parent creates a new form for every recipe.
   // svelte-ignore state_referenced_locally
   let values = $state<Values>({ ...recipe.defaults, ...initial });
   let code = $derived(recipe.build($state.snapshot(values) as Values));
-  let used = $derived(!!studio.selectedAction && renderAction(studio.selectedAction) === code);
+  let used = $derived(!!value && renderAction(value) === code);
 
   const MOD_KEY: Record<Mod, string> = { ctrl: 'lctl', shift: 'lsft', alt: 'lalt', altgr: 'ralt', meta: 'lmet' };
   let layers = $derived((studio.project?.layers ?? []).map((l) => l.name).filter((l) => l !== studio.activeLayer));
@@ -39,8 +47,18 @@
     typeof v === 'object' && !Array.isArray(v) && v.kind === 'layer-while-held' && v.layer === layer;
 
   function use() {
-    if (code) void studio.setAction(parseAction(code));
+    if (code) void onuse(parseAction(code));
   }
+
+  /** Ask for a key. The form stays as it is meanwhile. */
+  const choose = (title: string, now: Action | undefined, onpick: (a: Action) => void, more: { layers?: boolean | undefined; clear?: () => void } = {}) =>
+    picker.show({
+      title: t('picker.title', { name: t(`recipe.${recipe.id}`), row: title }),
+      value: now,
+      onpick,
+      ...(more.layers ? { layers: 'either' as const } : {}),
+      ...(now && more.clear ? { none: { label: t('picker.clear'), run: more.clear } } : {}),
+    });
 </script>
 
 {#snippet toggle(text: string, on: boolean, onclick: () => void)}
@@ -76,7 +94,16 @@
         onchange={(o) => set(f.id, o)}
       />
     {:else if f.kind === 'action'}
-      <ActionField label={label(f)} value={v as Action | undefined} layers={f.layers} optional={f.optional} onchange={(a) => set(f.id, a)} />
+      {@const now = v as Action | undefined}
+      <div class="grid grid-cols-2 items-center gap-3">
+        <span id="{id}-{f.id}" class="text-sm font-medium">{label(f)}</span>
+        <ValueButton
+          labelledby="{id}-{f.id}"
+          value={now}
+          empty={t(f.optional ? 'panel.nothing' : 'field.choose')}
+          onclick={() => choose(label(f), now, (a) => set(f.id, a), { layers: f.layers, ...(f.optional ? { clear: () => set(f.id, undefined) } : {}) })}
+        />
+      </div>
     {:else if f.kind === 'hold'}
       <fieldset>
         <legend class="mb-1.5 text-sm font-medium">{label(f)}</legend>
@@ -93,37 +120,29 @@
       {@const steps = v as Action[]}
       <fieldset class="text-sm">
         <legend class="mb-1.5 font-medium">{label(f)}</legend>
-        <ol class="mb-2 space-y-1.5 empty:hidden">
+        <ol class="mb-2.5 space-y-1 empty:hidden">
           {#each steps as s, i (i)}
-            <li class="flex items-center gap-2 rounded-lg border border-border-strong py-0.5 pr-0.5 pl-3">
-              <span class="text-muted">{i + 1}.</span>
-              <span class="min-w-0 flex-1 font-semibold break-words">{phrase(s)}</span>
+            <li class="flex items-center gap-2">
+              <span class="w-5 text-right text-muted tabular-nums">{i + 1}.</span>
+              <span class="cap cap-changed break-words">{phrase(s)}</span>
               <button
                 type="button"
-                class="grid size-8 place-items-center rounded-lg text-muted hover:bg-panel-2 hover:text-fg"
+                class="btn-icon"
                 aria-label={t('field.clear', { name: `${i + 1}. ${phrase(s)}` })}
-                onclick={() => set(f.id, steps.filter((_, n) => n !== i))}><span aria-hidden="true">✕</span></button
+                onclick={() => set(f.id, steps.filter((_, n) => n !== i))}><Icon name="close" /></button
               >
             </li>
           {/each}
         </ol>
-        <button type="button" class="btn" onclick={() => picker.show(label(f), (a) => set(f.id, [...steps, a]), { mods: true })}
-          ><span aria-hidden="true">+</span> {t('field.addStep')}</button
+        <button type="button" class="btn" onclick={() => choose(t('field.addStep'), undefined, (a) => set(f.id, [...steps, a]))}
+          ><Icon name="plus" />{t('field.addStep')}</button
         >
       </fieldset>
     {/if}
   {/each}
 
-  <!-- Once in use, the code is shown below the form anyway. -->
-  {#if ui.advanced && code && !used}
-    <p class="text-xs text-muted">
-      {t('recipe.code')}
-      <code class="mt-1 block max-h-24 overflow-y-auto rounded-lg bg-panel-2 p-2 font-mono break-words text-fg select-text">{code}</code>
-    </p>
-  {/if}
-
   {#if used}
-    <p class="text-sm font-semibold text-ok"><span aria-hidden="true">✓</span> {t('ideas.used')}</p>
+    <p class="flex items-center gap-1.5 text-sm font-semibold text-ok"><Icon name="check" />{t('ideas.used')}</p>
   {:else}
     <div class="flex flex-wrap items-center gap-3">
       <button class="btn-primary" disabled={!code}>{t('ideas.use')}</button>

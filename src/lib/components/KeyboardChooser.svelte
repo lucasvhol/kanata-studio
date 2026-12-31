@@ -21,12 +21,12 @@
     {#each kb.keys as k (k.name)}
       {@const cedilla = compare && kb.labels[k.name] === 'Ç'}
       <path
-        class={compare && (cedilla || TELLING.includes(k.name)) ? 'fill-accent' : 'fill-border-strong'}
+        class={compare && (cedilla || TELLING.includes(k.name)) ? 'fill-(--key-changed-side)' : 'fill-(--key-transparent)'}
         transform="translate({k.x} {k.y})"
         d={roundedPath(outline(k, { side: 0.06, top: 0.06, bottom: 0.06 }), 0.15)}
       />
       {#if cedilla}
-        <text class="fill-accent-fg font-bold" x={k.x + 0.5} y={k.y + 0.74} font-size="0.75" text-anchor="middle">Ç</text>
+        <text class="fill-(--key-changed-label) font-bold" x={k.x + 0.5} y={k.y + 0.74} font-size="0.75" text-anchor="middle">Ç</text>
       {/if}
     {/each}
   </svg>
@@ -34,12 +34,12 @@
 
 {#snippet card(group: string, value: string, title: string, hint: string, kb: KeyboardLayout, pictured?: KeyboardLayout)}
   {@const on = studio.keyboard.id === kb.id}
-  <label class="card flex cursor-pointer flex-col gap-2 rounded-xl border-2 p-3 {on ? 'border-accent bg-accent/10' : 'border-border-strong hover:border-accent'}">
+  <label class="choice flex-col !gap-2">
     <span class="flex items-start gap-2">
       <input
         type="radio"
         name="{id}-{group}"
-        class="mt-1 accent-[var(--accent)]"
+        class="mt-1"
         checked={on}
         aria-describedby="{id}-{group}-{value}"
         onchange={() => choose(kb)}
@@ -78,10 +78,3 @@
     </div>
   </fieldset>
 </div>
-
-<style>
-  .card:has(:focus-visible) {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-</style>

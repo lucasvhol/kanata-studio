@@ -4,6 +4,7 @@
   import { parseNotes } from '../notes';
   import { ui } from '../ui.svelte';
   import { updates } from '../updates.svelte';
+  import Icon from './Icon.svelte';
   import Modal from './Modal.svelte';
   import ProgressBar from './ProgressBar.svelte';
 
@@ -19,7 +20,7 @@
 <Modal open={ui.updateOpen} title={t('update.available', { version: updates.available?.version ?? '' })} width="w-[36rem]" onclose={close}>
   <div class="space-y-4 text-sm">
     <!-- Release notes are only written in English. -->
-    <div class="space-y-2 rounded-xl border border-border-strong p-4 select-text" lang="en">
+    <div class="space-y-2 select-text" lang="en">
       {#each notes as n, i (i)}
         {#if n.kind === 'heading'}
           <h3 class="pt-1 font-semibold">{n.text}</h3>
@@ -40,7 +41,7 @@
     </div>
   </div>
   {#snippet footer()}
-    <button class="btn-quiet underline" onclick={updates.openPage}>{t('update.page')} <span aria-hidden="true">↗</span></button>
+    <button class="btn-quiet" onclick={updates.openPage}>{t('update.page')}<Icon name="external" /></button>
     <button class="btn ml-auto" onclick={close}>{busy ? t('common.close') : t('update.later')}</button>
     <button class="btn-primary" disabled={busy} onclick={() => updates.install()}>{t('update.install')}</button>
   {/snippet}

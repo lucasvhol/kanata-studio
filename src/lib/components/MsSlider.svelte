@@ -28,7 +28,7 @@
     {value}
     aria-describedby={hint ? id : undefined}
     aria-valuetext={t('panel.ms', { ms: value })}
-    class="w-full accent-[var(--accent)]"
+    class="w-full"
     onchange={(e) => onchange(Number(e.currentTarget.value))}
   />
   {#if hint}<span {id} class="text-xs text-muted">{hint}</span>{/if}

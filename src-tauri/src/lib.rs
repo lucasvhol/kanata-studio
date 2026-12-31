@@ -5,6 +5,7 @@
 mod commands;
 mod language;
 mod per_app;
+mod quit;
 mod settings;
 mod storage;
 mod tray;
@@ -35,6 +36,8 @@ pub struct AppState {
     pub updated: AtomicBool,
     /// The program in front, if it has keys of its own.
     pub front_app: Mutex<Option<per_app::FrontApp>>,
+    /// The window has text that was not added to the changes.
+    pub unadded_text: Mutex<bool>,
 }
 
 /// Runner updates pushed to the frontend.
@@ -78,8 +81,10 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             commands::open_programs,
             commands::pick_program,
             commands::set_language,
+            commands::set_unadded_text,
+            commands::quit_app,
         ])
-        .events(collect_events![RunnerEventMsg, DownloadProgress, per_app::FrontAppChanged])
+        .events(collect_events![RunnerEventMsg, DownloadProgress, per_app::FrontAppChanged, quit::QuitAsked])
 }
 
 pub(crate) fn show_main(app: &AppHandle) {
@@ -185,6 +190,7 @@ pub fn run() {
                 supervisor: supervisor.clone(),
                 updated: AtomicBool::new(updated.is_some()),
                 front_app: Mutex::new(None),
+                unadded_text: Mutex::new(false),
             });
             app.manage(update::Pending::default());
             tray::build(&handle)?;

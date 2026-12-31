@@ -25,7 +25,6 @@ class Runner {
   download = $state<number | null>(null);
   /** Where the download goes. */
   folder = $state('');
-  showLogs = $state(false);
 
   active = $derived(['starting', 'running', 'restarting'].includes(this.state.status.state));
   /** A program that answered like kanata was found. */
@@ -94,10 +93,15 @@ class Runner {
 
   start = () => this.#run(() => backend.start());
   toggle = () => (this.active ? this.#run(() => backend.stop()) : this.start());
-  reload = () =>
+  /** With the saved setup. One that somebody else started only reads it again. */
+  restart = () =>
     this.#run(async () => {
-      await backend.reload();
-      ui.notify(t('runner.reloaded'));
+      if (this.state.mode === 'external') await backend.reload();
+      else {
+        await backend.stop();
+        await backend.start();
+      }
+      ui.notify(t('runner.restarted'));
     });
   changeLayer = (l: string) => this.#run(() => backend.changeLayer(l));
 

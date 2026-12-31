@@ -12,7 +12,7 @@
   <img src={icon} alt="" class="{size} shrink-0 object-contain" />
 {:else}
   <span
-    class="{size} grid shrink-0 place-items-center rounded-lg border border-border-strong bg-panel-2 font-semibold text-muted {small ? 'text-sm' : 'text-lg'}"
+    class="{size} grid shrink-0 place-items-center rounded-md bg-(--fill-hover) font-semibold text-muted {small ? 'text-sm' : 'text-lg'}"
     aria-hidden="true">{[...name][0]?.toUpperCase() ?? '?'}</span
   >
 {/if}

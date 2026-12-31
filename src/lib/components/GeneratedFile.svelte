@@ -1,3 +1,4 @@
+<!-- The configuration as kanata gets it. Read only. -->
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
   import { studio } from '../state.svelte';
@@ -7,7 +8,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<section aria-label={t('status.kbd')} tabindex="0" class="overflow-auto rounded-xl border border-border bg-panel font-mono text-xs leading-5 select-text">
+<section aria-label={t('advanced.file')} tabindex="0" class="h-[26rem] max-h-[60vh] overflow-auto rounded-lg bg-panel-2 py-2 font-mono text-xs leading-5 select-text">
   <table class="w-full border-collapse">
     <tbody>
       {#each lines as line, i (i)}

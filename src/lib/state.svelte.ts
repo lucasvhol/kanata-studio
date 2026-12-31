@@ -1,8 +1,9 @@
 import { backend } from './api';
 import { t } from './i18n/index.svelte';
-import { keyLabel } from './keys';
+import { isMouseKey, keyLabel } from './keys';
 import { DEFAULT_KEYBOARD, LAYOUTS, type KeyboardLayout } from './layout';
 import { legends } from './legends.svelte';
+import { locate } from './problem';
 import { actionPhrase } from './summary';
 import { ui } from './ui.svelte';
 import type { Action, Intent, Problem, Project, Snapshot } from './types';
@@ -13,8 +14,8 @@ class Studio {
   project = $state<Project | null>(null);
   kbd = $state('');
   problem = $state<Problem | null>(null);
-  /** Edited since the last save. */
-  dirty = $state(false);
+  /** Keys, combos and so on that are not saved yet. */
+  changes = $state(0);
   canUndo = $state(false);
   canRedo = $state(false);
 
@@ -24,7 +25,6 @@ class Studio {
   pressed = $state(new Set<string>());
   /** When on, the next physical press selects that key. */
   capturing = $state(false);
-  showKbd = $state(false);
 
   readonly native = backend.native;
 
@@ -37,7 +37,7 @@ class Studio {
   );
   /** Every key the pictures show. */
   visibleKeys = $derived(
-    new Set(this.layouts.flatMap((l) => (l.kind === 'mouse' ? l.buttons : l.keys.map((k) => k.name)))),
+    new Set([this.keyboard, ...this.layouts].flatMap((l) => (l.kind === 'mouse' ? l.buttons : l.keys.map((k) => k.name)))),
   );
 
   selectedAction = $derived<Action | undefined>(
@@ -45,6 +45,15 @@ class Studio {
       ? this.project?.layers.find((l) => l.name === this.activeLayer)?.map[this.selectedKey]
       : undefined,
   );
+
+  /** What has to be changed so that kanata can use the keys. */
+  problemAt = $derived(this.project && this.problem ? locate(this.project, this.kbd, this.problem) : null);
+
+  /** True if it is this key, on the layer in the picture. */
+  hasProblem(key: string): boolean {
+    const at = this.problemAt;
+    return at?.kind === 'key' && at.key === key && at.layer === this.activeLayer;
+  }
 
   layerColor(name: string): string | undefined {
     return this.project?.layers.find((l) => l.name === name)?.color ?? undefined;
@@ -74,7 +83,7 @@ class Studio {
     const key = this.selectedKey;
     const layer = this.activeLayer;
     if (!key || !(await this.apply({ kind: 'set-action', layer, key, action }))) return;
-    const does = actionPhrase(action ?? { kind: 'transparent' }, this.project ?? undefined);
+    const does = actionPhrase(action ?? { kind: 'transparent' }, this.project ?? undefined, key);
     ui.announce(t('say.changed', { key: keyLabel(key), layer, action: does }));
   }
 
@@ -93,15 +102,29 @@ class Studio {
 
   /** Select a key, or deselect it when it is selected already. */
   toggle(key: string) {
-    this.selectedKey = this.selectedKey === key ? null : key;
-    if (this.selectedKey) ui.announce(t('say.selected', { key: keyLabel(key) }));
+    if (this.selectedKey === key) this.selectedKey = null;
+    else this.select(key);
+  }
+
+  /** Select a key and go to the picture it is in. */
+  select(key: string) {
+    ui.view = isMouseKey(key) ? 'mouse' : 'keyboard';
+    ui.comboOpen = null;
+    this.selectedKey = key;
+    ui.announce(t('say.selected', { key: keyLabel(key) }));
+  }
+
+  /** Bring a key into view, on its layer and with its settings open. */
+  show(layer: string, key: string | null) {
+    this.activeLayer = layer;
+    if (key) this.select(key);
+    else ui.view = 'keyboard';
   }
 
   press(name: string) {
     if (this.capturing) {
-      this.selectedKey = name;
       this.capturing = false;
-      ui.announce(t('say.selected', { key: keyLabel(name) }));
+      this.select(name);
     }
     this.pressed = new Set(this.pressed).add(name);
   }
@@ -122,7 +145,7 @@ class Studio {
     this.project = s.project;
     this.kbd = s.kbd;
     this.problem = s.problem;
-    this.dirty = s.dirty;
+    this.changes = s.changes;
     this.canUndo = s.canUndo;
     this.canRedo = s.canRedo;
     legends.printed = this.keyboard.labels;

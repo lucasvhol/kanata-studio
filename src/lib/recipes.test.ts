@@ -39,6 +39,8 @@ const SAMPLES: Record<RecipeId, Values[]> = {
   scroll: ['up', 'down', 'left', 'right'].flatMap((direction) => ['slow', 'normal', 'fast'].map((speed) => ({ direction, speed }))),
 };
 
+const KEYS_OF_COMBOS = [...'abcdefghijklmnopqrstuvwxyz'];
+
 describe('recipes', () => {
   it.each(RECIPES.map((r) => r.id))('%s can be read back from its code', (id) => {
     for (const values of SAMPLES[id]) {
@@ -73,9 +75,16 @@ describe('recipes', () => {
       ...RECIPES.flatMap((r) => SAMPLES[r.id].map((v) => r.build(v)!)),
       ...(['windows', 'linux'] as const).map((os) => `(macro ${ascii.map((c) => typeChar(c, os)).join(' ')})`),
     ];
-    const lines = actions.map((a, i) => `  r${i} ${a}`).join('\n');
+    // Everywhere the picker can put them: tap, hold, one of several taps, and a combo.
+    const single = RECIPES.map((r) => ({ id: r.id, code: r.build(SAMPLES[r.id][0]!)! }));
+    const inside = single.flatMap(({ id, code }) => [
+      `(tap-hold 200 200 ${code} lctl)`, `(tap-hold 200 200 a ${code})`,
+      ...(id === 'taps' ? [] : [`(tap-dance 250 (${code} b))`, `(tap-dance 250 (a ${code} ${code}))`]),
+    ]);
+    const lines = [...actions, ...inside].map((a, i) => `  r${i} ${a}`).join('\n');
+    const combos = single.map(({ code }, i) => `  (${KEYS_OF_COMBOS[i]} spc) ${code} 50 first-release ()`).join('\n');
     await expect(
-      `;; Written by recipes.test.ts, checked by crates/core/tests/recipes.rs.\n(defcfg process-unmapped-keys yes)\n(defsrc a)\n(deflayer base _)\n(deflayer nav _)\n(defalias\n${lines}\n  leader sldr\n  double (t! double x)\n)\n${EXAMPLES.map((e) => e.code).join('\n')}\n`,
+      `;; Written by recipes.test.ts, checked by crates/core/tests/recipes.rs.\n(defcfg process-unmapped-keys yes concurrent-tap-hold yes)\n(defsrc a)\n(deflayer base _)\n(deflayer nav _)\n(defalias\n${lines}\n  leader sldr\n  double (t! double x)\n)\n(defchordsv2\n${combos}\n)\n${EXAMPLES.map((e) => e.code).join('\n')}\n`,
     ).toMatchFileSnapshot('./recipes.kbd');
   });
 });
