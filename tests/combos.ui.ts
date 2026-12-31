@@ -118,6 +118,7 @@ test.describe('with 30 combos', () => {
   test('the row of a new one stays in view, also while its hint below is read', async ({ page }) => {
     await page.getByRole('button', { name: 'New combo' }).click();
     await expectRow(page, 'new');
+    expect(await scrolled(page)).toEqual({ list: 0, page: 0 });
     await list(page).hover();
     await page.mouse.wheel(0, 5000);
     await expect(page.locator('[data-combo="29"]')).toBeInViewport();

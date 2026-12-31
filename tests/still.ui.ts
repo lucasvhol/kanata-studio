@@ -22,14 +22,16 @@ async function fill(page: Page) {
   });
 }
 
-/** Where the picture is, and every key or combo in it, once nothing changes any more. */
+/** Where the picture is, how far the page is scrolled, and every key or combo, once nothing changes any more. */
 const picture = (page: Page) =>
   page.evaluate(async () => {
-    const measure = () =>
-      [...document.querySelectorAll('.picture, .picture svg, .picture .body, .picture li')].map((e) => {
+    const measure = () => [
+      [document.querySelector('.scroller')!.scrollTop],
+      ...[...document.querySelectorAll('.picture, .picture svg, .picture .body, .picture li')].map((e) => {
         const { x, y, width, height } = e.getBoundingClientRect();
         return [x, y, width, height].map((n) => Math.round(n * 100) / 100);
-      });
+      }),
+    ];
     // The app measures itself, too, so give it the time to do so.
     let last = '';
     for (let same = 0, frames = 0; same < 8 && frames < 300; frames++) {

@@ -83,7 +83,7 @@ src/
   lib/layouts/*.json  # KLE layouts; legends are kanata key names
   app.css             # colours of both themes, buttons, keys (rules: DESIGN.md)
   lib/components/     # Keyboard, Keycap, Mouse, Combos, LayerBar, KeyEditor, PickerDialog, ...
-tests/                # the interface in a real browser: nothing moves, texts on keys never touch
+tests/                # the interface in a real browser: nothing moves, texts on keys never touch, nothing typed gets lost
 ```
 
 Design rules:
@@ -120,7 +120,7 @@ It then shows up in the keyboard chooser by itself.
 
 ## Adding a language
 
-1. Copy `src/lib/i18n/en.ts` to `<locale>.ts` and translate it. `npm run check` reports missing texts.
+1. Copy `src/lib/i18n/en.ts` to `<locale>.ts` and translate it. `npm run check` reports missing texts. `short.*` are the names for keys that are too small for the whole one. Texts that end in `.mouse` or `.wheel` are the version for mouse buttons and for the wheel.
 2. Register it in `src/lib/i18n/index.svelte.ts`.
 3. Add the few native texts (tray and file dialog) to `src-tauri/src/language.rs`.
 

@@ -82,9 +82,9 @@
 
 ## Screenshots
 
-| Everything keys can do | Special actions |
+| Ready-made changes | Special actions |
 | :---: | :---: |
-| <img src="docs/screenshots/explore.png" width="420" alt="The window with ready-made changes and examples, from first steps to power tools"> | <img src="docs/screenshots/special.png" width="420" alt="The special actions a key can have, such as typing a text or counting taps"> |
+| <img src="docs/screenshots/explore.png" width="420" alt="The window with ready-made changes. It says which of your own changes each of them would replace"> | <img src="docs/screenshots/special.png" width="420" alt="The special actions a key can have, such as typing a text or counting taps"> |
 
 | 简体中文 | Dark theme |
 | :---: | :---: |
