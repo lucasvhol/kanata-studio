@@ -20,7 +20,6 @@ export const ptBR: Messages = {
   'find.whileRunning': 'O kanata está rodando. Por isso, se você já mudou uma tecla, aparece a tecla que ela envia agora.',
   'header.more': 'Mais',
   'changes.save': 'Salvar e aplicar',
-  'header.language': 'Idioma',
 
   // ---- kanata status ----
   'runner.stopped': 'Parado',
@@ -38,7 +37,6 @@ export const ptBR: Messages = {
   'runner.restarted': 'O kanata foi iniciado de novo com a configuração salva.',
 
   // ---- banners ----
-  'banner.missing': '**O kanata ainda não está configurado.** Ele é o programa gratuito que muda suas teclas. Você já pode experimentar tudo aqui.',
   'banner.missingAction': 'Configurar kanata',
   'banner.closed': 'O kanata foi fechado, então suas teclas voltaram ao normal. Isso também acontece quando você aperta Ctrl esquerdo + Espaço + Esc ao mesmo tempo.',
   'banner.failed.port-in-use': 'Parece que outro kanata já está rodando. Feche-o e tente de novo, ou escolha outra porta em Configurações.',
@@ -55,24 +53,14 @@ export const ptBR: Messages = {
   'layers.newPlaceholder': 'por exemplo: setas',
   'layers.add': 'Adicionar camada',
   'layers.live': 'ativa agora',
-  'layers.explainBase': '**{layer}** é o seu teclado do dia a dia. Clique em uma tecla para mudar o que ela faz.',
-  'layers.explainOther': 'A camada **{layer}** funciona enquanto você segura a tecla dela, ou depois que você troca para ela. As teclas tracejadas funcionam como na camada {base}.',
-  'layers.explainApp': 'A camada **{layer}** é usada em {apps}. As teclas tracejadas funcionam como na camada {base}.',
   'layers.unreachable': 'Nenhuma tecla abre esta camada ainda. Vá para **{base}**, clique em uma tecla e escolha **Abrir uma camada**.',
   'layers.rename': 'Renomear',
   'layers.renameLabel': 'Novo nome da camada {layer}',
   'layers.colour': 'Cor',
-  'layers.colourOf': 'Cor da camada {layer}',
   'layers.delete': 'Excluir camada',
+  'layers.options': 'Opções da camada {layer}',
   'layers.deleted': 'Camada {layer} excluída.',
   'layers.use': 'Trocar para ela agora',
-
-  'legend.label': 'O que significam as cores das teclas',
-  'legend.changed': 'Alterada',
-  'legend.inherited': 'Igual a {base}',
-  'legend.selected': 'Selecionada',
-  'legend.pressed': 'Apertada agora',
-  'legend.layer': 'Abre uma camada',
 
   // ---- keyboard ----
   'keyboard.instructions': '{name}. Use as setas para andar entre as teclas e Enter para selecionar uma.',
@@ -174,13 +162,6 @@ export const ptBR: Messages = {
 
   // ---- key settings panel ----
   'panel.label': 'Ajustes da tecla',
-  'panel.hide': 'Ocultar barra lateral',
-  'panel.show': 'Mostrar barra lateral',
-  'panel.emptyTitle': 'Mude uma tecla',
-  'panel.step1': 'Clique em uma tecla ou em um botão do mouse na imagem.',
-  'panel.step2': 'Escolha o que deve acontecer.',
-  'panel.step3': 'Clique em **Salvar e aplicar**.',
-  'panel.safe': 'Seu teclado continua como está até você salvar, e você pode desfazer cada passo.',
   'panel.onLayer': 'Na camada **{layer}**',
   'panel.reset': 'Voltar ao normal',
   'panel.tabs': 'O que esta tecla deve fazer?',
@@ -244,13 +225,11 @@ export const ptBR: Messages = {
   'panel.custom': 'Código kanata desta tecla',
   'panel.customHint': 'Você pode mudar o código direto aqui. Tudo o que está no guia do kanata funciona, e o código é verificado antes de salvar.',
   'panel.customUse': 'Usar este código',
-  'panel.advanced': 'Escrever seu próprio código',
 
   // ---- special actions: name, what it does, an example ----
   'recipe.all': 'Todas as ações especiais',
   'recipe.example': 'Exemplo: {example}',
   'recipe.incomplete': 'Preencha os campos primeiro.',
-  'recipe.code': 'Código kanata',
   'recipe.group.typing': 'Digitação',
   'recipe.group.jobs': 'Mais de uma função',
   'recipe.group.automate': 'Fazer por mim',
@@ -437,7 +416,6 @@ export const ptBR: Messages = {
   'advanced.restart': 'Reiniciar o kanata',
 
   // ---- ideas ----
-  'ideas.title': 'Ou adicione uma mudança pronta',
   'ideas.use': 'Usar',
   'ideas.used': 'Em uso',
   'ideas.applied': 'Mudança adicionada: {title}. Clique em Salvar e aplicar para usar.',
@@ -575,8 +553,6 @@ export const ptBR: Messages = {
   'settings.theme.system': 'Igual ao sistema',
   'settings.textSize': 'Tamanho do texto',
   'settings.keyboard': 'Seu teclado',
-  'settings.advanced': 'Mostrar opções avançadas',
-  'settings.advancedHint': 'Tempos, código kanata, registro e arquivo gerado.',
   'settings.perApp': 'Usar outras teclas, ou desligar o kanata, em alguns programas',
   'settings.perAppHint': 'Você escolhe os programas abaixo do teclado. O Kanata Studio só vê qual programa está na frente.',
   'settings.updates': 'Atualizações',
@@ -600,14 +576,9 @@ export const ptBR: Messages = {
   'settings.args': 'Argumentos extras do kanata',
 
   // ---- status bar and messages ----
-  'status.label': 'Status',
-  'status.preview': 'Prévia no navegador',
-  'status.previewHint': 'Para verificar e salvar, use o aplicativo para computador',
-  'status.ok': 'Nenhum problema encontrado',
   'status.problem': 'O kanata ainda não consegue usar isto: {message}',
-  'status.line': '(linha {line})',
-  'status.unsaved': 'Ainda não foi salvo',
-  'status.saved': 'Todas as mudanças foram salvas',
+  'problem.show': 'Mostrar {name}',
+  'problem.code': 'Abrir seu próprio código',
 
   'saved.applied': 'Salvo. Suas mudanças já funcionam.',
   'saved.notRunning': 'Salvo. Inicie o kanata para usar suas mudanças.',
@@ -650,7 +621,7 @@ export const ptBR: Messages = {
   'tour.keyboard.title': 'Seu teclado',
   'tour.keyboard.body': 'Clique em qualquer tecla para mudar o que ela faz. As teclas alteradas ficam azuis. Se a imagem não parece com o seu teclado, escolha outro em Configurações.',
   'tour.panel.title': 'Escolha o que ela faz',
-  'tour.panel.body': 'Aqui você decide o que a tecla selecionada faz: aperte a tecla que você quer ou escolha de uma lista. Quando nenhuma tecla está selecionada, você encontra aqui mudanças prontas. Ocultar barra lateral deixa mais espaço para o teclado.',
+  'tour.panel.body': 'Aqui você decide o que a tecla selecionada faz: aperte a tecla que você quer ou escolha de uma lista.',
   'tour.layers.title': 'Camadas',
   'tour.layers.body': 'Uma camada é um segundo conjunto de teclas no mesmo teclado. Você usa a camada enquanto segura uma tecla que você escolhe, por exemplo para transformar I, J, K e L em setas.',
   'tour.mouse.title': 'Os botões do mouse também',

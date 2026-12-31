@@ -96,6 +96,13 @@ class Studio {
     if (this.selectedKey) ui.announce(t('say.selected', { key: keyLabel(key) }));
   }
 
+  /** Bring a key into view, on its layer and with its settings open. */
+  show(layer: string, key: string | null) {
+    this.activeLayer = layer;
+    this.selectedKey = key;
+    if (key) ui.announce(t('say.selected', { key: keyLabel(key) }));
+  }
+
   press(name: string) {
     if (this.capturing) {
       this.selectedKey = name;

@@ -235,7 +235,7 @@
           {t('apps.combos')}
         </label>
       {/if}
-      {#if what === 'layer' && ui.advanced && layers.length}
+      {#if what === 'layer' && layers.length}
         <label class="mt-3 flex flex-wrap items-center gap-2.5">
           <span class="font-medium">{t('apps.layer')}</span>
           <select class="field" bind:value={layer}>

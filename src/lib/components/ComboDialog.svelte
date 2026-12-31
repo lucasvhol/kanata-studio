@@ -72,9 +72,7 @@
 
     <PressField label={t('combos.result')} title={t('combos.pickResult')} value={action} {layers} needed={keys.length > 1 && !action} onchange={(a) => (action = a)} />
 
-    {#if ui.advanced}
-      <MsSlider label={t('combos.time')} value={timeoutMs} min={20} max={300} step={5} onchange={(ms) => (timeoutMs = ms)} />
-    {/if}
+    <MsSlider label={t('combos.time')} value={timeoutMs} min={20} max={300} step={5} onchange={(ms) => (timeoutMs = ms)} />
   </div>
   {#snippet footer()}
     {#if index >= 0}<button class="btn-quiet hover:text-err" onclick={remove}>{t('combos.delete')}</button>{/if}

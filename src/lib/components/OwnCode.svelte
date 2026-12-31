@@ -3,7 +3,9 @@
   import { backend } from '../api';
   import { EXAMPLES } from '../examples';
   import { t } from '../i18n/index.svelte';
+  import { locate } from '../problem';
   import { studio } from '../state.svelte';
+  import type { Problem } from '../types';
   import { ui } from '../ui.svelte';
   import Icon from './Icon.svelte';
 
@@ -13,7 +15,13 @@
   // is being written.
   let extra = $state(studio.project?.extra ?? '');
   let options = $state((studio.project?.defcfg ?? []).map((o) => o.join(' ')).join('\n'));
-  let problem = $state('');
+  // Opened from a message about this code, it says the same here.
+  let problem = $state(studio.project && studio.problem && locate(studio.project, studio.kbd, studio.problem)?.kind === 'code' ? explain(studio.problem) : '');
+
+  function explain(found: Problem): string {
+    const line = ownLine(found.line);
+    return [line ? t('code.line', { line }) : '', found.help ?? found.message].join(' ').trim();
+  }
 
   /** Line within the own code, if that is where kanata found the problem. */
   function ownLine(line: number | null | undefined): number | undefined {
@@ -46,8 +54,7 @@
       ui.notify(t('code.ok'));
       return;
     }
-    const line = ownLine(found.line);
-    problem = [line ? t('code.line', { line }) : '', found.help ?? found.message].join(' ').trim();
+    problem = explain(found);
     // Never leave a working setup broken: the code stays here until it is right.
     if (wasFine) await studio.undo();
   }

@@ -7,24 +7,22 @@
   import AdvancedDialog from './lib/components/AdvancedDialog.svelte';
   import AppDialog from './lib/components/AppDialog.svelte';
   import Apps from './lib/components/Apps.svelte';
-  import Banner from './lib/components/Banner.svelte';
   import ComboDialog from './lib/components/ComboDialog.svelte';
   import Combos from './lib/components/Combos.svelte';
   import EngineDialog from './lib/components/EngineDialog.svelte';
   import ExploreDialog from './lib/components/ExploreDialog.svelte';
   import HelpDialog from './lib/components/HelpDialog.svelte';
-  import Icon from './lib/components/Icon.svelte';
   import KanataButton from './lib/components/KanataButton.svelte';
   import KeyboardDialog from './lib/components/KeyboardDialog.svelte';
   import Keyboard from './lib/components/Keyboard.svelte';
   import KeyPickerDialog from './lib/components/KeyPickerDialog.svelte';
   import LayerBar from './lib/components/LayerBar.svelte';
   import Menu, { type MenuItem } from './lib/components/Menu.svelte';
+  import Messages from './lib/components/Messages.svelte';
   import Mouse from './lib/components/Mouse.svelte';
   import OffKeyboard from './lib/components/OffKeyboard.svelte';
   import SettingsDialog from './lib/components/SettingsDialog.svelte';
   import SetupWizard from './lib/components/SetupWizard.svelte';
-  import StatusBar from './lib/components/StatusBar.svelte';
   import Toast from './lib/components/Toast.svelte';
   import Tour from './lib/components/Tour.svelte';
   import UpdateDialog from './lib/components/UpdateDialog.svelte';
@@ -77,24 +75,12 @@
   let board = $derived(studio.layouts.find((l) => l.kind === 'keyboard'));
   let mouse = $derived(studio.layouts.find((l) => l.kind === 'mouse'));
 
-  /** Hidden, it still opens for the key that was clicked, until "Done". */
-  let sidebar = $derived(ui.sidebar || !!studio.selectedKey || ui.tourOpen);
-
-  function toggleSidebar() {
-    const open = !sidebar;
-    if (!open) studio.selectedKey = null;
-    ui.setSidebar(open);
-  }
-
   // The settings may open over the key or make the keyboard smaller.
   $effect(() => {
     const key = studio.selectedKey;
     if (!key) return;
     void tick().then(() => document.querySelector(`main [data-key="${CSS.escape(key)}"]`)?.scrollIntoView({ block: 'nearest' }));
   });
-
-  /** Whether any key in the pictures opens a layer, for the legend. */
-  let opensLayers = $derived((studio.project?.layers.length ?? 0) > 1);
 
   function find() {
     studio.capturing = true;
@@ -213,23 +199,11 @@
     </div>
   </header>
 
-  <Banner />
-
   <div class="workspace" class:editing={!!studio.selectedKey}>
     <main class="@container/main min-w-0 px-5 pt-1 pb-6" aria-label={t('app.main')}>
       <div class="mx-auto flex flex-col gap-3" style:max-width="{Math.max(60, studio.keyboard.width * 3.75)}rem">
-        <LayerBar>
-          {#snippet tools()}
-            <button
-              class="btn"
-              aria-expanded={sidebar}
-              aria-controls={sidebar ? 'key-settings' : undefined}
-              title={sidebar ? t('panel.hide') : t('panel.show')}
-              onclick={toggleSidebar}
-              ><Icon name={sidebar ? 'sidebar-open' : 'sidebar'} /><span class="side-word">{sidebar ? t('panel.hide') : t('panel.show')}</span></button
-            >
-          {/snippet}
-        </LayerBar>
+        <LayerBar />
+        <Messages />
 
         {#if board?.kind === 'keyboard'}
           {@const name = keyboardName(board)}
@@ -246,23 +220,6 @@
                 pressed={studio.pressed}
                 onselect={select}
               />
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-xs text-muted">
-              <ul class="flex flex-wrap gap-x-4 gap-y-1" aria-label={t('legend.label')}>
-                <li class="flex items-center gap-1.5"><span class="swatch changed"></span>{t('legend.changed')}</li>
-                {#if !studio.isBase}
-                  <li class="flex items-center gap-1.5">
-                    <span class="swatch inherited"></span>{t('legend.inherited', { base: studio.baseLayer })}
-                  </li>
-                {/if}
-                <li class="flex items-center gap-1.5"><span class="swatch selected"></span>{t('legend.selected')}</li>
-                <li class="flex items-center gap-1.5"><span class="swatch pressed"></span>{t('legend.pressed')}</li>
-                {#if opensLayers}<li class="flex items-center gap-1.5"><Icon name="layer" class="size-3.5" />{t('legend.layer')}</li>{/if}
-              </ul>
-              <p class="flex flex-wrap items-center gap-x-2">
-                <span aria-hidden="true">{name}</span>
-                <button class="link min-h-6" onclick={() => (ui.keyboardOpen = true)}>{t('keyboard.change')}</button>
-              </p>
             </div>
           </section>
         {/if}
@@ -285,10 +242,9 @@
       </div>
     </main>
 
-    {#if sidebar}<ActionPanel />{/if}
+    {#if studio.selectedKey}<ActionPanel />{/if}
   </div>
 
-  <StatusBar />
 </div>
 
 <div class="sr-only" role="status" aria-live="polite">{ui.message}</div>
@@ -340,51 +296,6 @@
     .workspace main {
       flex: 1 1 0;
       overflow-y: auto;
-    }
-  }
-  @container main (max-width: 48rem) {
-    .side-word {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-  }
-
-  .swatch {
-    display: inline-block;
-    width: 1.125rem;
-    height: 0.9375rem;
-    border: 1.5px solid var(--key-side);
-    border-bottom-width: 3px;
-    border-radius: 4px;
-    background: var(--key-top);
-  }
-  .changed {
-    border-color: var(--key-changed-side);
-    background: var(--key-changed);
-  }
-  .inherited {
-    border: 1.5px dashed var(--key-transparent);
-    background: none;
-  }
-  .selected {
-    outline: 2px solid var(--key-selected);
-    outline-offset: 1px;
-    margin-inline: 3px;
-  }
-  /* Pushed down, so its body no longer shows below. */
-  .pressed {
-    height: 0.75rem;
-    border: 0;
-    transform: translateY(1.5px);
-    background: var(--key-pressed);
-  }
-  @media (forced-colors: active) {
-    .changed {
-      border: 2px solid Highlight;
     }
   }
 </style>

@@ -10,7 +10,6 @@
   import type { Action, Mod } from '../types';
   import { recognise, type RecipeId } from '../recipes';
   import Icon from './Icon.svelte';
-  import IdeaList from './IdeaList.svelte';
   import KeyCode from './KeyCode.svelte';
   import MsSlider from './MsSlider.svelte';
   import PressField from './PressField.svelte';
@@ -138,43 +137,23 @@
 
 <aside
   id="key-settings"
-  class="panel flex flex-col gap-4 bg-panel p-5"
-  class:docked={!!studio.selectedKey}
+  class="panel docked flex flex-col gap-4 bg-panel p-5"
   aria-label={t('panel.label')}
   data-tour="panel"
 >
-  {#if !studio.selectedKey}
-    <div class="overview text-sm">
-      <div>
-        <h2 class="mb-2 text-lg font-semibold">{t('panel.emptyTitle')}</h2>
-        <ol class="list-decimal space-y-1 pl-5 marker:font-semibold">
-          <li>{t('panel.step1')}</li>
-          <li>{t('panel.step2')}</li>
-          <li><Rich key="panel.step3" /></li>
-        </ol>
-        <p class="mt-2 text-xs text-muted">{t('panel.safe')}</p>
-      </div>
-      <div>
-        <h2 class="mb-1 text-base font-semibold">{t('ideas.title')}</h2>
-        <IdeaList notify />
-        <button class="btn mt-3 w-full" onclick={() => (ui.exploreOpen = true)}><Icon name="explore" />{t('explore.title')}</button>
-      </div>
-    </div>
-  {:else}
     <div class="space-y-4">
       <header>
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
             <h2 id="panel-title" tabindex="-1" class="text-xl leading-tight font-semibold break-words">
               {name}
-              {#if ui.advanced}<code class="ml-1 font-mono text-xs font-normal text-muted">{studio.selectedKey}</code>{/if}
             </h2>
             <p class="mt-0.5 text-xs text-muted"><Rich key="panel.onLayer" params={{ layer: studio.activeLayer }} /></p>
           </div>
           <button class="btn shrink-0" onclick={done}>{t('common.done')}</button>
         </div>
         <div class="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-sm" aria-live="polite">
-          <p class="min-w-0">{studio.project ? sentence(studio.selectedKey, action, studio.project, studio.activeLayer) : ''}</p>
+          <p class="min-w-0">{studio.project && studio.selectedKey ? sentence(studio.selectedKey, action, studio.project, studio.activeLayer) : ''}</p>
           {#if action}
             <button class="link" onclick={() => studio.setAction(null)}>{t('panel.reset')}</button>
           {/if}
@@ -274,7 +253,7 @@
               </div>
             </fieldset>
           {/if}
-          {#if tapHold && ui.advanced}
+          {#if tapHold}
             {#each ['tapMs', 'holdMs'] as const as field (field)}
               <MsSlider
                 label={t(`panel.${field}`)}
@@ -315,13 +294,8 @@
         {/if}
       </div>
 
-      {#if ui.advanced}
-        <KeyCode />
-      {:else if tab === 'more' && !special}
-        <button class="btn self-start" onclick={() => ui.setMode('advanced')}>{t('panel.advanced')}</button>
-      {/if}
+      {#if tab === 'more' && !special}<KeyCode />{/if}
     </div>
-  {/if}
 </aside>
 
 <style>
@@ -343,11 +317,6 @@
     overscroll-behavior: contain;
     box-shadow: 0 -0.75rem 2rem -1rem rgb(12 16 34 / 0.45);
     animation: open-up 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .overview {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
-    gap: 1.5rem 2.5rem;
   }
   @container app (min-width: 52rem) {
     .docked {

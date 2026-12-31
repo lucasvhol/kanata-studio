@@ -114,14 +114,6 @@
     {/if}
   {/each}
 
-  <!-- Once in use, the code is shown below the form anyway. -->
-  {#if ui.advanced && code && !used}
-    <p class="text-xs text-muted">
-      {t('recipe.code')}
-      <code class="mt-1 block max-h-24 overflow-y-auto rounded-md bg-panel-2 p-2 font-mono break-words text-fg select-text">{code}</code>
-    </p>
-  {/if}
-
   {#if used}
     <p class="flex items-center gap-1.5 text-sm font-semibold text-ok"><Icon name="check" />{t('ideas.used')}</p>
   {:else}

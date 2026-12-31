@@ -2,7 +2,6 @@
      what they mean, so screen readers skip them. -->
 <script lang="ts" module>
   const ROUND = 'M14 8a6 6 0 1 1-12 0a6 6 0 1 1 12 0';
-  const PANE = 'M3.5 3h9A1.5 1.5 0 0 1 14 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5v-7A1.5 1.5 0 0 1 3.5 3zM10 3v10';
 
   export const PATHS = {
     undo: 'M6 3 3 6l3 3M3 6h6.5a3.5 3.5 0 0 1 0 7H7',
@@ -14,9 +13,6 @@
     alert: `${ROUND}M8 4.8v3.7M8 11.1v.1`,
     info: `${ROUND}M8 7.4v3.7M8 4.8v.1`,
     explore: `${ROUND}M10.6 5.4 9.1 9.1l-3.7 1.5 1.5-3.7z`,
-    globe: `${ROUND}M10.6 8c0 3.3-1.2 6-2.6 6s-2.6-2.7-2.6-6 1.2-6 2.6-6 2.6 2.7 2.6 6M2.4 6h11.2M2.4 10h11.2`,
-    sidebar: PANE,
-    'sidebar-open': PANE,
     dots: 'M3 8h.01M8 8h.01M13 8h.01',
     plus: 'M8 3v10M3 8h10',
     close: 'm4 4 8 8M12 4l-8 8',
@@ -30,6 +26,7 @@
     stop: 'M4.5 4.5h7v7h-7z',
     list: 'M6 4h7.5M6 8h7.5M6 12h7.5M3 4v.1M3 8v.1M3 12v.1',
     rename: 'M10.5 3 13 5.5 6 12.5l-3 .5.5-3z',
+    colour: 'M8 2.2c2.4 2.9 3.9 5 3.9 7.2a3.9 3.9 0 0 1-7.8 0c0-2.2 1.5-4.3 3.9-7.2z',
     delete: 'M3 4.5h10M6.5 4.5v-2h3v2M4.5 4.5l.6 9h5.8l.6-9',
     keyboard: 'M3 4h10a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 13 12H3a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 3 4zM4.5 6.8v.1M8 6.8v.1M11.5 6.8v.1M5 9.4h6',
     power: 'M8 2v5.5M4.8 4a5.3 5.3 0 1 0 6.4 0',
@@ -42,7 +39,6 @@
 
   /** Filled parts, on top of the lines. */
   export const SOLID: Partial<Record<keyof typeof PATHS, string>> = {
-    'sidebar-open': 'M10 3h2.5A1.5 1.5 0 0 1 14 4.5v7a1.5 1.5 0 0 1-1.5 1.5H10z',
     layer: 'm8 2.4 5.5 2.8L8 8 2.5 5.2z',
     dots: [3, 8, 13].map((x) => `M${x + 1.1} 8a1.1 1.1 0 1 1-2.2 0a1.1 1.1 0 1 1 2.2 0`).join(''),
     start: PATHS.start,

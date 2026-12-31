@@ -57,19 +57,6 @@
         value={ui.textSize}
         onchange={(s) => ui.setTextSize(s)}
       />
-      <label class="flex cursor-pointer gap-2.5 text-sm">
-        <input
-          type="checkbox"
-          class="mt-0.5 size-4"
-          checked={ui.advanced}
-          aria-describedby="advanced-hint"
-          onchange={(e) => ui.setMode(e.currentTarget.checked ? 'advanced' : 'simple')}
-        />
-        <span
-          ><span class="block font-medium">{t('settings.advanced')}</span>
-          <span id="advanced-hint" class="block text-xs text-muted">{t('settings.advancedHint')}</span></span
-        >
-      </label>
     </section>
 
     {#if runner.settings}
@@ -127,9 +114,9 @@
         </section>
       {/if}
 
-      {#if ui.advanced}
-        <section class="space-y-3">
-          <h3 class="heading" id="mode-title">{t('settings.how')}</h3>
+      <details>
+        <summary class="heading cursor-pointer" id="mode-title">{t('settings.how')}</summary>
+        <div class="mt-3 space-y-3">
           <div class="space-y-2" role="radiogroup" aria-labelledby="mode-title">
             {#each MODES as m (m)}
               <label class="choice">
@@ -173,8 +160,8 @@
             </label>
           </div>
           {#if badPort}<p id="port-error" class="text-sm text-err" role="alert">{t('settings.portError')}</p>{/if}
-        </section>
-      {/if}
+        </div>
+      </details>
     {/if}
   </div>
   {#snippet footer()}

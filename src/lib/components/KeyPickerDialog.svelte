@@ -123,7 +123,7 @@
           </div>
         </section>
       {/if}
-      {#if picker.options.mods && ui.advanced}
+      {#if picker.options.mods}
         <form
           onsubmit={(e) => {
             e.preventDefault();

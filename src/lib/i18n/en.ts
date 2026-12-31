@@ -22,7 +22,6 @@ export const en = {
   'find.whileRunning': 'Kanata is running, so a key you already changed shows up as what it sends now.',
   'header.more': 'More',
   'changes.save': 'Save & apply',
-  'header.language': 'Language',
 
   // ---- kanata status ----
   'runner.stopped': 'Stopped',
@@ -40,7 +39,6 @@ export const en = {
   'runner.restarted': 'Kanata was started again with the saved setup.',
 
   // ---- banners ----
-  'banner.missing': '**Kanata is not set up yet.** It is the free program that changes your keys. You can already try everything out here.',
   'banner.missingAction': 'Set up kanata',
   'banner.closed': 'Kanata was closed, so your keys work normally again. This also happens when you press Left Ctrl + Space + Esc together.',
   'banner.failed.port-in-use': 'Another kanata seems to be running already. Close it and try again, or choose a different port in Settings.',
@@ -57,24 +55,14 @@ export const en = {
   'layers.newPlaceholder': 'for example: arrows',
   'layers.add': 'Add layer',
   'layers.live': 'active now',
-  'layers.explainBase': '**{layer}** is your everyday keyboard. Click a key to change it.',
-  'layers.explainOther': '**{layer}** is used while you hold its key, or after you switch to it. Dashed keys work as on {base}.',
-  'layers.explainApp': '**{layer}** is used in {apps}. Dashed keys work as on {base}.',
   'layers.unreachable': 'No key opens this layer yet. Go to **{base}**, click a key and choose **Open a layer**.',
   'layers.rename': 'Rename',
   'layers.renameLabel': 'New name for layer {layer}',
   'layers.colour': 'Colour',
-  'layers.colourOf': 'Colour of layer {layer}',
   'layers.delete': 'Delete layer',
+  'layers.options': 'Options for layer {layer}',
   'layers.deleted': 'Layer {layer} deleted.',
   'layers.use': 'Switch to it now',
-
-  'legend.label': 'What the key colours mean',
-  'legend.changed': 'Changed',
-  'legend.inherited': 'Same as {base}',
-  'legend.selected': 'Selected',
-  'legend.pressed': 'Being pressed',
-  'legend.layer': 'Opens a layer',
 
   // ---- keyboard ----
   'keyboard.instructions': '{name}. Use the arrow keys to move between keys and Enter to select one.',
@@ -176,13 +164,6 @@ export const en = {
 
   // ---- key settings panel ----
   'panel.label': 'Key settings',
-  'panel.hide': 'Hide sidebar',
-  'panel.show': 'Show sidebar',
-  'panel.emptyTitle': 'Change a key',
-  'panel.step1': 'Click a key or mouse button in the picture.',
-  'panel.step2': 'Choose what it should do.',
-  'panel.step3': 'Click **Save & apply**.',
-  'panel.safe': 'Your keyboard stays as it is until you save, and you can undo every step.',
   'panel.onLayer': 'On layer **{layer}**',
   'panel.reset': 'Back to normal',
   'panel.tabs': 'What should this key do?',
@@ -246,13 +227,11 @@ export const en = {
   'panel.custom': 'Kanata code of this key',
   'panel.customHint': 'You can change the code directly. Everything in the kanata guide works, and it is checked before you save.',
   'panel.customUse': 'Use this code',
-  'panel.advanced': 'Write the code yourself',
 
   // ---- special actions: name, what it does, an example ----
   'recipe.all': 'All special actions',
   'recipe.example': 'Example: {example}',
   'recipe.incomplete': 'Fill in the form first.',
-  'recipe.code': 'Kanata code',
   'recipe.group.typing': 'Typing',
   'recipe.group.jobs': 'More than one job',
   'recipe.group.automate': 'Do it for me',
@@ -439,7 +418,6 @@ export const en = {
   'advanced.restart': 'Restart kanata',
 
   // ---- ideas ----
-  'ideas.title': 'Or add a ready-made change',
   'ideas.use': 'Use this',
   'ideas.used': 'In use',
   'ideas.applied': 'Added: {title}. Click Save & apply to use it.',
@@ -577,8 +555,6 @@ export const en = {
   'settings.theme.system': 'Same as the system',
   'settings.textSize': 'Text size',
   'settings.keyboard': 'Your keyboard',
-  'settings.advanced': 'Show advanced options',
-  'settings.advancedHint': 'Timing, kanata code, the log and the generated file.',
   'settings.perApp': 'Use other keys, or turn kanata off, in some programs',
   'settings.perAppHint': 'You choose the programs below the keyboard. Kanata Studio only looks at which program is in front.',
   'settings.updates': 'Updates',
@@ -602,14 +578,9 @@ export const en = {
   'settings.args': 'Extra kanata arguments',
 
   // ---- status bar and messages ----
-  'status.label': 'Status',
-  'status.preview': 'Browser preview',
-  'status.previewHint': 'Checking and saving need the desktop app',
-  'status.ok': 'No problems found',
   'status.problem': 'Kanata cannot use this yet: {message}',
-  'status.line': '(line {line})',
-  'status.unsaved': 'Not saved yet',
-  'status.saved': 'All changes saved',
+  'problem.show': 'Show {name}',
+  'problem.code': 'Open your own code',
 
   'saved.applied': 'Saved. Your changes work now.',
   'saved.notRunning': 'Saved. Start kanata to use your changes.',
@@ -652,7 +623,7 @@ export const en = {
   'tour.keyboard.title': 'Your keyboard',
   'tour.keyboard.body': 'Click any key to change what it does. Changed keys are blue. If the picture does not look like your keyboard, choose another one in Settings.',
   'tour.panel.title': 'Choose what it does',
-  'tour.panel.body': 'Here you decide what the selected key does: press the key you want, or choose it from a list. While no key is selected, you find ready-made changes here. Hide sidebar gives the keyboard more room.',
+  'tour.panel.body': 'Here you decide what the selected key does: press the key you want, or choose it from a list.',
   'tour.layers.title': 'Layers',
   'tour.layers.body': 'A layer is a second set of keys on the same keyboard. Hold a key you choose to use it, for example to turn I, J, K and L into arrow keys.',
   'tour.mouse.title': 'Mouse buttons too',
