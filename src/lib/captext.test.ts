@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fitLine, fitText, textWidth } from './captext';
+import { fitLine, fitText, layoutCap, textWidth } from './captext';
 
 describe('fitText', () => {
   it('keeps short text on one line at full size', () => {
@@ -39,5 +39,39 @@ describe('fitLine', () => {
     expect(fitLine(forms, 100, 13, 11)).toEqual({ text: 'Ctrl+Shift+T', size: 13 });
     expect(fitLine(forms, 40, 13, 11)).toEqual({ text: '^⇧T', size: 13 });
     expect(fitLine(['Backspace'], 40, 13, 11).text).toMatch(/^Back.*…$/);
+  });
+});
+
+describe('layoutCap', () => {
+  const face = (units: number, height = 54) => ({ left: 6.5, right: units * 54 - 6.5, top: 4.5, bottom: height - 8 });
+  /** A key on the widest keyboard in the smallest window, where text is largest compared with the keys. */
+  const tight = { small: 14.9, smallest: 14.9, pixel: 1.356 };
+  const roomy = { small: 11.5, smallest: 9, pixel: 0.8 };
+
+  it('keeps the main label in the middle, whatever is in the corners', () => {
+    const main = { texts: ['Esc'], max: 13.5 };
+    const alone = layoutCap({ face: face(1), main, ...roomy });
+    for (const rest of [{ old: 'Tab' }, { corner: ['Shift'] }, { old: 'Tab', corner: 'dot' as const }]) {
+      expect(layoutCap({ face: face(1), main, ...rest, ...roomy }).main).toEqual(alone.main);
+    }
+    expect(alone.main[0]).toMatchObject({ text: 'Esc', x: 27 });
+  });
+
+  it('shortens the text for holding first', () => {
+    const wanted = { main: { texts: ['Backspace'], max: 14.9 }, old: 'Shift', corner: ['Shift', '⇧', '…'] };
+    expect(layoutCap({ face: face(2.25), ...wanted, ...tight })).toMatchObject({ main: [{ text: 'Backspace', size: 14.9 }], corner: { text: 'Shift' } });
+    // Lower keys: no room for it below the "p".
+    expect(layoutCap({ face: face(2.25, 50), ...wanted, ...tight })).toMatchObject({ main: [{ text: 'Backspace', size: 14.9 }], corner: { text: '⇧' } });
+  });
+
+  it('then makes the main label smaller', () => {
+    const two = { main: { texts: ['Num Lock'], max: 14.9, wrap: 14.9 }, ...tight };
+    expect(layoutCap({ face: face(1), ...two, corner: ['Ctrl', '^', '…'] })).toMatchObject({ main: [{ text: 'Num' }, { text: 'Lock' }], corner: { text: '…' } });
+    expect(layoutCap({ face: face(1, 50), ...two, corner: 'dot' })).toMatchObject({ main: [{ text: 'Num…' }], dot: {} });
+  });
+
+  it('makes an icon smaller, too', () => {
+    expect(layoutCap({ face: face(1), main: { icon: 20 }, ...tight }).icon?.size).toBe(20);
+    expect(layoutCap({ face: face(1), main: { icon: 20 }, old: 'F7', ...tight }).icon?.size).toBeLessThan(20);
   });
 });

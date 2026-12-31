@@ -3,7 +3,7 @@
   is the selection, a key that went down is pressed, and a dot opens a layer.
 -->
 <script lang="ts">
-  import { fitLine, fitText, textWidth } from '../captext';
+  import { layoutCap } from '../captext';
   import { t } from '../i18n/index.svelte';
   import { keyLabel } from '../keys';
   import { outline, roundedPath, type KeyGeom } from '../layout';
@@ -43,85 +43,49 @@
   let letter = $derived(limit(18, 22));
   let word = $derived(limit(13.5, 15));
   let small = $derived(limit(11.5, 13));
-  const LINE = 1.1;
-  const DOT = 4.5;
-  /** From the baseline up to the middle of capitals. */
-  const MIDDLE = 0.35;
 
   let name = $derived(geom.name);
   let changed = $derived(summary.kind !== 'default' && !summary.inherited);
   /** What a tap does now, with the old name in the corner. Otherwise only the name. */
   let replaced = $derived(summary.main !== undefined);
 
-  let left = $derived(FACE.side + 1.5);
-  let right = $derived(geom.w - FACE.side - 1.5);
-  let low = $derived(geom.h - FACE.bottom);
-
-  let old = $derived(replaced ? fitLine([keyLabel(name)], right - left + 1, small, smallest) : null);
-
-  /** Bottom right. If there is no room for the words beside the action, a sign says that there is more. */
-  let corner = $derived.by(() => {
-    if (summary.dot || !summary.corner) return null;
-    const room = right - left;
-    const beside = replaced ? Math.min(textWidth(summary.main ?? ''), textWidth(summary.short ?? summary.main ?? '')) * smallest + 4 : 0;
-    const width = textWidth(summary.corner) * small;
-    return width <= room - beside ? { text: summary.corner, width } : { text: '…', width: small * 0.75 };
-  });
-  let taken = $derived(summary.dot ? DOT * 2 + 3 : corner ? corner.width + 4 : 0);
-
-  /** The new action, on one line below the old name. */
-  let action = $derived.by(() => {
-    if (summary.main === undefined) return null;
-    const room = right - left - taken;
-    const sign = [...summary.main].length === 1;
-    const { text, size } = fitLine([summary.main, ...(summary.short ? [summary.short] : [])], room, sign ? limit(17, 21) : word, smallest);
-    const width = summary.icon ? 20 : textWidth(text) * size;
-    // In the middle of the key, or as near as what is in the corner allows.
-    const x = Math.max(left + width / 2, Math.min(geom.w / 2, right - taken - width / 2));
-    return { text, size, x, y: (FACE.top + small + low) / 2 + 0.5 };
-  });
-
   /** On the picture, the position already says that a key is on the number pad. */
   let label = $derived(keyLabel(name).replace(/^Num (?=.$|Enter$)/, ''));
-  let own = $derived(
-    replaced
-      ? null
-      : [...label].length === 1
-        ? { lines: [label], size: letter }
-        : corner || summary.dot
-          ? (({ text, size }) => ({ lines: [text], size }))(fitLine([label], right - left + 2, word, smallest))
-          : fitText(label, right - left + 2, word, smallest, limit(12.5, 14)),
+  const isSign = (text: string) => [...text].length === 1;
+
+  let on = $derived(
+    layoutCap({
+      face: { left: FACE.side + 1.5, right: geom.w - FACE.side - 1.5, top: FACE.top, bottom: geom.h - FACE.bottom },
+      main: summary.icon
+        ? { icon: Math.max(20, smallest) }
+        : summary.main !== undefined
+          ? { texts: [summary.main, ...(summary.short ? [summary.short] : [])], max: isSign(summary.main) ? limit(17, 21) : word }
+          : { texts: [label], max: isSign(label) ? letter : word, ...(isSign(label) ? {} : { wrap: limit(12.5, 14) }) },
+      old: replaced ? label : undefined,
+      corner: summary.dot ? 'dot' : summary.corner ? [summary.corner, ...(summary.cornerShort ? [summary.cornerShort] : []), '…'] : undefined,
+      small,
+      smallest,
+      pixel,
+    }),
   );
-  let cornerY = $derived(action ? action.y + MIDDLE * small : low - 2);
 </script>
 
 {#snippet cap()}
   <path class="body" d={roundedPath(outline(geom, BODY), 8)} />
   <g class="face">
     <path class="top" d={roundedPath(outline(geom, FACE), 5.5)} />
-    {#if old}<text class="old" x={left} y={FACE.top + 1.5 + old.size * 0.74} font-size={old.size}>{old.text}{' '}</text>{/if}
-    {#if action && summary.icon}
-      <g class="icon" transform="translate({action.x - 10} {action.y - 10}) scale(1.25)">
+    {#if on.old}<text class="old" x={on.old.x} y={on.old.y} font-size={on.old.size}>{on.old.text}{' '}</text>{/if}
+    {#if on.icon && summary.icon}
+      <g class="icon" transform="translate({on.icon.x - on.icon.size / 2} {on.icon.y - on.icon.size / 2}) scale({on.icon.size / 16})">
         <path d={SOLID[summary.icon]} />
         <path class="lines" d={PATHS[summary.icon]} />
       </g>
-    {:else if action}
-      <text class="main" x={action.x} y={action.y + MIDDLE * action.size} font-size={action.size}>{action.text}{' '}</text>
     {/if}
-    {#if own}
-      {#each own.lines as text, i (i)}
-        <text
-          class="main"
-          x={geom.w / 2}
-          y={(FACE.top + low) / 2 + own.size * (MIDDLE + (i - (own.lines.length - 1) / 2) * LINE)}
-          font-size={own.size}>{text}{' '}</text
-        >
-      {/each}
-    {/if}
-    {#if summary.dot}
-      <circle class="dot" cx={right - DOT - 1} cy={low - DOT - 2.5} r={DOT} style:fill={summary.dot} />
-    {:else if corner}
-      <text class="corner" x={right} y={cornerY} font-size={small}>{corner.text}{' '}</text>
+    {#each on.main as { text, size, x, y }, i (i)}<text class="main" {x} {y} font-size={size}>{text}{' '}</text>{/each}
+    {#if on.dot}
+      <circle class="dot" cx={on.dot.x} cy={on.dot.y} r={on.dot.r} style:fill={summary.dot} />
+    {:else if on.corner}
+      <text class="corner" x={on.corner.x} y={on.corner.y} font-size={on.corner.size}>{on.corner.text}{' '}</text>
     {/if}
   </g>
 {/snippet}

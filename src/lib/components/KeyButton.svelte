@@ -35,7 +35,7 @@
     <span class="new own">{keyLabel(name)}</span>
   {:else}
     <span class="old">{keyLabel(name)}</span>
-    <span class="new">{#if summary.icon}<Icon name={summary.icon} class="mx-auto size-5" /><span class="sr-only">{summary.main}</span>{:else}{summary.main}{/if}</span>
+    <span class="new">{#if summary.icon}<Icon name={summary.icon} class="mx-auto -my-0.5 block size-5" /><span class="sr-only">{summary.main}</span>{:else}{summary.main}{/if}</span>
   {/if}
   {#if summary.dot}<span class="dot" style:background={summary.dot}></span>{:else if summary.corner}<span class="corner">{summary.corner}</span>{/if}
   <span class="sr-only">{normal ? t('mouse.normal') : summary.phrase}</span>
@@ -47,13 +47,11 @@
     display: grid;
     min-width: 6rem;
     min-height: 3.5rem;
-    /* The action is in the middle, whatever is in the corner. */
-    grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
-    align-content: center;
-    align-items: baseline;
-    gap: 0 0.25rem;
-    padding: 0.125rem 0.5rem;
-    line-height: 1.25;
+    /* The action is in the middle, whatever is in the corners. */
+    grid-template: minmax(0, 1fr) auto minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 0;
+    padding: 0 0.5rem;
+    line-height: 1.2;
     cursor: pointer;
     transition:
       background-color 90ms ease,
@@ -62,7 +60,7 @@
   .old {
     overflow: hidden;
     max-width: 100%;
-    grid-column: 1 / -1;
+    grid-row: 1;
     justify-self: start;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -72,7 +70,8 @@
   .new {
     overflow: hidden;
     max-width: 100%;
-    grid-column: 2;
+    grid-row: 2;
+    justify-self: center;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -82,7 +81,9 @@
   }
   .corner {
     overflow: hidden;
-    grid-column: 3;
+    max-width: 100%;
+    grid-row: 3;
+    align-self: end;
     justify-self: end;
     font-size: var(--text-xs);
     font-weight: 500;
@@ -92,9 +93,10 @@
   .dot {
     width: 0.625rem;
     height: 0.625rem;
-    grid-column: 3;
-    align-self: center;
+    grid-row: 3;
+    align-self: end;
     justify-self: end;
+    margin-bottom: 0.125rem;
     border-radius: 999px;
     box-shadow: 0 0 0 1.5px var(--key-top);
   }

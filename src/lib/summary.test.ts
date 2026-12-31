@@ -61,11 +61,16 @@ describe('summarize', () => {
       const { kind: _, phrase: __, inherited: ___, ...shown } = summarize({ ...project, layers: [{ name: 'base', color: null, map: { [key]: parseAction(code) } }, project.layers[1]!] }, 'base', key);
       return shown;
     };
-    expect(on('tab', '(tap-hold 200 200 tab lctl)')).toEqual({ corner: 'Ctrl' });
+    expect(on('tab', '(tap-hold 200 200 tab lctl)')).toEqual({ corner: 'Ctrl', cornerShort: '^' });
+    expect(on('tab', '(tap-hold 200 200 tab lalt)')).toEqual({ corner: 'Alt' });
     expect(on('spc', '(tap-hold 200 200 spc (layer-while-held nav))')).toEqual({ dot: '#4f8cff' });
-    expect(on('a', '(tap-hold 200 200 _ S-b)')).toEqual({ corner: 'Shift+B' });
+    expect(on('a', '(tap-hold 200 200 _ S-b)')).toEqual({ corner: 'Shift+B', cornerShort: '⇧\u200aB' });
     expect(on('a', '(tap-hold 200 200 XX (layer-while-held base))')).toEqual({ main: '✕', dot: 'var(--border-strong)' });
-    expect(on('a', '(layer-while-held nav)')).toEqual({ main: 'nav', dot: '#4f8cff' });
+    // The name of the layer says it already. What the key does when held is news.
+    expect(on('a', '(layer-while-held nav)')).toEqual({ main: 'nav' });
+    expect(on('a', '(layer-switch nav)')).toEqual({ main: 'nav' });
+    expect(on('a', '(one-shot 2000 (layer-while-held nav))')).toEqual({ main: '1× nav' });
+    expect(on('a', '(tap-hold 200 200 (layer-switch nav) lalt)')).toEqual({ main: 'nav', corner: 'Alt' });
     expect(on('a', '(tap-dance 250 (a b))')).toEqual({ corner: '2×' });
     expect(on('f7', 'mute')).toEqual({ main: 'Mute', icon: 'mute' });
     expect(on('f7', 'C-mute')).toEqual({ main: 'Ctrl+Mute', short: '^Mute' });

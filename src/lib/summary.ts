@@ -17,7 +17,9 @@ export interface KeySummary {
   icon?: IconName;
   /** In the corner: the modifier it is when held, or a sign that there is more. */
   corner?: string;
-  /** Colour of the layer it opens, for the dot in the corner. */
+  /** The same for a key too small for it. */
+  cornerShort?: string;
+  /** Colour of the layer it opens when held, for the dot in the corner. */
   dot?: string;
   /** What the key does, in words. */
   phrase: string;
@@ -38,6 +40,8 @@ function comboText(a: Extract<Action, { kind: 'key' }>): string {
 
 /** For keys too small for the whole shortcut. The thin space keeps the arrow off the letter. */
 const withSigns = (text: string) => text.replace(/Ctrl\+/g, '^').replace(/Shift\+/g, '⇧\u200a').replace(/Win\+/g, '⊞\u200a');
+/** The same for a modifier alone. The others have no sign, or are short already. */
+const SIGNS: Partial<Record<string, string>> = { Ctrl: '^', Shift: '⇧', Win: '⊞' };
 
 const shorten = (text: string, max: number) => {
   const chars = [...text.replace(/\s+/g, ' ')];
@@ -205,6 +209,10 @@ function layerOf(a: Action): string | undefined {
   return undefined;
 }
 
+/** True if the layer is all it is about, so that its name is what is on the key. */
+const namesLayer = (a: Action): boolean =>
+  a.kind === 'layer-while-held' || a.kind === 'layer-switch' || (a.kind === 'one-shot' && namesLayer(a.action));
+
 /** True if some key or program opens `layer`. Custom actions are searched as text. */
 export function isReachable(project: Project, layer: string): boolean {
   const opens = (a: Action): boolean => {
@@ -255,13 +263,19 @@ export function summarize(project: Project, layerName: string, key: string): Key
     return { main, ...(short === main ? {} : { short }), ...(icon ? { icon } : {}), ...corner };
   };
 
-  /** A modifier by its name. Anything else is cut to what fits. */
-  const onHold = (a: Action): Pick<KeySummary, 'corner'> => (a.kind === 'no-op' ? {} : { corner: actionText(resolve(a), project) });
+  const onHold = (a: Action): Pick<KeySummary, 'corner' | 'cornerShort'> => {
+    if (a.kind === 'no-op') return {};
+    const corner = actionText(resolve(a), project);
+    const cornerShort = SIGNS[corner] ?? withSigns(corner);
+    return { corner, ...(cornerShort === corner ? {} : { cornerShort }) };
+  };
 
   const describe = (a: Action, inherited = false): KeySummary => {
     const does = resolve(a);
-    const opens = layerOf(does);
-    const { corner, ...tap } = onTap(resolve(does.kind === 'tap-hold' ? does.tap : does));
+    const taps = resolve(does.kind === 'tap-hold' ? does.tap : does);
+    // A key that shows the name of the layer does not need its dot as well.
+    const opens = does.kind === 'tap-hold' && layerOf(does.hold) ? layerOf(does.hold) : namesLayer(taps) ? undefined : layerOf(taps);
+    const { corner, ...tap } = onTap(taps);
     // One thing at most fits in the corner, and a layer matters most.
     const inCorner = opens
       ? { dot: project.layers.find((l) => l.name === opens)?.color ?? 'var(--border-strong)' }
