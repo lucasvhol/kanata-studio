@@ -13,4 +13,4 @@ pub use edit::{apply, EditError, Intent};
 pub use history::History;
 pub use model::{Action, AppKeys, AppProfile, AppProgram, Combo, KeyName, Layer, Mod, Project};
 pub use render::{render, render_action};
-pub use validate::{is_known_key, validate, Problem};
+pub use validate::{is_known_key, uses_mouse, validate, Problem};

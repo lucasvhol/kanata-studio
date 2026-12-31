@@ -62,3 +62,17 @@ test('undoing what caused the problem makes saving possible again', async ({ pag
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(save(page)).toBeEnabled();
 });
+
+// Kanata looks for the mouse only when it starts. The app restarts its own, but not one that somebody else started.
+test('a kanata of your own has to be restarted for the first mouse change', async ({ page }) => {
+  await asDesktop(page);
+  await open(page);
+  await setKeys(page, { mbck: 'C-c' });
+  await page.evaluate(() => {
+    const { backend } = window.app;
+    backend.save = async () => ({ snapshot: await backend.snapshot(), reload: { kind: 'needs-restart' } });
+  });
+  await save(page).click();
+  await expect(page.getByText('Your mouse changes will work once you restart kanata.')).toBeVisible();
+  await expect(page.getByText('Your changes work now')).toHaveCount(0);
+});

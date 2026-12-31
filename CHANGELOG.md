@@ -27,6 +27,10 @@ Kanata Studio has a new look. The window shows your keyboard and little else, yo
 - **Larger text on keys**, and symbols for sound and playback. Point at a key to read everything it does.
 - **Small windows work better.** Even in the smallest one, the whole keyboard and the settings of a key are in view, and nothing moves when you select a key.
 
+### Fixed
+
+- **Your first mouse change works right away.** Kanata used to ignore the mouse until you turned it off and on again, although the app said that the change works. If you start kanata yourself, the app now tells you to restart it.
+
 ## 0.2.0
 
 Your keyboard can now work differently in some programs, for example with extra shortcuts in Word and completely normal in games. Kanata Studio can also update itself now, so this is the last version that you have to download by hand.

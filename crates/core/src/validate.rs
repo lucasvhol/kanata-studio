@@ -89,6 +89,14 @@ pub fn validate<S: BuildHasher>(
     })
 }
 
+/// True if kanata has to listen to the mouse for this `.kbd` text, because a
+/// button or the wheel does something else. False if it cannot be read.
+#[must_use]
+pub fn uses_mouse(text: &str) -> bool {
+    catch_unwind(|| kanata_parser::cfg::new_from_str(text, HashMap::default()))
+        .is_ok_and(|cfg| cfg.is_ok_and(|c| c.mapped_keys.iter().any(kanata_parser::keys::OsCode::is_mouse_code)))
+}
+
 /// True if `name` is a key kanata understands (`"caps"`, `"mbck"`, `"mwu"`).
 #[must_use]
 pub fn is_known_key(name: &str) -> bool {
