@@ -23,6 +23,8 @@ export interface Timing {
 
 export interface Request {
   title: string;
+  /** The key it is for. Texts about mouse buttons use other words. */
+  key?: string;
   /** What is set now. */
   value?: Action | undefined;
   onpick: (action: Action) => unknown;

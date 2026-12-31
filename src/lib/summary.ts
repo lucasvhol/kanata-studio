@@ -3,7 +3,7 @@
  * readers. Pure apart from the current language, so it is unit-tested.
  */
 import { t } from './i18n/index.svelte';
-import { keyLabel, MOD_LABEL, MOD_ORDER, shortLabel } from './keys';
+import { keyLabel, MOD_LABEL, MOD_ORDER, shortLabel, tFor } from './keys';
 import { DIRECTIONS, recognise, type Values } from './recipes';
 import type { IconName } from './components/Icon.svelte';
 import type { Action, Mod, Project } from './types';
@@ -97,7 +97,7 @@ function specialText(a: Action, project?: Project, brief = false): { main: strin
 }
 
 /** Special actions in words. */
-function specialPhrase(a: Action, project?: Project): string | undefined {
+function specialPhrase(a: Action, project?: Project, key = ''): string | undefined {
   const known = recognise(a);
   if (!known) return undefined;
   const v = filled(known.values);
@@ -111,8 +111,8 @@ function specialPhrase(a: Action, project?: Project): string | undefined {
       return t('action.again');
     case 'taps':
       return v.thrice
-        ? t('action.taps3', { once: say(v.once), twice: say(v.twice), thrice: say(v.thrice) })
-        : t('action.taps2', { once: say(v.once), twice: say(v.twice) });
+        ? tFor(key, 'action.taps3', { once: say(v.once), twice: say(v.twice), thrice: say(v.thrice) })
+        : tFor(key, 'action.taps2', { once: say(v.once), twice: say(v.twice) });
     case 'withMod':
       return t('action.withMod', { normally: say(v.normally), other: say(v.other), mod: MOD_LABEL[v.mod] });
     case 'both':
@@ -159,13 +159,13 @@ export function actionText(a: Action, project?: Project, brief = false): string 
   }
 }
 
-/** The same in words, to use inside a sentence. */
-export function actionPhrase(a: Action, project?: Project): string {
+/** The same in words, to use inside a sentence. `key` is the one that does it. */
+export function actionPhrase(a: Action, project?: Project, key = ''): string {
   switch (a.kind) {
     case 'key':
       return comboText(a);
     case 'tap-hold':
-      return t('action.tapHold', { tap: actionPhrase(a.tap, project), hold: actionPhrase(a.hold, project) });
+      return tFor(key, 'action.tapHold', { tap: actionPhrase(a.tap, project), hold: actionPhrase(a.hold, project) });
     case 'layer-while-held':
       return t('action.layerHeld', { layer: a.layer });
     case 'layer-switch':
@@ -176,14 +176,14 @@ export function actionPhrase(a: Action, project?: Project): string {
       return t('action.macro', { count: a.steps.length });
     case 'alias': {
       const target = project?.aliases[a.name];
-      return target ? actionPhrase(target, project) : `@${a.name}`;
+      return target ? actionPhrase(target, project, key) : `@${a.name}`;
     }
     case 'transparent':
       return t('action.normal');
     case 'no-op':
       return t('action.nothing');
     case 'raw':
-      return specialPhrase(a, project) ?? a.text;
+      return specialPhrase(a, project, key) ?? a.text;
   }
 }
 
@@ -291,7 +291,7 @@ export function summarize(project: Project, layerName: string, key: string): Key
         : corner
           ? { corner }
           : {};
-    return { kind: does.kind, inherited, phrase: actionPhrase(does, project), ...tap, ...inCorner };
+    return { kind: does.kind, inherited, phrase: actionPhrase(does, project, key), ...tap, ...inCorner };
   };
 
   const normal = { phrase: t('action.normal'), kind: 'default' } as const;

@@ -3,6 +3,7 @@
   import { t } from '../i18n/index.svelte';
   import { os } from '../platform';
   import { runner } from '../runner.svelte';
+  import Fold from './Fold.svelte';
   import Icon from './Icon.svelte';
   import ProgressBar from './ProgressBar.svelte';
   import Rich from './Rich.svelte';
@@ -61,9 +62,8 @@
       <span>{t('engine.have')}</span>
       <button class="btn" disabled={runner.busy || runner.download !== null} onclick={() => runner.pick()}>{t('engine.choose')}</button>
     </div>
-    <details class="mt-4">
-      <summary class="cursor-pointer text-sm font-medium">{t('engine.manual')}</summary>
-      <ol class="mt-3 space-y-3 text-sm">
+    <Fold title={t('engine.manual')} class="mt-3">
+      <ol class="mt-1 space-y-3 text-sm">
         <li class="flex gap-3">
           <span class="step" aria-hidden="true">1</span>
           <span class="min-w-0 flex-1 space-y-2">
@@ -84,7 +84,7 @@
         </li>
       </ol>
       {#if os === 'windows'}<p class="mt-3 text-xs text-muted">{t('engine.arm')}</p>{/if}
-    </details>
+    </Fold>
   {/if}
 </div>
 

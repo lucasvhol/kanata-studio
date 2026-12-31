@@ -54,7 +54,7 @@ test('the message is one sentence, and the text of kanata is behind Details', as
   await setKeys(page, { a: '(oops)' });
   await report(page, '(defsrc\n  a b\n)\n(deflayer base\n  (oops) _\n)', '(oops)');
 
-  await expect(message(page).locator('p')).toHaveText('Kanata cannot use the setting of A.');
+  await expect(message(page).locator('p')).toHaveText('Kanata cannot use the setting of the A key.');
   await expect(message(page)).not.toContainText(RAW);
   const details = message(page).getByRole('button', { name: 'Details' });
   await details.click();
@@ -74,8 +74,8 @@ test('the link leads to a key on another layer', async ({ page }) => {
   });
   await report(page, '(defsrc\n  a\n)\n(deflayer base\n  b\n)\n(deflayer nav\n  (oops)\n)', '(oops)');
 
-  await expect(message(page).locator('p')).toHaveText('Kanata cannot use the setting of A on the layer nav.');
-  await message(page).getByRole('button', { name: 'A', exact: true }).click();
+  await expect(message(page).locator('p')).toHaveText('Kanata cannot use the setting of the A key on the layer nav.');
+  await message(page).getByRole('button', { name: 'the A key', exact: true }).click();
   await expect(page.locator('.editor h2')).toHaveText('A');
   await expect(page.locator('#keyboard [data-key=a] .sign')).toHaveCount(1);
   // The same key is fine on the other layer.
@@ -86,7 +86,8 @@ test('the link leads to a key on another layer', async ({ page }) => {
 test('a mouse button and a combo have the same signs', async ({ page }) => {
   await setKeys(page, { mbck: '(oops)' });
   await report(page, '(defsrc\n  mbck\n)\n(deflayer base\n  (oops)\n)', '(oops)');
-  await message(page).getByRole('button', { name: 'Mouse back' }).click();
+  await expect(message(page).locator('p')).toHaveText('Kanata cannot use the setting of Mouse back.');
+  await message(page).getByRole('button', { name: 'Mouse back', exact: true }).click();
   await expect(page.locator('#mouse button[data-key=mbck] .sign')).toBeVisible();
   await expectError(page, '#mouse button[data-key=mbck]', 'backgroundColor');
 
@@ -96,7 +97,7 @@ test('a mouse button and a combo have the same signs', async ({ page }) => {
   });
   await report(page, '(defchordsv2\n  (j k) (oops) 50 first-release ()\n)', '(oops)');
   await expect(message(page).locator('p')).toHaveText('Kanata cannot use the combo J + K.');
-  await message(page).getByRole('button', { name: 'J + K' }).click();
+  await message(page).getByRole('button', { name: 'the combo J + K', exact: true }).click();
   await expect(page.locator('.editor h2')).toBeVisible();
   await expectError(page, '.combo .cap-problem', 'backgroundColor');
 });

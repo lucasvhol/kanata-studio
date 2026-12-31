@@ -67,7 +67,7 @@
     font-weight: 500;
     white-space: nowrap;
   }
-  /* Three taps and a hold: every value is as wide as its text needs. */
+  /* Three taps and a hold: every value is as wide as its text needs, if there is room. */
   @container app (max-width: 72rem) {
     .editor:has(:global(.value-of:nth-child(4))) {
       column-gap: 0.5rem;
@@ -85,7 +85,8 @@
       }
       :global(.value) {
         width: auto;
-        min-width: 0;
+        /* As wide as Shift. Longer ones give way first. */
+        min-width: 3.25rem;
         flex: 1 1 auto;
         padding-inline: 0.25rem;
       }

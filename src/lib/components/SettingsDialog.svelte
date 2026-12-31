@@ -11,6 +11,7 @@
   import type { RunnerMode } from '../types';
   import Apps from './Apps.svelte';
   import EngineSetup from './EngineSetup.svelte';
+  import Fold from './Fold.svelte';
   import Modal from './Modal.svelte';
   import Segmented from './Segmented.svelte';
   import UpdateToggle from './UpdateToggle.svelte';
@@ -119,9 +120,8 @@
         </section>
       {/if}
 
-      <details>
-        <summary class="heading cursor-pointer" id="mode-title">{t('settings.how')}</summary>
-        <div class="mt-3 space-y-3">
+      <Fold title={t('settings.how')} id="mode-title" size="heading">
+        <div class="mt-2 space-y-3">
           <div class="space-y-2" role="radiogroup" aria-labelledby="mode-title">
             {#each MODES as m (m)}
               <label class="choice">
@@ -166,7 +166,7 @@
           </div>
           {#if badPort}<p id="port-error" class="text-sm text-err" role="alert">{t('settings.portError')}</p>{/if}
         </div>
-      </details>
+      </Fold>
     {/if}
   </div>
 </Modal>

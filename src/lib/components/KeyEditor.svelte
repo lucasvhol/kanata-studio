@@ -4,7 +4,7 @@
 
   import { t } from '../i18n/index.svelte';
   import { countTaps, isOwnKey, readJobs, setJob, writeJobs, type Jobs, type Slot } from '../jobs';
-  import { keyLabel } from '../keys';
+  import { keyLabel, tFor } from '../keys';
   import { picker, type Request, type Timing } from '../picker.svelte';
   import { studio } from '../state.svelte';
   import type { Action } from '../types';
@@ -33,7 +33,7 @@
     if (!jobs.counts) return ['tap', 'hold'];
     return jobs.hold ? ['tap', 'twice', 'thrice', 'hold'] : ['tap', 'twice', 'thrice'];
   });
-  const label = (slot: Slot) => t(`panel.${slot === 'tap' && jobs.counts ? 'once' : slot}`);
+  const label = (slot: Slot) => tFor(key, `panel.${slot === 'tap' && jobs.counts ? 'once' : slot}`);
 
   async function store(next: Jobs) {
     const action = writeJobs(next, key, studio.isBase);
@@ -55,11 +55,11 @@
 
   function timing(slot: Slot): Timing[] {
     const time = (field: 'tapMs' | 'holdMs' | 'window', min: number, max: number, step: number, hint?: string): Timing => ({
-      label: t(`picker.${field}`), value: jobs[field], min, max, step, ...(hint ? { hint } : {}),
+      label: tFor(key, `picker.${field}`), value: jobs[field], min, max, step, ...(hint ? { hint } : {}),
       onchange: (ms) => store({ ...jobs, [field]: ms }),
     });
     if (slot === 'hold' && own?.kind === 'tap-hold') {
-      return [time('tapMs', 100, 500, 10, t('picker.tapMsHint')), time('holdMs', 100, 500, 10, t('picker.holdMsHint'))];
+      return [time('tapMs', 100, 500, 10, tFor(key, 'picker.tapMsHint')), time('holdMs', 100, 500, 10, tFor(key, 'picker.holdMsHint'))];
     }
     return (slot === 'twice' || slot === 'thrice') && jobs.twice ? [time('window', 100, 600, 25)] : [];
   }
@@ -67,6 +67,7 @@
   function open(slot: Slot, start: Pick<Request, 'tab' | 'recipe'> = {}) {
     picker.show({
       title: t('picker.title', { name: keyLabel(key), row: label(slot) }),
+      key,
       value: jobs[slot],
       layers: slot === 'hold' ? 'hold' : slot === 'tap' ? 'switch' : 'either',
       recipes: true,
@@ -105,7 +106,7 @@
   }
 </script>
 
-<EditorRow label={t('panel.label')} title={keyLabel(key)} onclose={close} undo={own ? { label: t('panel.reset'), run: reset } : undefined}>
+<EditorRow label={t('panel.label')} title={keyLabel(key)} onclose={close} undo={own ? { label: tFor(key, 'panel.reset'), run: reset } : undefined}>
   {#each slots as slot (slot)}
     <div class="value-of">
       <span id="slot-{slot}">{label(slot)}</span>

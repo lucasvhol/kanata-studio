@@ -4,6 +4,7 @@
 
   import { t } from '../i18n/index.svelte';
   import { parseAction, renderAction } from '../kbd';
+  import { tFor } from '../keys';
   import { picker, type Level } from '../picker.svelte';
   import { GROUPS, RECIPES, recipe, recognise, type RecipeId } from '../recipes';
   import Icon from './Icon.svelte';
@@ -59,7 +60,7 @@
             {#each listed.filter((r) => r.group === g) as r (r.id)}
               {@const on = known?.recipe.id === r.id}
               <button type="button" id="recipe-{r.id}" class={on ? 'btn-on' : 'btn'} aria-current={on ? 'true' : undefined} onclick={() => show(r.id)}
-                >{t(`recipe.${r.id}`)}</button
+                >{tFor(level.key ?? '', `recipe.${r.id}`)}</button
               >
             {/each}
           </div>

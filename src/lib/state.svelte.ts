@@ -83,7 +83,7 @@ class Studio {
     const key = this.selectedKey;
     const layer = this.activeLayer;
     if (!key || !(await this.apply({ kind: 'set-action', layer, key, action }))) return;
-    const does = actionPhrase(action ?? { kind: 'transparent' }, this.project ?? undefined);
+    const does = actionPhrase(action ?? { kind: 'transparent' }, this.project ?? undefined, key);
     ui.announce(t('say.changed', { key: keyLabel(key), layer, action: does }));
   }
 

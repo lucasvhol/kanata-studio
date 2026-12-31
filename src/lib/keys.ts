@@ -2,7 +2,7 @@
  * Key naming helpers. Canonical names are kanata's (`caps`, `bspc`, `mbck`).
  * Rust tests check every layout legend against kanata's parser.
  */
-import { hasMessage, t } from './i18n/index.svelte';
+import { hasMessage, t, type MessageKey, type Params } from './i18n/index.svelte';
 import { legends } from './legends.svelte';
 import type { KeyboardLayout } from './layout';
 import type { Mod } from './types';
@@ -45,6 +45,17 @@ export function shortLabel(name: string): string {
 
 /** Buttons and wheel of a mouse. */
 export const isMouseKey = (name: string): boolean => /^m(lft|rgt|mid|bck|fwd|w[udlr])$/.test(name);
+const isWheel = (name: string): boolean => /^mw[udlr]$/.test(name);
+
+/**
+ * Keys are tapped, mouse buttons clicked and the wheel scrolled. A text that is
+ * different for them has a version that ends in `.mouse` or `.wheel`.
+ */
+export function messageFor(key: string, message: MessageKey): MessageKey {
+  const versions = isWheel(key) ? ['.wheel', '.mouse'] : isMouseKey(key) ? ['.mouse'] : [];
+  return versions.map((v) => message + v).find(hasMessage) ?? message;
+}
+export const tFor = (key: string, message: MessageKey, params?: Params): string => t(messageFor(key, message), params);
 
 export const MOD_LABEL: Record<Mod, string> = {
   ctrl: 'Ctrl',

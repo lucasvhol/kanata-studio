@@ -14,7 +14,7 @@ Kanata Studio has a new look. The window shows your keyboard and little else, yo
 
 ### A calmer window
 
-- **Keyboard, mouse and combos have a view each.** Switch between them at the top right of the keyboard. The mouse is larger, and every button has its label right at its place.
+- **Keyboard, mouse and combos have a view each.** Switch between them at the top right of the keyboard. The mouse is larger, every button has its label right at its place, and its settings say **Click** and **Scroll** instead of Tap.
 - **On and off in one button.** It shows whether kanata is running, and a click starts or stops it.
 - **Everything else is in the menu** next to it: ready-made changes, finding a key by pressing it, Settings, Advanced and Help. The advanced options no longer have to be turned on.
 - **Ready-made changes tell you what they replace.** If you already set one of the keys, you see which one before you click. What keys can do is on a tab of its own, **Learn**.

@@ -7,6 +7,7 @@
   import { recognise } from '../recipes';
   import { studio } from '../state.svelte';
   import type { Action } from '../types';
+  import Fold from './Fold.svelte';
   import KeyList from './KeyList.svelte';
   import MsSlider from './MsSlider.svelte';
   import PressBox from './PressBox.svelte';
@@ -120,12 +121,11 @@
   {#if timing.length || level.none}
     <div class="foot">
       {#if timing.length}
-        <details class="min-w-0 flex-1 text-sm">
-          <summary class="min-h-9 w-fit cursor-pointer py-2 font-medium">{t('picker.timing')}</summary>
+        <Fold title={t('picker.timing')} class="min-w-0 flex-1 text-sm">
           <div class="grid gap-4 pt-1 sm:grid-cols-2">
             {#each timing as time (time.label)}<MsSlider {...time} />{/each}
           </div>
-        </details>
+        </Fold>
       {/if}
       {#if level.none}
         <button type="button" class="btn ml-auto" onclick={() => picker.leaveEmpty()}>{level.none.label}</button>

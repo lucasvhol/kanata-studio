@@ -180,7 +180,7 @@ The window is one column at every size: top bar, layer row, picture, editor row 
 
 - **Top bar:** the logo and name on the left, the kanata button and the menu on the right. At rest these are the only two controls, and nothing gets added. New ways to other windows go into the menu.
 - **Layer row:** the layers on the left, the switch for keyboard, mouse and combos on the right. Combos work on every layer, so that view has no layers.
-- **Problem message:** flat, between the layer row and the picture, in one plain sentence. The name in it is the link to what has to be changed, and the text of kanata is behind **Details**. Two hints take the place of the editor row, so that they move nothing: to press the key to find, and that no key opens the layer in the picture.
+- **Problem message:** flat, between the layer row and the picture, in one plain sentence. What it is about, such as **the A key**, is the link to what has to be changed, and the text of kanata is behind **Details**. Two hints take the place of the editor row, so that they move nothing: to press the key to find, and that no key opens the layer in the picture.
 - **Editor row:** a single row directly below the picture, empty until something is selected. It is the same for keys, counted taps, mouse buttons and combos.
 - **Unsaved changes:** the bar has a row of its own at the bottom center, so it never covers the keyboard or the editor row.
 - **Notice:** short, and it floats at the bottom center. It says what just happened, sometimes with a next step.
@@ -248,7 +248,7 @@ The signature of the app. `Keycap.svelte` draws them in the picture, `KeyButton.
 
 ### Editor row
 
-What the selected key, mouse button or combo does, from left to right: its name, its values, **Reset key** or **Delete combo**, and an X. A value is a name and one button, drawn as a key and at most 15rem wide: **Tap** and **Hold**, or **One tap**, **Two taps** and **Three taps**, or the keys of a combo and its action. A dashed **Nothing** is an empty value. **Reset key** is only there when the key is changed. There is no button to confirm, because **Save & apply** is the only one that applies anything.
+What the selected key, mouse button or combo does, from left to right: its name, its values, **Reset key** or **Delete combo**, and an X. A value is a name and one button, drawn as a key and at most 15rem wide: **Tap** and **Hold**, or **One tap**, **Two taps** and **Three taps**, or the keys of a combo and its action. A dashed **Nothing** is an empty value. A mouse button says **Click** and **Reset button**, and the wheel says **Scroll**. **Reset key** is only there when the key is changed. There is no button to confirm, because **Save & apply** is the only one that applies anything.
 
 ### Picker
 

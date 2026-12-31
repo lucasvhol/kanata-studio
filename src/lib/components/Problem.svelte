@@ -1,7 +1,8 @@
 <!-- What has to be changed so that kanata can use the keys, with a way there. -->
 <script lang="ts">
   import { i18n, MESSAGES, richParts, t, type MessageKey, type Params } from '../i18n/index.svelte';
-  import { keyLabel } from '../keys';
+  import { isMouseKey, keyLabel } from '../keys';
+  import { legends } from '../legends.svelte';
   import { studio } from '../state.svelte';
   import { ui } from '../ui.svelte';
   import Icon from './Icon.svelte';
@@ -13,8 +14,11 @@
     const at = studio.problemAt;
     switch (at?.kind) {
       case 'key': {
-        const name = keyLabel(at.key);
-        return (studio.project?.layers.length ?? 1) > 1 ? ['problem.keyOn', { name, layer: at.layer }] : ['problem.key', { name }];
+        const params = { name: keyLabel(at.key), layer: at.layer };
+        // Left click, Wheel up and ISO key are names that need no "key" after them.
+        const bare = isMouseKey(at.key) || (['102d', 'ro'].includes(at.key) && !legends.printed[at.key]);
+        if ((studio.project?.layers.length ?? 1) > 1) return [bare ? 'problem.bareOn' : 'problem.keyOn', params];
+        return [bare ? 'problem.bare' : 'problem.key', params];
       }
       case 'layer':
         return ['problem.layer', { name: at.layer }];
@@ -54,7 +58,7 @@
 {/if}
 
 <style>
-  /* Names of keys are short, so there is more to hit than what is seen. */
+  /* The link is one line of text high, so there is more to hit than what is seen. */
   .to {
     margin: -0.5rem;
     padding: 0.5rem;
