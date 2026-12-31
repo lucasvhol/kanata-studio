@@ -1,4 +1,4 @@
-<!-- Choose, add, rename, colour and delete layers, above the keyboard. -->
+<!-- Choose, add, rename, colour and delete layers, above the pictures. -->
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
   import { nextColor, toLayerName } from '../layers';
@@ -73,9 +73,7 @@
           {#if l.color}<span class="size-2.5 rounded-full" style:background={l.color} aria-hidden="true"></span>{/if}
           {l.name}
           {#if runner.state.activeLayer === l.name}
-            <span class="flex items-center gap-1 text-xs font-semibold text-ok"
-              ><span class="size-1.5 rounded-full bg-ok" aria-hidden="true"></span>{t('layers.live')}</span
-            >
+            <span class="size-2 rounded-full bg-ok" title={t('layers.live')}></span><span class="sr-only">, {t('layers.live')}</span>
           {/if}
         </button>
         {#if on}<Menu label={t('layers.options', { layer: l.name })} items={options} button="btn-icon !size-7" align="left" />{/if}

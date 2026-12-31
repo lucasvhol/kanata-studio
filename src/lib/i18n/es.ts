@@ -4,6 +4,10 @@ import type { Messages } from './index.svelte';
 export const es: Messages = {
   'app.skip': 'Ir al teclado',
   'app.main': 'Teclado y ratón',
+  'views.label': 'Qué quieres cambiar',
+  'views.keyboard': 'Teclado',
+  'views.combos': 'Combinaciones',
+  'views.changed': '{count} cambiados',
 
   'common.close': 'Cerrar',
   'common.cancel': 'Cancelar',
@@ -73,7 +77,7 @@ export const es: Messages = {
   'keyboard.dialogHint': 'Elige el que más se parezca al tuyo. No tiene que ser idéntico, y puedes cambiarlo después sin perder nada.',
   'keyboard.fixed': 'La tecla Fn funciona dentro del propio teclado, por eso no se puede cambiar aquí',
   'keyboard.offTitle': 'Otras teclas cambiadas',
-  'keyboard.offHint': 'Estas teclas no aparecen en la imagen de arriba, pero sus cambios siguen funcionando.',
+  'keyboard.offHint': 'No aparecen en la imagen de arriba, pero sus cambios siguen funcionando.',
 
   'keyboard.name': '{size}, {standard}',
   'keyboard.standard': 'Distribución',
@@ -330,7 +334,6 @@ export const es: Messages = {
 
   // ---- programs with keys of their own ----
   'apps.title': 'Teclas distintas por programa',
-  'apps.explain': 'Elige programas en los que tus teclas hacen otra cosa o en los que kanata está desactivado. El cambio es automático al pasar de una ventana a otra.',
   'apps.new': 'Añadir programas',
   'apps.changeTitle': 'Cambiar esta entrada',
   'apps.programs': 'Elige los programas',
@@ -557,7 +560,7 @@ export const es: Messages = {
   'settings.textSize': 'Tamaño del texto',
   'settings.keyboard': 'Tu teclado',
   'settings.perApp': 'Usar otras teclas, o desactivar kanata, en algunos programas',
-  'settings.perAppHint': 'Eliges los programas debajo del teclado. Kanata Studio solo mira qué programa está delante.',
+  'settings.perAppHint': 'Tú eliges los programas. Kanata Studio solo mira qué programa está delante.',
   'settings.updates': 'Actualizaciones',
   'settings.checkUpdates': 'Avísame cuando haya una versión nueva',
   'settings.checkUpdatesHint': 'Lo comprueba en GitHub una vez al día. No se descarga ni se instala nada hasta que tú lo digas.',
@@ -622,13 +625,11 @@ export const es: Messages = {
   'tour.skip': 'Omitir recorrido',
   'tour.finish': 'Terminar',
   'tour.keyboard.title': 'Tu teclado',
-  'tour.keyboard.body': 'Haz clic en cualquier tecla para cambiar lo que hace. Las teclas cambiadas son azules. Tu teclado real sigue igual hasta que haces clic en **Guardar y aplicar**, que aparece abajo.',
-  'tour.panel.title': 'Elige qué hace',
-  'tour.panel.body': 'Aquí decides qué hace la tecla seleccionada: presiona la tecla que quieras o elígela de una lista.',
+  'tour.keyboard.body': 'Haz clic en cualquier tecla y elige qué hace al tocarla y al mantenerla presionada. Las teclas cambiadas son azules. Tu teclado real sigue igual hasta que haces clic en **Guardar y aplicar**, que aparece abajo.',
   'tour.layers.title': 'Capas',
   'tour.layers.body': 'Una capa es un segundo juego de teclas en el mismo teclado. La usas mientras mantienes presionada una tecla que tú eliges, por ejemplo para convertir I, J, K y L en flechas.',
-  'tour.mouse.title': 'También los botones del ratón',
-  'tour.mouse.body': 'Los botones laterales, el clic central y la rueda se pueden cambiar igual que las teclas.',
+  'tour.views.title': 'Ratón y combinaciones',
+  'tour.views.body': 'Cambia aquí para modificar los botones del ratón, o para que varias teclas hagan algo nuevo al presionarlas juntas.',
   'tour.runner.title': 'Enciéndelo y apágalo',
   'tour.runner.body': 'Kanata hace que los cambios funcionen en segundo plano. Detenlo aquí y tu teclado vuelve a ser normal.',
   'tour.more.title': 'Todo lo demás',

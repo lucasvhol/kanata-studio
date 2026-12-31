@@ -120,6 +120,9 @@
     close();
     if (!runner.settings?.perApp) await runner.set({ perApp: true });
     if (what === 'layer') {
+      // The keys come next, and they are in the main window.
+      ui.settingsOpen = false;
+      ui.view = 'keyboard';
       studio.activeLayer = target;
       ui.notify(t('apps.nowKeys', { name: app.name }));
     } else ui.notify(t('apps.nowSave'), { label: t('changes.save'), run: saveAndApply });

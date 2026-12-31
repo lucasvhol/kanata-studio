@@ -9,6 +9,7 @@
   import { TEXT_SIZES, ui } from '../ui.svelte';
   import { updates } from '../updates.svelte';
   import type { RunnerMode } from '../types';
+  import Apps from './Apps.svelte';
   import EngineSetup from './EngineSetup.svelte';
   import Modal from './Modal.svelte';
   import Segmented from './Segmented.svelte';
@@ -88,8 +89,7 @@
             <input
               type="checkbox"
               class="mt-0.5 size-4"
-              checked={runner.settings?.perApp ?? false}
-              disabled={!runner.settings}
+              checked={s.perApp}
               aria-describedby="per-app-hint"
               onchange={(e) => runner.set({ perApp: e.currentTarget.checked })}
             />
@@ -98,6 +98,7 @@
               <span id="per-app-hint" class="block text-xs text-muted">{t('settings.perAppHint')}</span></span
             >
           </label>
+          {#if s.perApp}<Apps />{/if}
         </section>
       {/if}
 

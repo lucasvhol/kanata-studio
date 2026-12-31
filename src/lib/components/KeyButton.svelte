@@ -1,9 +1,9 @@
-<!-- A key or mouse button outside the keyboard picture, with what it does now. -->
+<!-- A key or mouse button outside the keyboard picture. Like the keys in it, a
+     changed one has its own name in the corner and what it does now below. -->
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
   import { keyLabel } from '../keys';
   import type { KeySummary } from '../summary';
-  import Icon from './Icon.svelte';
 
   interface Props {
     name: string;
@@ -12,7 +12,8 @@
     pressed?: boolean;
     /** Colour of the layer it opens. */
     accent?: string | undefined;
-    onclick: () => void;
+    /** `byKeyboard` when it was activated with Enter or Space. */
+    onclick: (byKeyboard: boolean) => void;
   }
 
   let { name, summary, selected, pressed = false, accent, onclick }: Props = $props();
@@ -29,24 +30,39 @@
   style:border-color={changed ? accent : undefined}
   data-key={name}
   aria-pressed={selected}
-  {onclick}
+  onclick={(e) => onclick(e.detail === 0)}
 >
-  <span class={changed ? 'font-medium' : ''}>{keyLabel(name)}</span>
   {#if summary.kind === 'default'}
-    <span class="sr-only">{t('mouse.normal')}</span>
+    <span>{keyLabel(name)}</span><span class="sr-only">{t('mouse.normal')}</span>
   {:else}
-    <Icon name="to" class="size-3.5" />
-    <span>{summary.phrase}</span>
+    <span class="old">{keyLabel(name)}</span><span class="new">{summary.phrase}</span>
   {/if}
 </button>
 
 <style>
   .key {
+    position: relative;
+    display: flex;
+    min-width: 6rem;
+    min-height: 3.25rem;
+    flex-direction: column;
+    gap: 0;
+    padding: 0.125rem 0.5rem;
+    line-height: 1.2;
     cursor: pointer;
     transition: background-color 90ms ease;
   }
-  .key:not(.cap-changed) {
+  .old {
+    align-self: flex-start;
+    font-size: var(--text-xs);
     font-weight: 500;
+  }
+  .new {
+    display: -webkit-box;
+    overflow: hidden;
+    line-clamp: 2;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
   }
   .key:hover {
     background: color-mix(in oklab, var(--key-top) 86%, var(--key-changed));

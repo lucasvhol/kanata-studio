@@ -6,6 +6,10 @@
 export const en = {
   'app.skip': 'Skip to keyboard',
   'app.main': 'Keyboard and mouse',
+  'views.label': 'What to change',
+  'views.keyboard': 'Keyboard',
+  'views.combos': 'Combos',
+  'views.changed': '{count} changed',
 
   'common.close': 'Close',
   'common.cancel': 'Cancel',
@@ -75,7 +79,7 @@ export const en = {
   'keyboard.dialogHint': 'Pick the one that looks most like yours. It does not have to match exactly, and you can change it later without losing anything.',
   'keyboard.fixed': 'Fn works inside the keyboard, so it cannot be changed here',
   'keyboard.offTitle': 'Other changed keys',
-  'keyboard.offHint': 'These keys are not in the picture above, but their changes still work.',
+  'keyboard.offHint': 'These are not in the picture above, but their changes still work.',
 
   'keyboard.name': '{size}, {standard}',
   'keyboard.standard': 'Layout',
@@ -332,7 +336,6 @@ export const en = {
 
   // ---- programs with keys of their own ----
   'apps.title': 'Different keys per app',
-  'apps.explain': 'Choose programs in which your keys do something else, or in which kanata is off. It switches by itself when you change windows.',
   'apps.new': 'Add programs',
   'apps.changeTitle': 'Change this entry',
   'apps.programs': 'Choose the programs',
@@ -559,7 +562,7 @@ export const en = {
   'settings.textSize': 'Text size',
   'settings.keyboard': 'Your keyboard',
   'settings.perApp': 'Use other keys, or turn kanata off, in some programs',
-  'settings.perAppHint': 'You choose the programs below the keyboard. Kanata Studio only looks at which program is in front.',
+  'settings.perAppHint': 'You choose the programs. Kanata Studio only looks at which program is in front.',
   'settings.updates': 'Updates',
   'settings.checkUpdates': 'Tell me about new versions',
   'settings.checkUpdatesHint': 'Looks on GitHub once a day. Nothing is downloaded or installed until you say so.',
@@ -624,13 +627,11 @@ export const en = {
   'tour.skip': 'Skip tour',
   'tour.finish': 'Finish',
   'tour.keyboard.title': 'Your keyboard',
-  'tour.keyboard.body': 'Click any key to change what it does. Changed keys are blue. Your real keyboard stays as it is until you click **Save & apply**, which appears at the bottom.',
-  'tour.panel.title': 'Choose what it does',
-  'tour.panel.body': 'Here you decide what the selected key does: press the key you want, or choose it from a list.',
+  'tour.keyboard.body': 'Click any key, then choose what it does when you tap it and when you hold it. Changed keys are blue. Your real keyboard stays as it is until you click **Save & apply**, which appears at the bottom.',
   'tour.layers.title': 'Layers',
   'tour.layers.body': 'A layer is a second set of keys on the same keyboard. Hold a key you choose to use it, for example to turn I, J, K and L into arrow keys.',
-  'tour.mouse.title': 'Mouse buttons too',
-  'tour.mouse.body': 'Side buttons, middle click and the wheel can be changed just like keys.',
+  'tour.views.title': 'Mouse and combos',
+  'tour.views.body': 'Switch here to change the buttons of your mouse, or to make keys do something new when you press them together.',
   'tour.runner.title': 'Turn it on and off',
   'tour.runner.body': 'Kanata makes the changes work in the background. Stop it here and your keyboard is normal again.',
   'tour.more.title': 'Everything else',

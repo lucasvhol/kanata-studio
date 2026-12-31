@@ -1,18 +1,19 @@
 <!-- Changed keys the picture does not show, so no change is ever hidden. -->
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
+  import { isMouseKey } from '../keys';
   import { studio } from '../state.svelte';
   import type { KeySummary } from '../summary';
   import KeyButton from './KeyButton.svelte';
 
-  let { summarize }: { summarize: (key: string) => KeySummary } = $props();
+  let { summarize, mouse = false }: { summarize: (key: string) => KeySummary; mouse?: boolean } = $props();
 
   let keys = $derived.by(() => {
     const map = studio.project?.layers.find((l) => l.name === studio.activeLayer)?.map ?? {};
-    const off = Object.keys(map).filter((k) => !studio.visibleKeys.has(k));
+    const off = Object.keys(map).filter((k) => !studio.visibleKeys.has(k) && isMouseKey(k) === mouse);
     // A key found by pressing it stays visible while it is being edited.
     const s = studio.selectedKey;
-    return s && !studio.visibleKeys.has(s) && !off.includes(s) ? [...off, s] : off;
+    return s && !studio.visibleKeys.has(s) && isMouseKey(s) === mouse && !off.includes(s) ? [...off, s] : off;
   });
 </script>
 

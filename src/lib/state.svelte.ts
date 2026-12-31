@@ -1,6 +1,6 @@
 import { backend } from './api';
 import { t } from './i18n/index.svelte';
-import { keyLabel } from './keys';
+import { isMouseKey, keyLabel } from './keys';
 import { DEFAULT_KEYBOARD, LAYOUTS, type KeyboardLayout } from './layout';
 import { legends } from './legends.svelte';
 import { actionPhrase } from './summary';
@@ -36,7 +36,7 @@ class Studio {
   );
   /** Every key the pictures show. */
   visibleKeys = $derived(
-    new Set(this.layouts.flatMap((l) => (l.kind === 'mouse' ? l.buttons : l.keys.map((k) => k.name)))),
+    new Set([this.keyboard, ...this.layouts].flatMap((l) => (l.kind === 'mouse' ? l.buttons : l.keys.map((k) => k.name)))),
   );
 
   selectedAction = $derived<Action | undefined>(
@@ -92,22 +92,28 @@ class Studio {
 
   /** Select a key, or deselect it when it is selected already. */
   toggle(key: string) {
-    this.selectedKey = this.selectedKey === key ? null : key;
-    if (this.selectedKey) ui.announce(t('say.selected', { key: keyLabel(key) }));
+    if (this.selectedKey === key) this.selectedKey = null;
+    else this.select(key);
+  }
+
+  /** Select a key and go to the picture it is in. */
+  select(key: string) {
+    ui.view = isMouseKey(key) ? 'mouse' : 'keyboard';
+    this.selectedKey = key;
+    ui.announce(t('say.selected', { key: keyLabel(key) }));
   }
 
   /** Bring a key into view, on its layer and with its settings open. */
   show(layer: string, key: string | null) {
     this.activeLayer = layer;
-    this.selectedKey = key;
-    if (key) ui.announce(t('say.selected', { key: keyLabel(key) }));
+    if (key) this.select(key);
+    else ui.view = 'keyboard';
   }
 
   press(name: string) {
     if (this.capturing) {
-      this.selectedKey = name;
       this.capturing = false;
-      ui.announce(t('say.selected', { key: keyLabel(name) }));
+      this.select(name);
     }
     this.pressed = new Set(this.pressed).add(name);
   }

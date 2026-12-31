@@ -6,13 +6,13 @@
   import ActionPanel from './lib/components/ActionPanel.svelte';
   import AdvancedDialog from './lib/components/AdvancedDialog.svelte';
   import AppDialog from './lib/components/AppDialog.svelte';
-  import Apps from './lib/components/Apps.svelte';
   import ChangesBar from './lib/components/ChangesBar.svelte';
   import ComboDialog from './lib/components/ComboDialog.svelte';
   import Combos from './lib/components/Combos.svelte';
   import EngineDialog from './lib/components/EngineDialog.svelte';
   import ExploreDialog from './lib/components/ExploreDialog.svelte';
   import HelpDialog from './lib/components/HelpDialog.svelte';
+  import Icon from './lib/components/Icon.svelte';
   import KanataButton from './lib/components/KanataButton.svelte';
   import KeyboardDialog from './lib/components/KeyboardDialog.svelte';
   import Keyboard from './lib/components/Keyboard.svelte';
@@ -27,9 +27,9 @@
   import Toast from './lib/components/Toast.svelte';
   import Tour from './lib/components/Tour.svelte';
   import UpdateDialog from './lib/components/UpdateDialog.svelte';
+  import ViewSwitch from './lib/components/ViewSwitch.svelte';
   import { i18n, t } from './lib/i18n/index.svelte';
   import { codeToName, keyboardName, keyLabel, mouseButtonToName, wheelToName } from './lib/keys';
-  import { os } from './lib/platform';
   import { runner } from './lib/runner.svelte';
   import { studio } from './lib/state.svelte';
   import { spokenLabel, summarize, type KeySummary } from './lib/summary';
@@ -72,9 +72,6 @@
     await tick();
     document.getElementById('panel-title')?.focus();
   }
-
-  let board = $derived(studio.layouts.find((l) => l.kind === 'keyboard'));
-  let mouse = $derived(studio.layouts.find((l) => l.kind === 'mouse'));
 
   // The settings may open over the key or make the keyboard smaller.
   $effect(() => {
@@ -184,7 +181,8 @@
   class="sr-only z-50 rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-accent-fg focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
   onclick={(e) => {
     e.preventDefault();
-    document.querySelector<SVGGElement>('#keyboard [data-key][tabindex="0"]')?.focus();
+    ui.view = 'keyboard';
+    void tick().then(() => document.querySelector<SVGGElement>('#keyboard [data-key][tabindex="0"]')?.focus());
   }}>{t('app.skip')}</a
 >
 
@@ -203,16 +201,23 @@
   <div class="workspace" class:editing={!!studio.selectedKey}>
     <main class="@container/main min-w-0 px-5 pt-1 pb-6 outline-none" tabindex="-1" aria-label={t('app.main')}>
       <div class="mx-auto flex flex-col gap-3" style:max-width="{Math.max(60, studio.keyboard.width * 3.75)}rem">
-        <LayerBar />
+        <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          {#if ui.view === 'combos'}
+            <button class="btn" onclick={() => (ui.comboOpen = -1)}><Icon name="plus" />{t('combos.new')}</button>
+          {:else}
+            <div class="min-w-0 flex-1 basis-96"><LayerBar /></div>
+          {/if}
+          <ViewSwitch />
+        </div>
         <Messages />
 
-        {#if board?.kind === 'keyboard'}
-          {@const name = keyboardName(board)}
-          <section class="space-y-2" aria-labelledby="layout-keyboard" id="keyboard">
+        {#if ui.view === 'keyboard'}
+          {@const name = keyboardName(studio.keyboard)}
+          <section class="space-y-6" aria-labelledby="layout-keyboard" id="keyboard">
             <h2 id="layout-keyboard" class="sr-only">{name}</h2>
             <div data-tour="keyboard">
               <Keyboard
-                layout={board}
+                layout={studio.keyboard}
                 label={name}
                 summarize={summary}
                 {spoken}
@@ -222,24 +227,17 @@
                 onselect={select}
               />
             </div>
-          </section>
-        {/if}
-
-        <div class="mt-3 grid gap-x-12 gap-y-7 @min-[46rem]/main:grid-cols-2">
-          {#if mouse}
-            <section aria-labelledby="layout-mouse" data-tour="mouse" id="mouse">
-              <h2 id="layout-mouse" class="mb-1 flex min-h-9 items-center text-base font-semibold">{t('layout.mouse_5btn')}</h2>
-              <Mouse summarize={summary} {accentFor} selected={studio.selectedKey} pressed={studio.pressed} onselect={select} />
-            </section>
-          {/if}
-          <div class="space-y-7">
             <OffKeyboard summarize={summary} />
-            {#if board}
-              <Combos />
-              {#if runner.settings?.perApp && os === 'windows'}<Apps />{/if}
-            {/if}
-          </div>
-        </div>
+          </section>
+        {:else if ui.view === 'mouse'}
+          <section class="space-y-6" aria-labelledby="layout-mouse" id="mouse">
+            <h2 id="layout-mouse" class="sr-only">{t('layout.mouse_5btn')}</h2>
+            <Mouse summarize={summary} {accentFor} selected={studio.selectedKey} pressed={studio.pressed} onselect={select} />
+            <OffKeyboard summarize={summary} mouse />
+          </section>
+        {:else}
+          <Combos />
+        {/if}
       </div>
     </main>
 

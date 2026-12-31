@@ -34,7 +34,10 @@
   function go() {
     if (place?.kind === 'key') studio.show(place.layer, place.key);
     else if (place?.kind === 'layer') studio.show(place.layer, null);
-    else if (place?.kind === 'combo') ui.comboOpen = place.index;
+    else if (place?.kind === 'combo') {
+      ui.view = 'combos';
+      ui.comboOpen = place.index;
+    }
     else ui.advancedOpen = place?.kind === 'code' ? 'code' : 'file';
   }
 

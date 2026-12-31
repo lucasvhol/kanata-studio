@@ -44,6 +44,7 @@
     if (ui.tourOpen) {
       returnFocus = document.activeElement;
       index = 0;
+      ui.view = 'keyboard';
     }
   });
 

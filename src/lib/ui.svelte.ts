@@ -42,6 +42,8 @@ export interface Toast {
 }
 
 export type PanelTab = 'key' | 'tap-hold' | 'layer' | 'more';
+/** What the main window shows. */
+export type View = 'keyboard' | 'mouse' | 'combos';
 /** What the window for advanced users shows. */
 export type AdvancedView = 'code' | 'file' | 'log';
 export interface Wanted {
@@ -54,6 +56,7 @@ class Ui {
   textSize = $state<TextSize>(this.#initial.textSize);
   setupDone = $state(this.#initial.setupDone);
 
+  view = $state<View>('keyboard');
   tourOpen = $state(false);
   setupOpen = $state(false);
   helpOpen = $state(false);

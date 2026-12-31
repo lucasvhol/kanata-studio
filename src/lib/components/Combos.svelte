@@ -1,4 +1,4 @@
-<!-- Keys pressed together, below the keyboard. -->
+<!-- Keys pressed together. They work on every layer. -->
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
   import { keyLabel } from '../keys';
@@ -10,17 +10,13 @@
   let combos = $derived(studio.project?.combos ?? []);
 </script>
 
-<section aria-labelledby="combos-title" data-tour="combos">
-  <div class="flex min-h-9 flex-wrap items-center justify-between gap-x-4">
-    <h2 id="combos-title" class="text-base font-semibold">{t('combos.title')}</h2>
-    <button class="btn" onclick={() => (ui.comboOpen = -1)}><Icon name="plus" />{t('combos.new')}</button>
-  </div>
-  <p class="mt-0.5 max-w-prose text-sm text-muted">{t('combos.explain')}</p>
+<section aria-labelledby="combos-title">
+  <h2 id="combos-title" class="sr-only">{t('combos.title')}</h2>
   {#if combos.length}
-    <ul class="mt-3 -ml-2 flex flex-wrap gap-1">
+    <ul class="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-2">
       {#each combos as c, i (c.keys.join())}
         <li>
-          <button class="btn-quiet !px-2" onclick={() => (ui.comboOpen = i)}>
+          <button class="combo" onclick={() => (ui.comboOpen = i)}>
             {#each c.keys as k, n (k)}{#if n}<span class="text-muted">{' + '}</span>{/if}<span class="cap">{keyLabel(k)}</span>{/each}
             <Icon name="to" class="text-muted" />
             <span class="cap cap-changed">{actionPhrase(c.action, studio.project ?? undefined)}</span>
@@ -28,5 +24,27 @@
         </li>
       {/each}
     </ul>
+  {:else}
+    <p class="max-w-prose py-8 text-sm text-muted">{t('combos.explain')}</p>
   {/if}
 </section>
+
+<style>
+  .combo {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 4rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    background: var(--panel);
+    padding: 0.75rem 1rem;
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+  .combo:hover {
+    background: var(--fill-hover);
+  }
+</style>

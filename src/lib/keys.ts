@@ -33,6 +33,9 @@ export function keyLabel(name: string): string {
   return name;
 }
 
+/** Buttons and wheel of a mouse. */
+export const isMouseKey = (name: string): boolean => /^m(lft|rgt|mid|bck|fwd|w[udlr])$/.test(name);
+
 export const MOD_LABEL: Record<Mod, string> = {
   ctrl: 'Ctrl',
   shift: 'Shift',

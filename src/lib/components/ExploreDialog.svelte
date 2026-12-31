@@ -37,7 +37,10 @@
 
   function start(item: Item) {
     close();
-    if (item === 'explore.combo') ui.comboOpen = -1;
+    if (item === 'explore.combo') {
+      ui.view = 'combos';
+      ui.comboOpen = -1;
+    }
     else if (item === 'explore.app') ui.appOpen = -1;
     else if (item === 'explore.code') ui.advancedOpen = 'code';
     else {

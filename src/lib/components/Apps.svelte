@@ -1,5 +1,4 @@
-<!-- Programs with keys of their own, below the keyboard. Only shown once the
-     user turned this on. -->
+<!-- Programs with keys of their own, in the settings. -->
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
   import { studio } from '../state.svelte';
@@ -13,12 +12,7 @@
   let apps = $derived(studio.project?.apps ?? []);
 </script>
 
-<section aria-labelledby="apps-title">
-  <div class="flex min-h-9 flex-wrap items-center justify-between gap-x-4">
-    <h2 id="apps-title" class="text-base font-semibold">{t('apps.title')}</h2>
-    <button class="btn" onclick={() => (ui.appOpen = -1)}><Icon name="plus" />{t('apps.new')}</button>
-  </div>
-  <p class="mt-0.5 max-w-prose text-sm text-muted">{t('apps.explain')}</p>
+<div>
   {#if apps.length}
     <ul class="mt-2 -ml-2">
       {#each apps as a, i (a.name + i)}
@@ -38,7 +32,8 @@
       {/each}
     </ul>
   {/if}
-</section>
+  <button class="btn mt-2" onclick={() => (ui.appOpen = -1)}><Icon name="plus" />{t('apps.new')}</button>
+</div>
 
 <style>
   .app {
