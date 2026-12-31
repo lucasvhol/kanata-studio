@@ -30,6 +30,7 @@
   --case: oklch(89.5% 0.021 264);
   --key-top: oklch(100% 0 0);
   --key-side: oklch(80% 0.028 264);
+  --key-faded: oklch(93.5% 0.014 264);
   --key-legend: oklch(46% 0.026 268);
   --key-label: oklch(25.5% 0.027 272);
   --key-changed: oklch(74.5% 0.131 261);
@@ -61,6 +62,7 @@
   --case: oklch(14.5% 0.018 268);
   --key-top: oklch(34% 0.026 268);
   --key-side: oklch(25% 0.022 268);
+  --key-faded: oklch(22.5% 0.02 268);
   --key-legend: oklch(79% 0.018 266);
   --key-label: oklch(97% 0.006 265);
   --key-selected: oklch(97% 0.006 265);
@@ -248,10 +250,18 @@ button {
     background: var(--err);
     color: var(--err-fg);
   }
+  /* Nothing here yet. */
   .cap-empty {
     border: 2px dashed var(--key-transparent);
     background: none;
     color: var(--muted);
+    font-weight: 500;
+  }
+  /* The same as on the first layer. Flat, so it has no lower edge either. */
+  .cap-faded {
+    border: 2px solid transparent;
+    background: var(--fill);
+    color: var(--key-legend);
     font-weight: 500;
   }
 }
@@ -264,12 +274,13 @@ button {
     --case: Canvas;
     --key-top: Canvas;
     --key-side: CanvasText;
+    --key-faded: Canvas;
     --key-label: CanvasText;
     --key-legend: CanvasText;
     --key-changed: Canvas;
     --key-changed-side: Highlight;
     --key-changed-label: CanvasText;
-    --key-selected: Highlight;
+    --key-selected: CanvasText;
     --key-transparent: GrayText;
     --ink: Highlight;
     --ink-fg: HighlightText;
@@ -288,6 +299,10 @@ button {
   }
   .cap-changed {
     border-color: Highlight;
+  }
+  /* See-through lines are drawn here. */
+  .cap-faded {
+    border-color: Canvas;
   }
   /* Filled in with system colours above, so the browser must not repaint them:
      it would put the text on a plate of its own colour. */

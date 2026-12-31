@@ -1,7 +1,8 @@
 <!--
-  One key of the picture. Each cue means one thing: blue is a change, the outline
-  is the selection, a key that went down is pressed, and a dot opens a layer.
-  Red with a sign is something kanata cannot use.
+  One key of the picture. Each cue means one thing: blue is a change, the thick
+  ring is the selection, the thin outline around it is the focus of the keyboard,
+  a key that went down is pressed, a flat one is as on the first layer, and a dot
+  opens a layer. Red with a sign is something kanata cannot use.
 -->
 <script lang="ts">
   import { layoutCap } from '../captext';
@@ -35,7 +36,9 @@
   // as in the app icon.
   const BODY = { side: 2.5, top: 2.5, bottom: 2.5 };
   const FACE = { side: 5, top: 4.5, bottom: 8 };
-  const RING = { side: -0.5, top: -0.5, bottom: -0.5 };
+  /** The ring touches the key, the outline does not. Both fit between two keys. */
+  const RING = { side: 2, top: 2, bottom: 2 };
+  const FOCUS = { side: -1.5, top: -1.5, bottom: -1.5 };
   /** Nobody can read smaller text, however small the keyboard gets. */
   let smallest = $derived(11 * pixel);
   /** Text grows with the key, but not beyond the size of titles. */
@@ -123,7 +126,8 @@
   >
     {#if summary.problem}<title>{spoken}</title>{:else if changed || summary.inherited}<title>{t('picker.title', { name: keyLabel(name), row: summary.phrase })}</title>{/if}
     {@render cap()}
-    <path class="ring" d={roundedPath(outline(geom, RING), 10)} />
+    <path class="ring" d={roundedPath(outline(geom, RING), 8.5)} />
+    <path class="focus" d={roundedPath(outline(geom, FOCUS), 11.5)} />
   </g>
 {/if}
 
@@ -181,30 +185,42 @@
   .pressed .face {
     transform: translateY(4px);
   }
-  .ring {
+  .ring,
+  .focus {
     display: none;
     fill: none;
     stroke: var(--key-selected);
-    stroke-width: 2.75;
     pointer-events: none;
   }
-  .selected .ring {
-    display: inline;
-  }
-  .keycap:focus-visible .ring {
-    display: inline;
+  .ring {
     stroke-width: 3;
-    stroke-dasharray: 5 3;
   }
-  /* Quieter, but still readable text. The dashes carry the meaning. */
+  .focus {
+    stroke-width: 1.5;
+  }
+  .selected .ring,
+  .keycap:focus-visible .focus {
+    display: inline;
+  }
+  /* Quieter, but still readable text. The whole key is one flat face. */
   .inherited .body {
-    fill: none;
-    stroke: var(--key-transparent);
-    stroke-width: 1.25;
-    stroke-dasharray: 3 3;
+    fill: var(--key-faded);
+    transition:
+      fill 90ms ease,
+      transform 70ms ease;
   }
-  .inherited .top {
+  .inherited.pressed .body {
+    transform: translateY(4px);
+  }
+  .inherited:hover .body {
+    fill: color-mix(in oklab, var(--key-faded) 91%, var(--ink));
+  }
+  .inherited .top,
+  .keycap.inherited:hover .top {
     fill: transparent;
+  }
+  .inherited .dot {
+    stroke: var(--key-faded);
   }
   .inherited :is(text, .icon),
   .fixed .main {
@@ -222,17 +238,18 @@
     .keycap .top {
       stroke: var(--key-side);
     }
-    .changed .top {
-      stroke: Highlight;
-      stroke-width: 2;
-    }
     .body {
       fill: Canvas;
       stroke: var(--key-side);
     }
-    .changed .body {
+    .changed :is(.body, .top) {
       stroke: Highlight;
-      stroke-width: 3;
+    }
+    .changed .body {
+      fill: Highlight;
+    }
+    .inherited :is(.body, .top) {
+      stroke: none;
     }
   }
   .icon {

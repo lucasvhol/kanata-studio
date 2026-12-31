@@ -31,7 +31,8 @@
   type="button"
   class="cap value"
   class:cap-changed={value && !plain && !inherited}
-  class:cap-empty={!value || inherited}
+  class:cap-empty={!value}
+  class:cap-faded={value && inherited}
   aria-haspopup="dialog"
   aria-labelledby="{labelledby} {id}"
   data-slot={slot}
@@ -58,6 +59,9 @@
   }
   .value.cap-empty:hover {
     background: var(--fill);
+  }
+  .value.cap-faded:hover {
+    background: var(--fill-hover);
   }
   .dot {
     width: 0.625rem;

@@ -35,7 +35,7 @@
 
   /** Lines of one side are in the order of their labels, so none of them cross. */
   const PARTS: readonly Part[] = [
-    { name: 'mlft', side: 'left', y: 92, dot: [56, 84], d: 'M100 20 C55 20 30 50 30 105 L30 120 L94 120 L94 20 Z' },
+    { name: 'mlft', side: 'left', y: 92, dot: [56, 84], d: 'M94 20 C55 20 30 50 30 105 L30 120 L94 120 Z' },
     { name: 'mfwd', side: 'left', y: 200, dot: [30, 160], d: 'M22 140 h12 a4 4 0 0 1 4 4 v32 a4 4 0 0 1 -4 4 h-12 Z' },
     { name: 'mbck', side: 'left', y: 288, dot: [30, 208], d: 'M22 188 h12 a4 4 0 0 1 4 4 v32 a4 4 0 0 1 -4 4 h-12 Z' },
     { name: 'mwu', side: 'right', y: 48, dot: [100, 48], d: 'M91 42 a9 9 0 0 1 18 0 v18 h-18 Z' },
@@ -57,19 +57,23 @@
   /** The one that is selected or pointed at is drawn last, on top. */
   let lines = $derived([...PARTS].sort((a, b) => Number(isOn(a.name)) - Number(isOn(b.name))));
   const isOn = (name: string) => selected === name || hot === name;
+  /** The wheel, which a click in the middle presses, lies on top of the buttons. */
+  const onTop = (p: Part) => Number(/^(mmid|mw.)$/.test(p.name));
+  const DRAWN = [...PARTS].sort((a, b) => onTop(a) - onTop(b));
 </script>
 
 <div class="mouse" style:--ratio={W / H}>
   <svg viewBox="0 0 {W} {H}" class="absolute inset-0 size-full" aria-hidden="true">
     <g transform="translate({AT.x} {AT.y}) scale({AT.scale})">
       <path class="body" d={BODY} />
-      {#each PARTS as p (p.name)}
+      {#each DRAWN as p (p.name)}
         {@const s = summarize(p.name)}
         <path
           class="part"
           class:pressed={pressed.has(p.name)}
           class:selected={selected === p.name}
           class:changed={s.kind !== 'default' && !s.inherited}
+          class:faded={s.inherited}
           class:problem={s.problem}
           class:hot={hot === p.name}
           d={p.d}
@@ -157,6 +161,9 @@
       fill 90ms ease,
       transform 70ms ease;
   }
+  .part.faded {
+    fill: var(--key-faded);
+  }
   .part.hot {
     fill: color-mix(in oklab, var(--key-top) 86%, var(--ink));
   }
@@ -202,8 +209,13 @@
       stroke: CanvasText;
     }
     .part.changed {
-      stroke: Highlight;
-      stroke-width: 5;
+      fill: Highlight;
+    }
+    .part.faded {
+      stroke-width: 1;
+    }
+    .part.selected {
+      stroke-width: 6;
     }
   }
 </style>

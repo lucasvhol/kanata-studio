@@ -25,7 +25,7 @@
   class="cap key"
   class:cap-changed={!normal && !summary.inherited}
   class:cap-problem={summary.problem}
-  class:inherited={summary.inherited}
+  class:cap-faded={summary.inherited}
   class:selected
   class:pressed
   data-key={name}
@@ -124,23 +124,31 @@
   .cap-problem:hover {
     background: color-mix(in oklab, var(--err) 88%, var(--err-fg));
   }
-  .inherited {
-    border-style: dashed;
-    border-width: 1.5px;
-    border-color: var(--key-transparent);
-    background: none;
-    color: var(--key-legend);
+  .cap-faded:hover {
+    background: var(--fill-hover);
+  }
+  .cap-faded .dot {
+    box-shadow: none;
   }
   .key.pressed {
     border-bottom-width: 2px;
     transform: translateY(3px);
   }
-  .key.selected {
-    outline: 2px solid var(--key-selected);
-    outline-offset: 2px;
+  /* The ring touches the key. The focus is a thin outline around both. */
+  .key {
+    outline: none;
   }
-  .key:focus-visible {
-    outline: 2px dashed var(--key-selected);
-    outline-offset: 2px;
+  .key.selected {
+    outline: 3px solid var(--key-selected);
+    outline-offset: 0;
+  }
+  .key:focus-visible::after {
+    position: absolute;
+    inset: -2px -2px -5px;
+    border-radius: 0.5rem;
+    outline: 1.5px solid var(--key-selected);
+    outline-offset: 5px;
+    content: '';
+    pointer-events: none;
   }
 </style>

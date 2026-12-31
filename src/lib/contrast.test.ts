@@ -82,6 +82,8 @@ const PAIRS: [string, string, number][] = [
   ['key-label', 'key-top', 4.5],
   ['key-legend', 'key-top', 4.5],
   ['key-legend', 'case', 4.5],
+  ['key-legend', 'key-faded', 4.5],
+  ...ON_FILLS.map((g): [string, string, number] => ['key-legend', g, 4.5]),
   ['key-changed-label', 'key-changed', 4.5],
   ['err-fg', 'err', 4.5],
   ['err', 'case', 3],
