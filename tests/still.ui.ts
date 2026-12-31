@@ -22,15 +22,23 @@ async function fill(page: Page) {
   });
 }
 
-/** Where the picture is, and every key or combo in it. */
+/** Where the picture is, and every key or combo in it, once nothing changes any more. */
 const picture = (page: Page) =>
   page.evaluate(async () => {
+    const measure = () =>
+      [...document.querySelectorAll('.picture, .picture svg, .picture .body, .picture li')].map((e) => {
+        const { x, y, width, height } = e.getBoundingClientRect();
+        return [x, y, width, height].map((n) => Math.round(n * 100) / 100);
+      });
     // The app measures itself, too, so give it the time to do so.
-    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
-    return [...document.querySelectorAll('.picture, .picture svg, .picture .body, .picture li')].map((e) => {
-      const { x, y, width, height } = e.getBoundingClientRect();
-      return [x, y, width, height].map((n) => Math.round(n * 100) / 100);
-    });
+    let last = '';
+    for (let same = 0, frames = 0; same < 8 && frames < 300; frames++) {
+      await new Promise(requestAnimationFrame);
+      const now = JSON.stringify(measure());
+      same = now === last ? same + 1 : 0;
+      last = now;
+    }
+    return measure();
   });
 
 for (const size of WINDOWS) {
@@ -144,4 +152,20 @@ test.describe('in the smallest window', () => {
       expect(await page.locator('.scroller').evaluate((e) => e.scrollTop), id).toBe(0);
     }
   });
+});
+
+test('with enlarged text, the whole row comes into view', async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 600 });
+  await open(page, 'pt-BR');
+  await fill(page);
+  await page.evaluate(() => window.app.ui.setTextSize(150));
+  // From a row with two lines to one with three.
+  for (const name of ['tab', 'g', 'tab', 'spc']) {
+    await page.locator(`#keyboard [data-key="${name}"]`).click();
+    await picture(page);
+    const { y, height } = await box(page, '.editor');
+    const area = await box(page, '.scroller');
+    expect(y, name).toBeGreaterThanOrEqual(area.y);
+    expect(y + height, name).toBeLessThanOrEqual(area.y + area.height);
+  }
 });

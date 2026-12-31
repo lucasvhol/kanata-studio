@@ -17,15 +17,15 @@ const report = (page: Page, kbd: string, at: string) =>
   );
 
 const message = (page: Page) => page.locator('main [role=status]').first();
-/** Colour of the face of a key, and of the error in the theme. */
-const colors = (page: Page, selector: string, property: 'fill' | 'backgroundColor') =>
-  page.evaluate(
+/** Waits until the face of the key has the color of errors in this theme. */
+const expectError = (page: Page, selector: string, property: 'fill' | 'backgroundColor') =>
+  page.waitForFunction(
     ([selector, property]) => {
       const probe = document.body.appendChild(document.createElement('i'));
       probe.style.backgroundColor = 'var(--err)';
       const error = getComputedStyle(probe).backgroundColor;
       probe.remove();
-      return [getComputedStyle(document.querySelector(selector)!)[property], error];
+      return getComputedStyle(document.querySelector(selector)!)[property] === error;
     },
     [selector, property] as const,
   );
@@ -42,8 +42,7 @@ test('the key has the color of errors, a sign and a name that says so', async ({
   const key = page.locator('#keyboard [data-key=a]');
   await expect(key.locator('.sign')).toHaveCount(1);
   await expect(key).toHaveAttribute('aria-label', /Kanata cannot use this/);
-  const [face, error] = await colors(page, '#keyboard [data-key=a] .top', 'fill');
-  expect(face).toBe(error);
+  await expectError(page, '#keyboard [data-key=a] .top', 'fill');
   await expect(page.locator('#keyboard .sign')).toHaveCount(1);
 
   await page.evaluate(() => (window.app.studio.problem = null));
@@ -89,8 +88,7 @@ test('a mouse button and a combo have the same signs', async ({ page }) => {
   await report(page, '(defsrc\n  mbck\n)\n(deflayer base\n  (oops)\n)', '(oops)');
   await message(page).getByRole('button', { name: 'Mouse back' }).click();
   await expect(page.locator('#mouse button[data-key=mbck] .sign')).toBeVisible();
-  let [face, error] = await colors(page, '#mouse button[data-key=mbck]', 'backgroundColor');
-  expect(face).toBe(error);
+  await expectError(page, '#mouse button[data-key=mbck]', 'backgroundColor');
 
   await page.evaluate(async () => {
     const { studio, parseAction } = window.app;
@@ -100,8 +98,7 @@ test('a mouse button and a combo have the same signs', async ({ page }) => {
   await expect(message(page).locator('p')).toHaveText('Kanata cannot use the combo J + K.');
   await message(page).getByRole('button', { name: 'J + K' }).click();
   await expect(page.locator('.editor h2')).toBeVisible();
-  [face, error] = await colors(page, '.combo .cap-problem', 'backgroundColor');
-  expect(face).toBe(error);
+  await expectError(page, '.combo .cap-problem', 'backgroundColor');
 });
 
 test('problems that belong to no key lead to the code and to the file', async ({ page }) => {

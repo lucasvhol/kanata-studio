@@ -26,6 +26,8 @@ export async function open(page: Page, lang: Locale = 'en') {
     localStorage.setItem('ks-ui', JSON.stringify({ setupDone: true, textSize: 100 }));
     localStorage.setItem('ks-lang', lang);
   }, lang);
+  // The dev server must not replace styles in the middle of a test when somebody saves a file.
+  await page.routeWebSocket(/.*/, () => {});
   await page.goto('/');
   await page.locator('.picture').waitFor();
   await page.evaluate(async () => {
