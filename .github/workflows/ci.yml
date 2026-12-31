@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, lucasvhol/Redesign-And-Improvements]
   pull_request:
 
 concurrency:
