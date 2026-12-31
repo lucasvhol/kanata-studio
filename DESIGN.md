@@ -48,6 +48,7 @@ rounded:
   slot: "0.5rem"
   dialog: "0.75rem"
   pane: "0.875rem"
+  dot: "999px"
 spacing:
   tight: "0.5rem"
   group: "1rem"
@@ -204,7 +205,7 @@ Flat, with tones for layers: the case is darker than the ground, the pane is lig
 
 ## Shapes
 
-Corners grow with the object: controls 0.375rem, caps 0.5rem, dialogs 0.75rem, the panel and the case of the keyboard 0.875rem.
+Corners grow with the object: controls 0.375rem, caps 0.5rem, dialogs 0.75rem, the panel and the case of the keyboard 0.875rem. Dots and counts are round.
 
 Outlines mean focus or selection. A dashed line means "nothing here yet" or "same as on the first layer".
 
