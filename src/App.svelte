@@ -3,11 +3,10 @@
 
   import { saveAndApply } from './lib/actions';
   import { backend } from './lib/api';
-  import ActionPanel from './lib/components/ActionPanel.svelte';
   import AdvancedDialog from './lib/components/AdvancedDialog.svelte';
   import AppDialog from './lib/components/AppDialog.svelte';
   import ChangesBar from './lib/components/ChangesBar.svelte';
-  import ComboDialog from './lib/components/ComboDialog.svelte';
+  import ComboPanel from './lib/components/ComboPanel.svelte';
   import Combos from './lib/components/Combos.svelte';
   import EngineDialog from './lib/components/EngineDialog.svelte';
   import ExploreDialog from './lib/components/ExploreDialog.svelte';
@@ -16,12 +15,13 @@
   import KanataButton from './lib/components/KanataButton.svelte';
   import KeyboardDialog from './lib/components/KeyboardDialog.svelte';
   import Keyboard from './lib/components/Keyboard.svelte';
-  import KeyPickerDialog from './lib/components/KeyPickerDialog.svelte';
+  import KeyPanel from './lib/components/KeyPanel.svelte';
   import LayerBar from './lib/components/LayerBar.svelte';
   import Menu, { type MenuItem } from './lib/components/Menu.svelte';
   import Messages from './lib/components/Messages.svelte';
   import Mouse from './lib/components/Mouse.svelte';
   import OffKeyboard from './lib/components/OffKeyboard.svelte';
+  import PickerDialog from './lib/components/PickerDialog.svelte';
   import SettingsDialog from './lib/components/SettingsDialog.svelte';
   import SetupWizard from './lib/components/SetupWizard.svelte';
   import Toast from './lib/components/Toast.svelte';
@@ -67,8 +67,16 @@
 
   async function select(key: string, byKeyboard = false) {
     studio.toggle(key);
-    if (!byKeyboard || !studio.selectedKey) return;
-    // Keyboard users go on to the settings; "Done" brings them back here.
+    if (byKeyboard && studio.selectedKey) await toPanel();
+  }
+
+  async function selectCombo(index: number, byKeyboard: boolean) {
+    ui.comboOpen = ui.comboOpen === index ? null : index;
+    if (byKeyboard && ui.comboOpen !== null) await toPanel();
+  }
+
+  /** Keyboard users go on to the settings. Closing them leads back. */
+  async function toPanel() {
     await tick();
     document.getElementById('panel-title')?.focus();
   }
@@ -198,12 +206,12 @@
     </div>
   </header>
 
-  <div class="workspace" class:editing={!!studio.selectedKey}>
+  <div class="workspace" class:editing={ui.view === 'combos' ? ui.comboOpen !== null : !!studio.selectedKey}>
     <main class="@container/main min-w-0 px-5 pt-1 pb-6 outline-none" tabindex="-1" aria-label={t('app.main')}>
       <div class="mx-auto flex flex-col gap-3" style:max-width="{Math.max(60, studio.keyboard.width * 3.75)}rem">
         <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           {#if ui.view === 'combos'}
-            <button class="btn" onclick={() => (ui.comboOpen = -1)}><Icon name="plus" />{t('combos.new')}</button>
+            <button class="btn" data-combo="-1" onclick={(e) => selectCombo(-1, e.detail === 0)}><Icon name="plus" />{t('combos.new')}</button>
           {:else}
             <div class="min-w-0 flex-1 basis-96"><LayerBar /></div>
           {/if}
@@ -236,12 +244,14 @@
             <OffKeyboard summarize={summary} mouse />
           </section>
         {:else}
-          <Combos />
+          <Combos onselect={selectCombo} />
         {/if}
       </div>
     </main>
 
-    {#if studio.selectedKey}<ActionPanel />{/if}
+    {#if ui.view !== 'combos'}
+      {#if studio.selectedKey}<KeyPanel />{/if}
+    {:else if ui.comboOpen !== null}<ComboPanel />{/if}
   </div>
 
   <ChangesBar />
@@ -258,9 +268,8 @@
 <EngineDialog />
 <ExploreDialog />
 <AdvancedDialog />
-<ComboDialog />
 <AppDialog />
-<KeyPickerDialog />
+<PickerDialog />
 <SetupWizard />
 <Tour />
 

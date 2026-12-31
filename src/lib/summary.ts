@@ -173,32 +173,11 @@ export function actionPhrase(a: Action, project?: Project): string {
   }
 }
 
-/** One plain sentence saying what `key` does. */
-export function sentence(key: string, a: Action | undefined, project: Project, layer: string): string {
-  const name = keyLabel(key);
-  const base = project.layers[0]?.name ?? '';
-  if (!a || a.kind === 'transparent') {
-    return layer === base ? t('sentence.normal', { key: name }) : t('sentence.inherited', { key: name, base });
-  }
-  const say = (x: Action) => actionPhrase(x, project);
-  switch (a.kind) {
-    case 'key':
-      return t('sentence.key', { key: name, action: say(a) });
-    case 'tap-hold':
-      return t('sentence.tapHold', { key: name, tap: say(a.tap), hold: say(a.hold) });
-    case 'layer-while-held':
-      return t('sentence.layerHeld', { key: name, layer: a.layer });
-    case 'layer-switch':
-      return t('sentence.layerSwitch', { key: name, layer: a.layer });
-    case 'no-op':
-      return t('sentence.nothing', { key: name });
-    case 'alias': {
-      const target = project.aliases[a.name];
-      return target ? sentence(key, target, project, layer) : t('sentence.custom', { key: name, action: say(a) });
-    }
-    default:
-      return t(a.kind !== 'raw' || recognise(a) ? 'sentence.special' : 'sentence.custom', { key: name, action: say(a) });
-  }
+/** The same on its own, as the value of a row. Code and names of keys stay as they are. */
+export function valueText(a: Action, project?: Project): string {
+  if (a.kind === 'layer-while-held') return a.layer;
+  const text = actionPhrase(a, project);
+  return a.kind === 'key' || a.kind === 'alias' || (a.kind === 'raw' && !recognise(a)) ? text : text.charAt(0).toLocaleUpperCase() + text.slice(1);
 }
 
 /** The corner legend only adds information when a tap does something else. */

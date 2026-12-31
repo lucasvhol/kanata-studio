@@ -99,6 +99,7 @@ class Studio {
   /** Select a key and go to the picture it is in. */
   select(key: string) {
     ui.view = isMouseKey(key) ? 'mouse' : 'keyboard';
+    ui.comboOpen = null;
     this.selectedKey = key;
     ui.announce(t('say.selected', { key: keyLabel(key) }));
   }

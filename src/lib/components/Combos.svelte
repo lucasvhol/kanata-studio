@@ -7,6 +7,8 @@
   import { ui } from '../ui.svelte';
   import Icon from './Icon.svelte';
 
+  let { onselect }: { onselect: (index: number, byKeyboard: boolean) => void } = $props();
+
   let combos = $derived(studio.project?.combos ?? []);
 </script>
 
@@ -14,9 +16,9 @@
   <h2 id="combos-title" class="sr-only">{t('combos.title')}</h2>
   {#if combos.length}
     <ul class="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-2">
-      {#each combos as c, i (c.keys.join())}
+      {#each combos as c, i (i)}
         <li>
-          <button class="combo" onclick={() => (ui.comboOpen = i)}>
+          <button class="combo" aria-pressed={ui.comboOpen === i} data-combo={i} onclick={(e) => onselect(i, e.detail === 0)}>
             {#each c.keys as k, n (k)}{#if n}<span class="text-muted">{' + '}</span>{/if}<span class="cap">{keyLabel(k)}</span>{/each}
             <Icon name="to" class="text-muted" />
             <span class="cap cap-changed">{actionPhrase(c.action, studio.project ?? undefined)}</span>
@@ -46,5 +48,9 @@
   }
   .combo:hover {
     background: var(--fill-hover);
+  }
+  .combo[aria-pressed='true'] {
+    outline: 2px solid var(--key-selected);
+    outline-offset: -2px;
   }
 </style>

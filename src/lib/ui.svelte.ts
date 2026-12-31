@@ -4,6 +4,7 @@
  * conveniences, not project data.
  */
 
+import type { PickTab } from './picker.svelte';
 import type { RecipeId } from './recipes';
 
 const KEY = 'ks-ui';
@@ -41,13 +42,14 @@ export interface Toast {
   action?: { label: string; run: () => unknown };
 }
 
-export type PanelTab = 'key' | 'tap-hold' | 'layer' | 'more';
 /** What the main window shows. */
 export type View = 'keyboard' | 'mouse' | 'combos';
 /** What the window for advanced users shows. */
 export type AdvancedView = 'code' | 'file' | 'log';
+/** Where the settings of a key start. */
 export interface Wanted {
-  tab: PanelTab;
+  slot: 'tap' | 'hold';
+  tab: PickTab;
   recipe?: RecipeId;
 }
 
@@ -66,7 +68,7 @@ class Ui {
   exploreOpen = $state(false);
   advancedOpen = $state<AdvancedView | null>(null);
   updateOpen = $state(false);
-  /** The combo being edited: its place in the list, or -1 for a new one. */
+  /** The selected combo: its place in the list, or -1 for a new one. */
   comboOpen = $state<number | null>(null);
   /** The same for the programs with keys of their own. */
   appOpen = $state<number | null>(null);

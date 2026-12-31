@@ -35,10 +35,10 @@
     if (place?.kind === 'key') studio.show(place.layer, place.key);
     else if (place?.kind === 'layer') studio.show(place.layer, null);
     else if (place?.kind === 'combo') {
+      studio.selectedKey = null;
       ui.view = 'combos';
       ui.comboOpen = place.index;
-    }
-    else ui.advancedOpen = place?.kind === 'code' ? 'code' : 'file';
+    } else ui.advancedOpen = place?.kind === 'code' ? 'code' : 'file';
   }
 
   /** Nothing the user does here has an effect before a key opens this layer. */

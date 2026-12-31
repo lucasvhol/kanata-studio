@@ -31,22 +31,25 @@
     },
   ];
 
-  const TABS = { 'explore.key': 'key', 'explore.shortcut': 'key', 'explore.tapHold': 'tap-hold', 'explore.layer': 'layer' } as const;
+  const START: Partial<Record<Item, Wanted>> = {
+    'explore.key': { slot: 'tap', tab: 'key' },
+    'explore.shortcut': { slot: 'tap', tab: 'key' },
+    'explore.tapHold': { slot: 'hold', tab: 'key' },
+    'explore.layer': { slot: 'hold', tab: 'layer' },
+  };
 
   const close = () => (ui.exploreOpen = false);
 
   function start(item: Item) {
     close();
     if (item === 'explore.combo') {
+      studio.selectedKey = null;
       ui.view = 'combos';
       ui.comboOpen = -1;
-    }
-    else if (item === 'explore.app') ui.appOpen = -1;
+    } else if (item === 'explore.app') ui.appOpen = -1;
     else if (item === 'explore.code') ui.advancedOpen = 'code';
     else {
-      const wanted: Wanted =
-        item in TABS ? { tab: TABS[item as keyof typeof TABS] } : { tab: 'more', recipe: item.slice('recipe.'.length) as RecipeId };
-      ui.wanted = wanted;
+      ui.wanted = START[item] ?? { slot: 'tap', tab: 'special', recipe: item.slice('recipe.'.length) as RecipeId };
       // The key settings follow at once if a key is selected already.
       if (!studio.selectedKey) ui.notify(t('explore.pickKey', { title: t(item) }));
     }

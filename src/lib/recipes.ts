@@ -195,12 +195,8 @@ export const RECIPES: readonly Recipe[] = [
   {
     id: 'taps',
     group: 'jobs',
-    fields: [
-      { id: 'once', kind: 'action', layers: true },
-      { id: 'twice', kind: 'action', layers: true },
-      { id: 'thrice', kind: 'action', layers: true, optional: true },
-      { id: 'window', kind: 'ms', min: 100, max: 600, step: 25 },
-    ],
+    // The settings of a key have a row for each of its taps instead.
+    fields: [],
     defaults: { window: 250 },
     build: (v) => {
       const taps = both(v, 'once', 'twice');

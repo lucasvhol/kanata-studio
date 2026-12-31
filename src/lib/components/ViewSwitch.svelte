@@ -18,6 +18,7 @@
   function change(view: View) {
     // What is being edited would be out of sight.
     studio.selectedKey = null;
+    ui.comboOpen = null;
     ui.view = view;
   }
 </script>

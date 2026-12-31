@@ -145,8 +145,8 @@ button {
   outline-offset: 2px;
 }
 
-/* Dialog titles get focus so screen readers start there; they are not controls. */
-h2[tabindex='-1']:focus-visible {
+/* Titles get focus so screen readers start there; they are not controls. */
+:is(h2, h3)[tabindex='-1']:focus-visible {
   outline: none;
 }
 

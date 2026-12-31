@@ -3,26 +3,33 @@
   import { t, type MessageKey } from '../i18n/index.svelte';
   import { MOD_LABEL, MOD_ORDER } from '../keys';
   import { parseAction, renderAction } from '../kbd';
+  import { picker } from '../picker.svelte';
   import type { Field, Recipe, Value, Values } from '../recipes';
   import { studio } from '../state.svelte';
   import { actionPhrase } from '../summary';
   import type { Action, Mod } from '../types';
-  import { ui } from '../ui.svelte';
   import Icon from './Icon.svelte';
   import MsSlider from './MsSlider.svelte';
-  import PressButtons from './PressButtons.svelte';
-  import PressField from './PressField.svelte';
   import Rich from './Rich.svelte';
   import Segmented from './Segmented.svelte';
+  import ValueButton from './ValueButton.svelte';
 
-  /** `initial` is what the key does now, if it was made with this form. */
-  let { recipe, initial }: { recipe: Recipe; initial: Values | undefined } = $props();
+  interface Props {
+    recipe: Recipe;
+    /** What is set now, if it was made with this form. */
+    initial: Values | undefined;
+    value: Action | undefined;
+    onuse: (action: Action) => unknown;
+  }
 
-  // The parent creates a new form for every key, recipe and stored action.
+  let { recipe, initial, value, onuse }: Props = $props();
+  const id = $props.id();
+
+  // The parent creates a new form for every recipe.
   // svelte-ignore state_referenced_locally
   let values = $state<Values>({ ...recipe.defaults, ...initial });
   let code = $derived(recipe.build($state.snapshot(values) as Values));
-  let used = $derived(!!studio.selectedAction && renderAction(studio.selectedAction) === code);
+  let used = $derived(!!value && renderAction(value) === code);
 
   const MOD_KEY: Record<Mod, string> = { ctrl: 'lctl', shift: 'lsft', alt: 'lalt', altgr: 'ralt', meta: 'lmet' };
   let layers = $derived((studio.project?.layers ?? []).map((l) => l.name).filter((l) => l !== studio.activeLayer));
@@ -40,8 +47,18 @@
     typeof v === 'object' && !Array.isArray(v) && v.kind === 'layer-while-held' && v.layer === layer;
 
   function use() {
-    if (code) void studio.setAction(parseAction(code));
+    if (code) void onuse(parseAction(code));
   }
+
+  /** Ask for a key. The form stays as it is meanwhile. */
+  const choose = (title: string, now: Action | undefined, onpick: (a: Action) => void, more: { layers?: boolean | undefined; clear?: () => void } = {}) =>
+    picker.show({
+      title: t('picker.title', { name: t(`recipe.${recipe.id}`), row: title }),
+      value: now,
+      onpick,
+      ...(more.layers ? { layers: 'either' as const } : {}),
+      ...(now && more.clear ? { none: { label: t('panel.nothing'), run: more.clear } } : {}),
+    });
 </script>
 
 {#snippet toggle(text: string, on: boolean, onclick: () => void)}
@@ -77,7 +94,16 @@
         onchange={(o) => set(f.id, o)}
       />
     {:else if f.kind === 'action'}
-      <PressField label={label(f)} value={v as Action | undefined} layers={f.layers} optional={f.optional} onchange={(a) => set(f.id, a)} />
+      {@const now = v as Action | undefined}
+      <div class="grid grid-cols-2 items-center gap-3">
+        <span id="{id}-{f.id}" class="text-sm font-medium">{label(f)}</span>
+        <ValueButton
+          labelledby="{id}-{f.id}"
+          value={now}
+          empty={t(f.optional ? 'panel.nothing' : 'field.choose')}
+          onclick={() => choose(label(f), now, (a) => set(f.id, a), { layers: f.layers, ...(f.optional ? { clear: () => set(f.id, undefined) } : {}) })}
+        />
+      </div>
     {:else if f.kind === 'hold'}
       <fieldset>
         <legend class="mb-1.5 text-sm font-medium">{label(f)}</legend>
@@ -108,8 +134,9 @@
             </li>
           {/each}
         </ol>
-        <p class="mb-1.5">{t('field.addStep')}</p>
-        <PressButtons title={label(f)} strong={!steps.length} onpick={(a) => set(f.id, [...steps, a])} />
+        <button type="button" class="btn" onclick={() => choose(t('field.addStep'), undefined, (a) => set(f.id, [...steps, a]))}
+          ><Icon name="plus" />{t('field.addStep')}</button
+        >
       </fieldset>
     {/if}
   {/each}

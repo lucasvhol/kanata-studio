@@ -5,7 +5,7 @@ import { codeToName, keyLabel, mouseButtonToName, wheelToName } from './keys';
 import { parseAction } from './kbd';
 import { LAYOUTS } from './layout';
 import { legends } from './legends.svelte';
-import { actionPhrase, actionText, isReachable, sentence, spokenLabel, summarize } from './summary';
+import { actionPhrase, actionText, isReachable, spokenLabel, summarize, valueText } from './summary';
 import type { Project } from './types';
 
 const project: Project = {
@@ -74,13 +74,12 @@ describe('texts for people', () => {
     legends.printed = {};
   });
 
-  const caps = project.layers[0]!.map['caps'];
+  const caps = project.layers[0]!.map['caps']!;
 
-  it('says what a key does in one sentence', () => {
-    expect(sentence('caps', caps, project, 'base')).toBe('Tap Caps Lock for Esc, hold it for layer nav.');
-    expect(sentence('a', undefined, project, 'base')).toBe('A works normally.');
-    expect(sentence('a', undefined, project, 'nav')).toBe('A does the same as on layer base.');
-    expect(sentence('mbck', project.layers[0]!.map['mbck'], project, 'base')).toBe('Mouse back acts as Mouse back.');
+  it('names what a row of the panel is set to', () => {
+    expect(valueText({ kind: 'layer-while-held', layer: 'nav' })).toBe('nav');
+    expect(valueText({ kind: 'layer-switch', layer: 'nav' })).toBe('Switching to layer nav');
+    expect(valueText(project.layers[0]!.map['mbck']!, project)).toBe('Mouse back');
   });
 
   it('starts the spoken name with exactly the visible text', () => {
@@ -92,7 +91,7 @@ describe('texts for people', () => {
 
   it('follows the chosen language', () => {
     i18n.set('zh-CN');
-    expect(sentence('caps', caps, project, 'base')).toBe('轻按 Caps Lock 为 Esc，按住为 nav 层。');
+    expect(actionPhrase(caps)).toBe('轻按为 Esc，按住为 nav 层');
     expect(keyLabel('spc')).toBe('空格');
     expect(actionPhrase({ kind: 'no-op' })).toBe('无动作');
   });
@@ -142,19 +141,19 @@ describe('special actions', () => {
     const a = parseAction(code);
     const p: Project = { ...project, layers: [{ name: 'base', color: null, map: { f5: a } }, project.layers[1]!] };
     const { main, sub } = summarize(p, 'base', 'f5');
-    return [[main, sub].filter(Boolean).join(' / '), sentence('f5', a, p, 'base')];
+    return [[main, sub].filter(Boolean).join(' / '), valueText(a, p)];
   };
 
   it.each([
-    ['(macro (unicode "H") i)', '“Hi”', 'F5: typing “Hi”.'],
-    ['(tap-dance 250 (a C-c))', 'A / 2× Ctrl+C', 'F5: A for one tap, Ctrl+C for two.'],
-    ['(tap-dance 250 (a b (layer-while-held nav)))', 'A / 2× B', 'F5: A for one tap, B for two, layer nav for three.'],
-    ['(fork bspc (unmod (lsft rsft) del) (lsft rsft))', 'Backspace / ⇧Del', 'F5: Backspace, or Del together with Shift.'],
-    ['(one-shot 2000 lsft)', '1× Shift', 'F5: Shift for the next key.'],
-    ['(macro C-c 50 A-tab 50 C-v)', 'Ctrl+C / … Ctrl+V', 'F5: pressing Ctrl+C, Alt+Tab, Ctrl+V.'],
-    ['(macro-repeat mltp 100)', '⟳ Left click', 'F5: Left click again and again while held.'],
-    ['(movemouse-accel-up 10 700 1 14)', 'Mouse ↑', 'F5: moving the mouse pointer up.'],
-    ['(cmd something)', '(cmd something)'.slice(0, 13) + '…', 'F5 runs a custom action: (cmd something).'],
+    ['(macro (unicode "H") i)', '“Hi”', 'Typing “Hi”'],
+    ['(tap-dance 250 (a C-c))', 'A / 2× Ctrl+C', 'A for one tap, Ctrl+C for two'],
+    ['(tap-dance 250 (a b (layer-while-held nav)))', 'A / 2× B', 'A for one tap, B for two, layer nav for three'],
+    ['(fork bspc (unmod (lsft rsft) del) (lsft rsft))', 'Backspace / ⇧Del', 'Backspace, or Del together with Shift'],
+    ['(one-shot 2000 lsft)', '1× Shift', 'Shift for the next key'],
+    ['(macro C-c 50 A-tab 50 C-v)', 'Ctrl+C / … Ctrl+V', 'Pressing Ctrl+C, Alt+Tab, Ctrl+V'],
+    ['(macro-repeat mltp 100)', '⟳ Left click', 'Left click again and again while held'],
+    ['(movemouse-accel-up 10 700 1 14)', 'Mouse ↑', 'Moving the mouse pointer up'],
+    ['(cmd something)', '(cmd something)'.slice(0, 13) + '…', '(cmd something)'],
   ])('explains %s', (code, cap, words) => {
     expect(say(code)).toEqual([cap, words]);
   });
