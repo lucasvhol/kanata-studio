@@ -5,6 +5,7 @@
  * kanata, including that it is missing until a program is chosen.
  */
 import type { Backend } from './api';
+import { renderAction } from './kbd';
 import type { Intent, Project, RunnerEvent, RunnerState, Settings, Snapshot } from './types';
 
 function blank(layouts: string[] = ['ansi_tkl', 'mouse_5btn']): Project {
@@ -103,24 +104,27 @@ function applyIntent(p: Project, intent: Intent): void {
   }
 }
 
-/** Mirrors `crates/core/src/history.rs`, without renamed layers. */
+/** Mirrors `count_changes` in `crates/core/src/history.rs`, without renamed layers. */
 function countChanges(a: Project, b: Project): number {
-  const missing = (from: readonly unknown[], other: readonly unknown[]) => {
-    const known = new Set(other.map((x) => JSON.stringify(x)));
-    return from.filter((x) => !known.has(JSON.stringify(x))).length;
-  };
-  const lists = (x: readonly unknown[], y: readonly unknown[]) => Math.max(missing(x, y), missing(y, x));
-  const parts = (p: Project) => ({
-    keys: p.layers.flatMap((l) => Object.entries(l.map).map(([key, action]) => [l.name, key, action])),
-    layers: p.layers.map((l) => [l.name, l.color]),
-  });
-  const keyOf = (x: unknown[]) => `${x[0]} ${x[1]}`;
-  const [now, old] = [parts(a), parts(b)];
-  const removed = old.keys.filter((k) => !now.keys.some((x) => keyOf(x) === keyOf(k))).length;
-  return (
-    missing(now.keys, old.keys) + removed + lists(now.layers, old.layers) + lists(a.combos, b.combos) +
-    lists(a.defcfg, b.defcfg) + lists(a.apps, b.apps) + Number(a.extra !== b.extra)
-  );
+  /** Everything that has a name of its own, and what it is. */
+  const named = ({ layers, aliases, defcfg, extra }: Project) =>
+    new Map([
+      ...layers.map((l) => [`layer ${l.name}`, (l.color ?? '').toLowerCase()] as const),
+      ...layers.flatMap((l) => Object.entries(l.map).map(([key, action]) => [`key ${l.name} ${key}`, renderAction(action)] as const)),
+      ...Object.entries(aliases).map(([name, action]) => [`alias ${name}`, renderAction(action)] as const),
+      ...defcfg.map(([name, value]) => [`option ${name}`, value] as const),
+      ['extra', extra.trim()] as const,
+    ]);
+  const [now, old] = [named(a), named(b)];
+  /** The keys of a deleted layer went with it. */
+  const left = (name: string) => !name.startsWith('key ') || now.has(`layer ${name.split(' ')[1]}`);
+  const differing = [...now].filter(([name, is]) => old.get(name) !== is).length + [...old.keys()].filter((name) => !now.has(name) && left(name)).length;
+
+  const combos = (p: Project) => p.combos.map((c) => [[...c.keys].sort().join(' '), renderAction(c.action), c.timeoutMs].join(' '));
+  const apps = (p: Project) => p.apps.map((x) => JSON.stringify([x.name, x.keys, x.programs.map((y) => y.exe).sort()]));
+  const missing = (from: string[], other: string[]) => from.filter((x) => !other.includes(x)).length;
+  const lists = (x: string[], y: string[]) => Math.max(missing(x, y), missing(y, x));
+  return differing + lists(combos(a), combos(b)) + lists(apps(a), apps(b));
 }
 
 /** Made up, because real icons belong to their makers. */
@@ -138,8 +142,8 @@ export function previewBackend(): Backend {
     project: structuredClone(current),
     kbd: ';; Browser preview: .kbd rendering and validation run in the Rust core.\n;; Start the desktop app with `npm run tauri dev`.\n',
     problem: null,
-    dirty: config(current) !== config(saved),
-    changes: config(current) === config(saved) ? 0 : Math.max(1, countChanges(current, saved)),
+    dirty: countChanges(current, saved) > 0,
+    changes: countChanges(current, saved),
     canUndo: undo.length > 0,
     canRedo: redo.length > 0,
   });
