@@ -83,6 +83,5 @@
         ui.tourOpen = true;
       }}>{t('help.tour')}</button
     >
-    <button class="btn-primary ml-auto" onclick={close}>{t('common.close')}</button>
   {/snippet}
 </Modal>

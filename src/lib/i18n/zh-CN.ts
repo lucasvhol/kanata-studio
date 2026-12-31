@@ -11,7 +11,6 @@ export const zhCN: Messages = {
 
   'common.close': '关闭',
   'common.cancel': '取消',
-  'common.done': '完成',
   'common.back': '上一步',
   'common.next': '下一步',
   'common.undo': '撤销',
@@ -466,7 +465,7 @@ export const zhCN: Messages = {
 
   'engine.title': '安装 kanata',
   'engine.what': 'kanata 是在后台真正工作的免费程序，Kanata Studio 是告诉它该做什么的窗口，所以两者都需要。',
-  'engine.ready': 'kanata {version} 已准备就绪。',
+  'engine.version': '版本 {version}',
   'engine.checking': '正在查找 kanata…',
   'engine.download': '下载 kanata',
   'engine.downloadWhat': 'Kanata Studio 可以从 kanata 的 GitHub 官方页面获取最新版本，并为您设置好。',
@@ -530,6 +529,7 @@ export const zhCN: Messages = {
   'help.resetDone': '所有按键已在这里恢复正常。点击“保存并应用”即可生效。',
 
   'settings.title': '设置',
+  'settings.general': '常规',
   'settings.appearance': '外观',
   'settings.language': '语言',
   'settings.languageSystem': '跟随系统',

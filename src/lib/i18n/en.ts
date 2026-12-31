@@ -13,7 +13,6 @@ export const en = {
 
   'common.close': 'Close',
   'common.cancel': 'Cancel',
-  'common.done': 'Done',
   'common.back': 'Back',
   'common.next': 'Next',
   'common.undo': 'Undo',
@@ -485,7 +484,7 @@ export const en = {
 
   'engine.title': 'Set up kanata',
   'engine.what': 'Kanata is the free program that does the work in the background. Kanata Studio is the window where you tell it what to do, so you need both.',
-  'engine.ready': 'Kanata {version} is ready.',
+  'engine.version': 'Version {version}',
   'engine.checking': 'Looking for kanata…',
   'engine.download': 'Download kanata',
   'engine.downloadWhat': 'Kanata Studio can get the newest version from the official kanata page on GitHub and set it up for you.',
@@ -552,6 +551,7 @@ export const en = {
 
   // ---- settings ----
   'settings.title': 'Settings',
+  'settings.general': 'General',
   'settings.appearance': 'Appearance',
   'settings.language': 'Language',
   'settings.languageSystem': 'Same as the system',

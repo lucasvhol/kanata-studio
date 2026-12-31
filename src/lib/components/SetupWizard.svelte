@@ -101,9 +101,9 @@
     {#if index > 0}<button class="btn" onclick={() => go(index - 1)}>{t('common.back')}</button>{/if}
     {#if last}
       <button class="btn" onclick={() => finish(true)}>{t('setup.tour')}</button>
-      <button class="btn-primary" onclick={() => finish(false)}>{t('setup.finish')}</button>
+      <button class="btn" onclick={() => finish(false)}>{t('setup.finish')}</button>
     {:else}
-      <button class="btn-primary" onclick={() => go(index + 1)}>{t('common.next')}</button>
+      <button class="btn" onclick={() => go(index + 1)}>{t('common.next')}</button>
     {/if}
   {/snippet}
 </Modal>

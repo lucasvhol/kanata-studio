@@ -15,7 +15,8 @@
   } as const;
   const { archive, program } = FILES[os];
 
-  let chosen = $derived(runner.settings?.kanataPath ?? null);
+  /** There is a file, but it does not answer like kanata. */
+  let broken = $derived(runner.settings?.kanataPath ?? runner.kanata?.path ?? null);
   let root = $state<HTMLElement>();
 
   async function download() {
@@ -30,9 +31,8 @@
     <p class="text-sm text-muted">{t('engine.checking')}</p>
   {:else if runner.found}
     <div class="flex flex-wrap items-center gap-3 rounded-lg bg-panel-2 p-3">
-      <Icon name="check" class="size-6 text-ok" />
       <span class="min-w-0 flex-1">
-        <span class="block text-sm font-semibold">{t('engine.ready', { version: runner.kanata.version ?? '' })}</span>
+        <span class="block text-sm font-semibold">{t('engine.version', { version: runner.kanata.version ?? '' })}</span>
         <span class="block text-xs break-all text-muted select-text">{runner.kanata.path}</span>
       </span>
       <button class="btn" disabled={runner.busy || runner.download !== null} onclick={() => runner.getKanata()}>{t('engine.getNewest')}</button>
@@ -41,8 +41,8 @@
     </div>
   {:else}
     <p class="mb-3 text-sm text-muted">{t('engine.what')}</p>
-    {#if chosen}
-      <p class="mb-3 rounded-md bg-err/12 p-2.5 text-sm break-all" role="alert">{t('engine.badFile', { path: chosen, file: program })}</p>
+    {#if broken}
+      <p class="mb-3 rounded-md bg-err/12 p-2.5 text-sm break-all" role="alert">{t('engine.badFile', { path: broken, file: program })}</p>
     {/if}
     <div class="space-y-3 rounded-lg bg-panel-2 p-4">
       <p class="text-sm">{t('engine.downloadWhat')}</p>

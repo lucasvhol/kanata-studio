@@ -8,20 +8,16 @@
   const close = () => (ui.engineOpen = false);
 </script>
 
-<Modal open={ui.engineOpen} title={t('engine.title')} onclose={close}>
+{#snippet start()}
+  <button
+    class="btn-primary ml-auto"
+    onclick={() => {
+      close();
+      void runner.start();
+    }}>{t('runner.start')}</button
+  >
+{/snippet}
+
+<Modal open={ui.engineOpen} title={t('engine.title')} onclose={close} footer={runner.found && !runner.active ? start : undefined}>
   <EngineSetup />
-  {#snippet footer()}
-    {#if runner.found && !runner.active}
-      <button class="btn ml-auto" onclick={close}>{t('common.close')}</button>
-      <button
-        class="btn-primary"
-        onclick={() => {
-          close();
-          void runner.start();
-        }}>{t('runner.start')}</button
-      >
-    {:else}
-      <button class="btn ml-auto" onclick={close}>{t('common.close')}</button>
-    {/if}
-  {/snippet}
 </Modal>

@@ -22,7 +22,8 @@
     onback?: (() => void) | undefined;
     /** Beside the title. */
     header?: Snippet;
-    footer?: Snippet;
+    /** For buttons that apply something, and ways to other windows. */
+    footer?: Snippet | undefined;
     children: Snippet;
   }
 

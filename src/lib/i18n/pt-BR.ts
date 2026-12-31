@@ -11,7 +11,6 @@ export const ptBR: Messages = {
 
   'common.close': 'Fechar',
   'common.cancel': 'Cancelar',
-  'common.done': 'Pronto',
   'common.back': 'Voltar',
   'common.next': 'Avançar',
   'common.undo': 'Desfazer',
@@ -483,7 +482,7 @@ export const ptBR: Messages = {
 
   'engine.title': 'Configurar kanata',
   'engine.what': 'O kanata é o programa gratuito que faz o trabalho em segundo plano. O Kanata Studio é a janela onde você diz a ele o que fazer. Por isso, você precisa dos dois.',
-  'engine.ready': 'O kanata {version} está pronto.',
+  'engine.version': 'Versão {version}',
   'engine.checking': 'Procurando o kanata…',
   'engine.download': 'Baixar o kanata',
   'engine.downloadWhat': 'O Kanata Studio pode baixar a versão mais nova da página oficial do kanata no GitHub e deixar tudo pronto para você.',
@@ -550,6 +549,7 @@ export const ptBR: Messages = {
 
   // ---- settings ----
   'settings.title': 'Configurações',
+  'settings.general': 'Geral',
   'settings.appearance': 'Aparência',
   'settings.language': 'Idioma',
   'settings.languageSystem': 'Igual ao sistema',

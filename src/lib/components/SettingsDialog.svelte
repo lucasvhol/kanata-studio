@@ -15,7 +15,7 @@
   import Segmented from './Segmented.svelte';
   import UpdateToggle from './UpdateToggle.svelte';
 
-  const THEMES: readonly ThemeChoice[] = ['light', 'dark', 'system'];
+  const THEMES: readonly ThemeChoice[] = ['system', 'light', 'dark'];
   const MODES: readonly RunnerMode[] =
     os === 'linux' ? ['child-process', 'systemd-user', 'external'] : ['child-process', 'external'];
   const TOGGLES = ['startOnLaunch', 'launchAtLogin', 'closeToTray', 'followActiveLayer'] as const;
@@ -32,7 +32,7 @@
 <Modal open={ui.settingsOpen} title={t('settings.title')} width="w-[40rem]" onclose={() => (ui.settingsOpen = false)}>
   <div class="space-y-7">
     <section class="space-y-4">
-      <h3 class="heading">{t('settings.appearance')}</h3>
+      <h3 class="heading">{t('settings.general')}</h3>
       <Segmented
         label={t('settings.language')}
         options={[{ value: 'system' as LocaleChoice, label: t('settings.languageSystem') }, ...LOCALES.map((l) => ({ value: l.id, label: l.name }))]}
@@ -46,6 +46,10 @@
           <button class="btn" onclick={() => (ui.keyboardOpen = true)}>{t('keyboard.change')}</button>
         </p>
       </div>
+    </section>
+
+    <section class="space-y-4">
+      <h3 class="heading">{t('settings.appearance')}</h3>
       <Segmented
         label={t('settings.theme')}
         options={THEMES.map((v) => ({ value: v, label: t(`settings.theme.${v}`) }))}
@@ -165,9 +169,6 @@
       </details>
     {/if}
   </div>
-  {#snippet footer()}
-    <button class="btn-primary ml-auto" onclick={() => (ui.settingsOpen = false)}>{t('common.done')}</button>
-  {/snippet}
 </Modal>
 
 <style>
