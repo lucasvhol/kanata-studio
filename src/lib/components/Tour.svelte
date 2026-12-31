@@ -125,7 +125,7 @@
 
   <div
     bind:this={card}
-    class="fixed z-50 w-[23rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-border-strong bg-panel p-5 text-fg shadow-2xl"
+    class="fixed z-50 w-[23rem] max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-panel p-5 text-fg shadow-(--lift)"
     style:left="{pos.left}px"
     style:top="{pos.top}px"
     role="dialog"
@@ -141,19 +141,19 @@
 
     <div class="mt-3 flex gap-1" aria-hidden="true">
       {#each TOUR as _, i (i)}
-        <span class="h-1.5 flex-1 rounded-full {i <= index ? 'bg-accent' : 'bg-border'}"></span>
+        <span class="h-1.5 flex-1 rounded-full {i <= index ? 'bg-ink' : 'bg-border'}"></span>
       {/each}
     </div>
 
     <div class="mt-4 flex items-center gap-2">
-      <button class="text-sm text-muted underline hover:text-fg" onclick={close}>{last ? t('common.close') : t('tour.skip')}</button>
+      <button class="btn-quiet -ml-3" onclick={close}>{last ? t('common.close') : t('tour.skip')}</button>
       <span class="ml-auto"></span>
       {#if index > 0}
-        <button class="min-h-9 rounded-lg border border-border-strong px-3 text-sm hover:border-accent" onclick={() => go(index - 1)}
+        <button class="btn" onclick={() => go(index - 1)}
           >{t('common.back')}</button
         >
       {/if}
-      <button data-primary class="min-h-9 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-fg" onclick={next}>
+      <button data-primary class="btn-primary" onclick={next}>
         {last ? t('tour.finish') : t('common.next')}
       </button>
     </div>
@@ -165,7 +165,7 @@
     position: absolute;
     border-radius: 14px;
     box-shadow:
-      0 0 0 3px var(--key-selected),
+      0 0 0 3px var(--key-changed),
       0 0 0 9999px rgb(0 0 0 / 0.6);
     transition:
       left 200ms ease,

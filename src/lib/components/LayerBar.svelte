@@ -1,12 +1,18 @@
 <!-- Choose, add, rename, colour and delete layers, above the keyboard. -->
 <script lang="ts">
+  import type { Snippet } from 'svelte';
+
   import { t } from '../i18n/index.svelte';
   import { appsUsing, nextColor, toLayerName } from '../layers';
   import { runner } from '../runner.svelte';
   import { studio } from '../state.svelte';
   import { isReachable } from '../summary';
   import { ui } from '../ui.svelte';
+  import Icon from './Icon.svelte';
   import Rich from './Rich.svelte';
+
+  /** Buttons at the end of the row. */
+  let { tools }: { tools?: Snippet } = $props();
 
   let editing = $state<'none' | 'add' | 'rename'>('none');
   let draft = $state('');
@@ -55,34 +61,38 @@
   }
 </script>
 
-<section bind:this={bar} class="space-y-2" aria-label={t('layers.label')} data-tour="layers">
-  <div class="flex flex-wrap items-center gap-1.5">
-    {#each layers as l (l.name)}
-      {@const on = active === l.name}
-      <button
-        class="tab flex min-h-9 items-center gap-2 rounded-lg border-2 px-3 text-sm font-medium {on
-          ? 'bg-panel text-fg'
-          : 'border-transparent text-muted hover:bg-panel hover:text-fg'}"
-        style:border-color={on ? (l.color ?? 'var(--accent)') : undefined}
-        aria-current={on ? 'true' : undefined}
-        onclick={() => (studio.activeLayer = l.name)}
+<section bind:this={bar} class="space-y-2" aria-label={t('layers.label')}>
+  <div class="flex items-start gap-3">
+    <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1" data-tour="layers">
+      {#each layers as l (l.name)}
+        {@const on = active === l.name}
+        <button
+          class="tab"
+          class:on
+          style:--layer={l.color}
+          aria-current={on ? 'true' : undefined}
+          onclick={() => (studio.activeLayer = l.name)}
+        >
+          {#if l.color}<span class="size-2.5 rounded-full" style:background={l.color} aria-hidden="true"></span>{/if}
+          {l.name}
+          {#if runner.state.activeLayer === l.name}
+            <span class="flex items-center gap-1 text-xs font-semibold text-ok"
+              ><span class="size-1.5 rounded-full bg-ok" aria-hidden="true"></span>{t('layers.live')}</span
+            >
+          {/if}
+        </button>
+      {/each}
+      <button class="btn-quiet" aria-expanded={editing === 'add'} onclick={() => (editing === 'add' ? done() : edit('add'))}
+        ><Icon name="plus" />{t('layers.new')}</button
       >
-        {#if l.color}<span class="size-3 rounded-full border border-border-strong" style:background={l.color} aria-hidden="true"></span>{/if}
-        {l.name}
-        {#if runner.state.activeLayer === l.name}
-          <span class="rounded bg-ok px-1.5 text-xs font-semibold text-accent-fg">{t('layers.live')}</span>
-        {/if}
-      </button>
-    {/each}
-    <button class="btn" aria-expanded={editing === 'add'} onclick={() => (editing === 'add' ? done() : edit('add'))}
-      ><span aria-hidden="true">+</span> {t('layers.new')}</button
-    >
+    </div>
+    {#if tools}<div class="flex shrink-0 items-center gap-1.5">{@render tools()}</div>{/if}
   </div>
 
   {#if editing !== 'none'}
     {#key editing}
       <form
-        class="flex flex-wrap items-end gap-2 rounded-xl border border-border-strong bg-panel p-3"
+        class="flex flex-wrap items-end gap-2 rounded-lg bg-panel p-3"
         onsubmit={(e) => {
           e.preventDefault();
           void submit();
@@ -106,7 +116,7 @@
     {/key}
   {/if}
 
-  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+  <div class="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-1">
     <p class="min-w-0 flex-1 basis-80 text-sm text-muted">
       {#if studio.isBase}
         <Rich key="layers.explainBase" params={{ layer: active }} />
@@ -120,13 +130,13 @@
     </p>
     {#if !studio.isBase || ui.advanced}
       {@const color = studio.layerColor(active)}
-      <div class="flex flex-wrap items-center gap-1.5">
+      <div class="flex flex-wrap items-center gap-0.5">
         {#if runner.state.tcpConnected && runner.state.layerNames.includes(active) && runner.state.activeLayer !== active}
           <button class="btn-quiet" onclick={() => runner.changeLayer(active)}>{t('layers.use')}</button>
         {/if}
-        <button class="btn-quiet" onclick={() => edit('rename')}>{t('layers.rename')}</button>
-        <label class="btn-quiet colour flex cursor-pointer items-center gap-1.5">
-          <span class="size-3.5 rounded-full border border-border-strong" style:background={color ?? 'var(--muted)'}></span>
+        <button class="btn-quiet" onclick={() => edit('rename')}><Icon name="rename" />{t('layers.rename')}</button>
+        <label class="btn-quiet colour">
+          <span class="size-3.5 rounded-full" style:background={color ?? 'var(--border-strong)'}></span>
           {t('layers.colour')}
           <input
             type="color"
@@ -137,7 +147,7 @@
           />
         </label>
         {#if !studio.isBase}
-          <button class="btn-quiet hover:!text-err" onclick={remove}>{t('layers.delete')}</button>
+          <button class="btn-quiet hover:text-err" onclick={remove}><Icon name="delete" />{t('layers.delete')}</button>
         {/if}
       </div>
     {/if}
@@ -145,8 +155,39 @@
 </section>
 
 <style>
+  .tab {
+    position: relative;
+    display: flex;
+    min-height: 2.25rem;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.375rem;
+    padding-inline: 0.875rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tab:hover {
+    background: var(--fill);
+    color: var(--fg);
+  }
+  .on,
+  .on:hover {
+    background: var(--panel);
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .on::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.875rem 0.1875rem;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--layer, var(--ink));
+  }
   .colour:has(:focus-visible) {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--ink);
     outline-offset: 2px;
   }
 </style>

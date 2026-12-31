@@ -5,6 +5,7 @@
   import { t } from '../i18n/index.svelte';
   import { GROUPS, RECIPES, recipe, recognise, type RecipeId } from '../recipes';
   import { studio } from '../state.svelte';
+  import Icon from './Icon.svelte';
   import RecipeForm from './RecipeForm.svelte';
 
   let { open = $bindable() }: { open: RecipeId | null } = $props();
@@ -24,7 +25,7 @@
 
 {#if open}
   <div class="space-y-3">
-    <button class="text-sm text-accent underline" onclick={() => show(null)}><span aria-hidden="true">←</span> {t('recipe.all')}</button>
+    <button class="btn-quiet -ml-3" onclick={() => show(null)}><Icon name="back" />{t('recipe.all')}</button>
     <h3 bind:this={title} tabindex="-1" class="text-base font-semibold outline-none">{t(`recipe.${open}`)}</h3>
     {#key `${studio.activeLayer} ${studio.selectedKey} ${open} ${JSON.stringify(known?.values)}`}
       <RecipeForm recipe={recipe(open)} initial={known?.recipe.id === open ? known.values : undefined} />

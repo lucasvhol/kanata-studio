@@ -6,6 +6,7 @@
   import { t } from '../i18n/index.svelte';
   import { studio } from '../state.svelte';
   import { ui } from '../ui.svelte';
+  import Icon from './Icon.svelte';
   import Modal from './Modal.svelte';
 
   let extra = $state('');
@@ -66,7 +67,7 @@
 <Modal open={ui.codeOpen} title={t('code.title')} width="w-[52rem]" onclose={close}>
   {#snippet header()}
     <button class="btn" onclick={() => backend.openKanataGuide().catch(ui.fail.bind(ui))}
-      >{t('code.guide')} <span aria-hidden="true">↗</span></button
+      >{t('code.guide')}<Icon name="external" /></button
     >
   {/snippet}
   <div class="space-y-5 text-sm">
@@ -76,7 +77,7 @@
       <div class="flex flex-wrap gap-1.5">
         {#each EXAMPLES as e (e.id)}
           <button class="btn" onclick={() => (extra = [extra.trimEnd(), e.code].filter(Boolean).join('\n\n'))}
-            ><span aria-hidden="true">+</span> {t(`code.example.${e.id}`)}</button
+            ><Icon name="plus" />{t(`code.example.${e.id}`)}</button
           >
         {/each}
       </div>
@@ -88,7 +89,7 @@
       </label>
       <div role="alert">
         {#if problem}
-          <p class="mt-2 rounded-lg border-2 border-err p-3 break-words whitespace-pre-line select-text">{t('status.problem', { message: problem })}</p>
+          <p class="mt-2 rounded-md bg-err/12 p-3 break-words whitespace-pre-line select-text">{t('status.problem', { message: problem })}</p>
         {/if}
       </div>
     </div>

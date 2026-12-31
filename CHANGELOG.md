@@ -2,6 +2,23 @@
 
 What is new in each version of Kanata Studio. The release page and the update window in the app show these texts.
 
+## Next version
+
+Kanata Studio has a new look. It is calmer, shows at a glance which keys you changed, and lets you choose a key by pressing it.
+
+### New
+
+- **Choose a key by pressing it.** Select a key, click **Press a key**, then press the key or shortcut it should send. Esc works too. The app only listens after your click. **Choose from a list** is still there for everything else.
+- **Hide the sidebar.** **Hide sidebar** gives the keyboard more room. When you select a key, its settings come back, and **Done** hides them again.
+
+### Easier to read
+
+- **Changed keys stand out.** They look like the blue key of the app icon.
+- **Fewer boxes and lines.** The keyboard is the largest thing in the window, with the mouse and key combos below it.
+- **A tidier top bar.** Undo, redo and **Save & apply** are on the left, kanata is in the middle, and Explore, Settings and Help are on the right. The language is now in the bar at the bottom.
+- **Save & apply** is only blue while there is something to save.
+- **Small windows work better.** The settings of a key stay in view below the keyboard.
+
 ## 0.2.0
 
 Your keyboard can now work differently in some programs, for example with extra shortcuts in Word and completely normal in games. Kanata Studio can also update itself now, so this is the last version that you have to download by hand.

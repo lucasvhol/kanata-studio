@@ -14,7 +14,6 @@ export const en = {
   'common.next': 'Next',
   'common.undo': 'Undo',
   'common.redo': 'Redo',
-  'common.change': 'Change',
   'common.save': 'Save',
 
   // ---- header ----
@@ -43,6 +42,8 @@ export const en = {
   'runner.failed': 'Failed',
   'runner.start': 'Start kanata',
   'runner.stop': 'Stop kanata',
+  'runner.startShort': 'Start',
+  'runner.stopShort': 'Stop',
   'runner.reload': 'Reload the saved setup',
   'runner.reloaded': 'Kanata reloaded the saved setup.',
   'runner.onLayer': 'on layer {layer}',
@@ -184,6 +185,8 @@ export const en = {
 
   // ---- key settings panel ----
   'panel.label': 'Key settings',
+  'panel.hide': 'Hide sidebar',
+  'panel.show': 'Show sidebar',
   'panel.emptyTitle': 'Change a key',
   'panel.step1': 'Click a key or mouse button in the picture.',
   'panel.step2': 'Choose what it should do.',
@@ -214,7 +217,13 @@ export const en = {
 
   'panel.acts': 'Acts as',
   'panel.nothingChosen': 'Nothing chosen yet',
-  'panel.chooseKey': 'Choose a key',
+
+  'press.start': 'Press a key',
+  'press.now': 'Press the key or shortcut you want…',
+  'press.hint': 'Every key counts, Esc too. Without a key it stops after {seconds} seconds. Shortcuts that Windows keeps for itself, such as Win+L, are in the list.',
+  'press.list': 'Choose from a list',
+  'press.stopped': 'Stopped. Nothing changed.',
+
   'panel.withMods': 'Together with (optional)',
   'panel.shortcuts': 'Or pick a common shortcut',
 
@@ -229,7 +238,6 @@ export const en = {
 
   'panel.whenTapped': 'When tapped',
   'panel.whenHeld': 'When held',
-  'panel.chooseHeld': 'Choose…',
   'panel.holdNeeded': 'Now choose what holding it should do.',
   'panel.holdMods': 'Hold it as',
   'panel.holdLayers': 'Hold it for a layer',
@@ -649,9 +657,9 @@ export const en = {
   'tour.skip': 'Skip tour',
   'tour.finish': 'Finish',
   'tour.keyboard.title': 'Your keyboard',
-  'tour.keyboard.body': 'Click any key to change what it does. Changed keys are tinted. If the picture does not look like your keyboard, click Change keyboard.',
+  'tour.keyboard.body': 'Click any key to change what it does. Changed keys are blue. If the picture does not look like your keyboard, click Change keyboard.',
   'tour.panel.title': 'Choose what it does',
-  'tour.panel.body': 'Here you decide what the selected key does. While no key is selected, you find ready-made changes to start with.',
+  'tour.panel.body': 'Here you decide what the selected key does: press the key you want, or choose it from a list. While no key is selected, you find ready-made changes here. Hide sidebar gives the keyboard more room.',
   'tour.capture.title': 'Find a key by pressing it',
   'tour.capture.body': 'Not sure which key is which? Click this, then press the real key or mouse button.',
   'tour.layers.title': 'Layers',

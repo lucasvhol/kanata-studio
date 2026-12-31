@@ -3,13 +3,14 @@
   import { untrack } from 'svelte';
   import { t } from '../i18n/index.svelte';
   import { keyLabel } from '../keys';
-  import { picker } from '../picker.svelte';
   import { studio } from '../state.svelte';
   import type { Action, Combo } from '../types';
   import { ui } from '../ui.svelte';
-  import ActionField from './ActionField.svelte';
+  import Icon from './Icon.svelte';
   import Modal from './Modal.svelte';
   import MsSlider from './MsSlider.svelte';
+  import PressButtons from './PressButtons.svelte';
+  import PressField from './PressField.svelte';
 
   let keys = $state<string[]>([]);
   let action = $state<Action | undefined>();
@@ -44,41 +45,39 @@
     ui.notify(t('combos.deleted', { keys: names }), { label: t('common.undo'), run: () => studio.undo() });
   }
 
-  const addKey = () =>
-    picker.showKey(t('combos.pickKey'), (k) => {
-      if (!keys.includes(k)) keys = [...keys, k];
-    });
+  function addKey(a: Action) {
+    if (a.kind === 'key' && !keys.includes(a.name)) keys = [...keys, a.name];
+  }
 </script>
 
 <Modal open={ui.comboOpen !== null} title={index < 0 ? t('combos.new') : t('combos.changeTitle')} width="w-[36rem]" onclose={close}>
   <div class="space-y-5 text-sm">
     <fieldset>
       <legend class="mb-1.5 font-medium">{t('combos.keys')}</legend>
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="mb-3 flex min-h-9 flex-wrap items-center gap-2 empty:hidden">
         {#each keys as k, i (k)}
           {#if i}<span class="font-semibold text-muted" aria-hidden="true">+</span>{/if}
-          <span class="flex items-center rounded-lg border-2 border-border-strong pl-3 text-base font-semibold">
-            {keyLabel(k)}
-            <button
-              class="grid size-9 place-items-center rounded-lg text-muted hover:text-fg"
-              aria-label={t('field.clear', { name: keyLabel(k) })}
-              onclick={() => (keys = keys.filter((x) => x !== k))}><span aria-hidden="true">✕</span></button
+          <span class="flex items-center">
+            <span class="cap text-base">{keyLabel(k)}</span>
+            <button class="btn-icon" aria-label={t('field.clear', { name: keyLabel(k) })} onclick={() => (keys = keys.filter((x) => x !== k))}
+              ><Icon name="close" /></button
             >
           </span>
         {/each}
-        <button class={keys.length < 2 ? 'btn-primary' : 'btn'} onclick={addKey}><span aria-hidden="true">+</span> {t('combos.addKey')}</button>
       </div>
-      <p class="mt-2 text-xs text-muted">{t('combos.hint')}</p>
+      {#if keys.length}<p class="mb-1.5">{t('combos.addKey')}</p>{/if}
+      <PressButtons title={t('combos.pickKey')} single strong={keys.length < 2} onpick={addKey} />
+      <p class="mt-2.5 text-xs text-muted">{t('combos.hint')}</p>
     </fieldset>
 
-    <ActionField label={t('combos.result')} title={t('combos.pickResult')} value={action} {layers} onchange={(a) => (action = a)} />
+    <PressField label={t('combos.result')} title={t('combos.pickResult')} value={action} {layers} needed={keys.length > 1 && !action} onchange={(a) => (action = a)} />
 
     {#if ui.advanced}
       <MsSlider label={t('combos.time')} value={timeoutMs} min={20} max={300} step={5} onchange={(ms) => (timeoutMs = ms)} />
     {/if}
   </div>
   {#snippet footer()}
-    {#if index >= 0}<button class="btn-quiet hover:!text-err" onclick={remove}>{t('combos.delete')}</button>{/if}
+    {#if index >= 0}<button class="btn-quiet hover:text-err" onclick={remove}>{t('combos.delete')}</button>{/if}
     <button class="btn ml-auto" onclick={close}>{t('common.cancel')}</button>
     <button class="btn-primary" disabled={keys.length < 2 || !action} onclick={save}>{t('combos.save')}</button>
   {/snippet}

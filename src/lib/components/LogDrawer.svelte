@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
   import { runner } from '../runner.svelte';
+  import Icon from './Icon.svelte';
 
   let box = $state<HTMLDivElement>();
   let stick = $state(true);
@@ -10,7 +11,7 @@
 
   const tone = (text: string, stream: string) =>
     stream === 'studio'
-      ? 'text-accent'
+      ? 'text-link'
       : /\b(ERROR|error|panicked)\b/.test(text)
         ? 'text-err'
         : /\bWARN/.test(text)
@@ -31,7 +32,7 @@
     <h2 id="log-title" class="font-semibold">{t('log.title')}</h2>
     <span class="text-muted">{t('log.count', { count: runner.logs.length })}</span>
     <button class="btn-quiet ml-auto" onclick={() => (runner.logs = [])}>{t('log.clear')}</button>
-    <button class="btn-quiet" aria-label={t('log.close')} onclick={() => (runner.showLogs = false)}><span aria-hidden="true">✕</span></button>
+    <button class="btn-icon" aria-label={t('log.close')} title={t('log.close')} onclick={() => (runner.showLogs = false)}><Icon name="close" /></button>
   </header>
   {#if failure}
     <pre class="border-b border-border bg-err/10 px-3 py-2 font-mono text-xs whitespace-pre-wrap text-err select-text">{failure}</pre>

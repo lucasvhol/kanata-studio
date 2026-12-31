@@ -12,7 +12,6 @@ export const ptBR: Messages = {
   'common.next': 'Avançar',
   'common.undo': 'Desfazer',
   'common.redo': 'Refazer',
-  'common.change': 'Mudar',
   'common.save': 'Salvar',
 
   // ---- header ----
@@ -41,6 +40,8 @@ export const ptBR: Messages = {
   'runner.failed': 'Falhou',
   'runner.start': 'Iniciar kanata',
   'runner.stop': 'Parar kanata',
+  'runner.startShort': 'Iniciar',
+  'runner.stopShort': 'Parar',
   'runner.reload': 'Recarregar a configuração salva',
   'runner.reloaded': 'O kanata recarregou a configuração salva.',
   'runner.onLayer': 'na camada {layer}',
@@ -182,6 +183,8 @@ export const ptBR: Messages = {
 
   // ---- key settings panel ----
   'panel.label': 'Ajustes da tecla',
+  'panel.hide': 'Ocultar barra lateral',
+  'panel.show': 'Mostrar barra lateral',
   'panel.emptyTitle': 'Mude uma tecla',
   'panel.step1': 'Clique em uma tecla ou em um botão do mouse na imagem.',
   'panel.step2': 'Escolha o que deve acontecer.',
@@ -212,7 +215,13 @@ export const ptBR: Messages = {
 
   'panel.acts': 'Funciona como',
   'panel.nothingChosen': 'Nada escolhido ainda',
-  'panel.chooseKey': 'Escolher tecla',
+
+  'press.start': 'Apertar uma tecla',
+  'press.now': 'Aperte a tecla ou o atalho que você quer…',
+  'press.hint': 'Todas as teclas valem, até Esc. Sem nenhuma tecla, para depois de {seconds} segundos. Os atalhos que o Windows reserva para si, como Win+L, estão na lista.',
+  'press.list': 'Escolher de uma lista',
+  'press.stopped': 'Parou. Nada mudou.',
+
   'panel.withMods': 'Junto com (opcional)',
   'panel.shortcuts': 'Ou escolha um atalho comum',
 
@@ -227,7 +236,6 @@ export const ptBR: Messages = {
 
   'panel.whenTapped': 'Ao tocar',
   'panel.whenHeld': 'Ao segurar',
-  'panel.chooseHeld': 'Escolher…',
   'panel.holdNeeded': 'Agora escolha o que acontece ao segurar.',
   'panel.holdMods': 'Ao segurar, funciona como',
   'panel.holdLayers': 'Ao segurar, abre uma camada',
@@ -647,9 +655,9 @@ export const ptBR: Messages = {
   'tour.skip': 'Pular tour',
   'tour.finish': 'Concluir',
   'tour.keyboard.title': 'Seu teclado',
-  'tour.keyboard.body': 'Clique em qualquer tecla para mudar o que ela faz. As teclas alteradas ficam coloridas. Se a imagem não parece com o seu teclado, clique em Trocar teclado.',
+  'tour.keyboard.body': 'Clique em qualquer tecla para mudar o que ela faz. As teclas alteradas ficam azuis. Se a imagem não parece com o seu teclado, clique em Trocar teclado.',
   'tour.panel.title': 'Escolha o que ela faz',
-  'tour.panel.body': 'Aqui você decide o que a tecla selecionada faz. Quando nenhuma tecla está selecionada, você encontra mudanças prontas para começar.',
+  'tour.panel.body': 'Aqui você decide o que a tecla selecionada faz: aperte a tecla que você quer ou escolha de uma lista. Quando nenhuma tecla está selecionada, você encontra aqui mudanças prontas. Ocultar barra lateral deixa mais espaço para o teclado.',
   'tour.capture.title': 'Achar uma tecla apertando',
   'tour.capture.body': 'Não sabe qual tecla é qual? Clique aqui e depois aperte a tecla no seu teclado ou o botão no seu mouse.',
   'tour.layers.title': 'Camadas',

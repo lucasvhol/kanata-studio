@@ -11,6 +11,7 @@
   import { studio } from '../state.svelte';
   import type { AppProfile, AppProgram, Intent, OpenProgram } from '../types';
   import { ui } from '../ui.svelte';
+  import Icon from './Icon.svelte';
   import Modal from './Modal.svelte';
   import ProgramIcon from './ProgramIcon.svelte';
 
@@ -134,31 +135,20 @@
 </script>
 
 {#snippet step(number: number, title: string)}
-  <span class="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-sm font-semibold text-accent-fg" aria-hidden="true">{number}</span>
+  <span class="grid size-7 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold text-ink-fg" aria-hidden="true">{number}</span>
   <span class="text-base font-semibold">{title}</span>
 {/snippet}
 
 {#snippet option(value: 'layer' | 'off', title: string, body: string)}
-  <label
-    class="card flex cursor-pointer items-start gap-3 rounded-xl border-2 p-3 {what === value
-      ? 'border-accent bg-[var(--key-changed)]'
-      : 'border-border-strong hover:border-accent'}"
-  >
-    <svg viewBox="0 0 24 24" class="size-8 shrink-0 text-accent" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-      {#if value === 'layer'}
-        <rect x="2" y="6" width="20" height="12" rx="2.5" />
-        <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6.5 14h11" />
-      {:else}
-        <path d="M12 3v9M7 6.3a8 8 0 1 0 10 0" />
-      {/if}
-    </svg>
+  <label class="choice items-start">
+    <Icon name={value === 'layer' ? 'keyboard' : 'power'} class="size-7 text-muted" />
     <span class="min-w-0 flex-1"
       ><span class="block font-semibold">{title}</span><span class="mt-0.5 block text-xs text-muted">{body}</span></span
     >
     <input
       type="radio"
       name="app-keys"
-      class="mt-0.5 size-4 shrink-0 accent-[var(--accent)]"
+      class="mt-0.5 size-4 shrink-0"
       checked={what === value}
       onchange={() => (choice = value)}
     />
@@ -171,11 +161,7 @@
   {@const about = other ? t('apps.usedIn', { name: other.name }) : p.title !== p.name ? p.title : ''}
   <label
     title={[p.title, p.exe].filter(Boolean).join(' · ')}
-    class="card flex min-h-16 items-center gap-3 rounded-xl border-2 px-3 py-2 {other
-      ? 'border-border bg-panel text-muted'
-      : on
-        ? 'cursor-pointer border-accent bg-[var(--key-changed)]'
-        : 'cursor-pointer border-border-strong bg-panel hover:border-accent'}"
+    class="choice min-h-15 items-center !py-2 {other ? '!cursor-default text-muted' : ''}"
   >
     <ProgramIcon exe={p.exe} name={p.name} />
     <span class="min-w-0 flex-1">
@@ -184,7 +170,7 @@
     </span>
     <input
       type="checkbox"
-      class="size-4 shrink-0 accent-[var(--accent)]"
+      class="size-4 shrink-0"
       checked={on}
       disabled={!!other}
       onchange={(e) => toggle(p, e.currentTarget.checked)}
@@ -204,11 +190,11 @@
           aria-label={t('apps.search')}
           bind:value={search}
         />
-        <button class="btn" disabled={found === null} onclick={look}><span aria-hidden="true">⟳</span> {t('apps.lookAgain')}</button>
-        <button class="btn" onclick={pick}><span aria-hidden="true">+</span> {t('apps.pickFile')}</button>
+        <button class="btn" disabled={found === null} onclick={look}><Icon name="reload" />{t('apps.lookAgain')}</button>
+        <button class="btn" onclick={pick}><Icon name="plus" />{t('apps.pickFile')}</button>
       </div>
       <!-- Scrolls on its own, so the next steps stay in view. -->
-      <div class="max-h-56 space-y-3 overflow-y-auto rounded-xl bg-panel-2 p-3 [scrollbar-width:thin]" aria-busy={found === null}>
+      <div class="-mx-1 max-h-56 space-y-3 overflow-y-auto p-1 [scrollbar-width:thin]" aria-busy={found === null}>
         {#each groups as g (g.title)}
           <section aria-label={g.title}>
             {#if groups.length > 1}<h3 class="mb-2 text-xs font-semibold text-muted">{g.title}</h3>{/if}
@@ -235,17 +221,17 @@
       </div>
       <div aria-live="polite">
         {#if what === 'layer' && game}
-          <p class="mt-3 flex gap-2.5 border-l-4 border-accent py-1 pl-3">
-            <span class="font-bold text-accent" aria-hidden="true">!</span>
+          <p class="mt-3 flex gap-2.5">
+            <Icon name="alert" class="mt-px size-5" />
             <span><b class="font-semibold">{t('apps.gameTitle')}</b> {t('apps.gameBody')}</span>
           </p>
         {:else if what === 'off' && runner.settings && runner.settings.mode !== 'child-process'}
-          <p class="mt-3 border-l-4 border-accent py-1 pl-3">{t('apps.offNeedsApp', { setting: t('settings.how') })}</p>
+          <p class="mt-3 flex gap-2.5"><Icon name="info" class="mt-px size-5" />{t('apps.offNeedsApp', { setting: t('settings.how') })}</p>
         {/if}
       </div>
       {#if what === 'layer' && studio.project?.combos.length}
         <label class="mt-3 flex cursor-pointer items-center gap-2.5">
-          <input type="checkbox" class="size-4 accent-[var(--accent)]" bind:checked={combos} />
+          <input type="checkbox" class="size-4" bind:checked={combos} />
           {t('apps.combos')}
         </label>
       {/if}
@@ -266,15 +252,8 @@
     </label>
   </div>
   {#snippet footer()}
-    {#if index >= 0}<button class="btn-quiet hover:!text-err" onclick={remove}>{t('apps.delete')}</button>{/if}
+    {#if index >= 0}<button class="btn-quiet hover:text-err" onclick={remove}>{t('apps.delete')}</button>{/if}
     <button class="btn ml-auto" onclick={close}>{t('common.cancel')}</button>
     <button class="btn-primary" disabled={!chosen.length} onclick={save}>{t('common.save')}</button>
   {/snippet}
 </Modal>
-
-<style>
-  .card:has(:focus-visible) {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-</style>

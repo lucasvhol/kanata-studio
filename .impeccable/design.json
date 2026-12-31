@@ -1,0 +1,528 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-31T03:52:27Z",
+  "title": "Design System: Kanata Studio",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "oklch(95.6% 0.011 264)",
+        "tonalRamp": [
+          "oklch(15% 0.005 264)",
+          "oklch(27% 0.008 264)",
+          "oklch(39% 0.01 264)",
+          "oklch(50% 0.011 264)",
+          "oklch(62% 0.011 264)",
+          "oklch(74% 0.009 264)",
+          "oklch(85% 0.005 264)",
+          "oklch(95% 0.002 264)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Pane",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(39% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(74% 0 0)",
+          "oklch(85% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "panel-2": {
+        "role": "neutral",
+        "displayName": "Inset",
+        "canonical": "oklch(95.2% 0.011 264)",
+        "tonalRamp": [
+          "oklch(15% 0.005 264)",
+          "oklch(27% 0.008 264)",
+          "oklch(39% 0.01 264)",
+          "oklch(50% 0.011 264)",
+          "oklch(62% 0.011 264)",
+          "oklch(74% 0.009 264)",
+          "oklch(85% 0.005 264)",
+          "oklch(95% 0.002 264)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "canonical": "oklch(25.5% 0.027 272)",
+        "tonalRamp": [
+          "oklch(15% 0.012 272)",
+          "oklch(27% 0.019 272)",
+          "oklch(39% 0.024 272)",
+          "oklch(50% 0.027 272)",
+          "oklch(62% 0.027 272)",
+          "oklch(74% 0.023 272)",
+          "oklch(85% 0.013 272)",
+          "oklch(95% 0.005 272)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted text",
+        "canonical": "oklch(45% 0.026 268)",
+        "tonalRamp": [
+          "oklch(15% 0.012 268)",
+          "oklch(27% 0.018 268)",
+          "oklch(39% 0.023 268)",
+          "oklch(50% 0.026 268)",
+          "oklch(62% 0.026 268)",
+          "oklch(74% 0.022 268)",
+          "oklch(85% 0.013 268)",
+          "oklch(95% 0.005 268)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Thin line",
+        "canonical": "oklch(88% 0.014 264)",
+        "tonalRamp": [
+          "oklch(15% 0.006 264)",
+          "oklch(27% 0.01 264)",
+          "oklch(39% 0.013 264)",
+          "oklch(50% 0.014 264)",
+          "oklch(62% 0.014 264)",
+          "oklch(74% 0.012 264)",
+          "oklch(85% 0.007 264)",
+          "oklch(95% 0.003 264)"
+        ]
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Input outline",
+        "canonical": "oklch(57% 0.024 266)",
+        "tonalRamp": [
+          "oklch(15% 0.011 266)",
+          "oklch(27% 0.017 266)",
+          "oklch(39% 0.022 266)",
+          "oklch(50% 0.024 266)",
+          "oklch(62% 0.024 266)",
+          "oklch(74% 0.02 266)",
+          "oklch(85% 0.012 266)",
+          "oklch(95% 0.005 266)"
+        ]
+      },
+      "ink": {
+        "role": "secondary",
+        "displayName": "Ink",
+        "canonical": "oklch(25.5% 0.027 272)",
+        "tonalRamp": [
+          "oklch(15% 0.012 272)",
+          "oklch(27% 0.019 272)",
+          "oklch(39% 0.024 272)",
+          "oklch(50% 0.027 272)",
+          "oklch(62% 0.027 272)",
+          "oklch(74% 0.023 272)",
+          "oklch(85% 0.013 272)",
+          "oklch(95% 0.005 272)"
+        ]
+      },
+      "ink-text": {
+        "role": "neutral",
+        "displayName": "Text on ink",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(39% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(74% 0 0)",
+          "oklch(85% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "accent": {
+        "role": "tertiary",
+        "displayName": "Action Blue",
+        "canonical": "oklch(50% 0.2 262)",
+        "tonalRamp": [
+          "oklch(15% 0.09 262)",
+          "oklch(27% 0.14 262)",
+          "oklch(39% 0.18 262)",
+          "oklch(50% 0.2 262)",
+          "oklch(62% 0.2 262)",
+          "oklch(74% 0.17 262)",
+          "oklch(85% 0.1 262)",
+          "oklch(95% 0.04 262)"
+        ]
+      },
+      "accent-text": {
+        "role": "neutral",
+        "displayName": "Text on Action Blue",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(39% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(74% 0 0)",
+          "oklch(85% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "link": {
+        "role": "tertiary",
+        "displayName": "Link",
+        "canonical": "oklch(48% 0.19 262)",
+        "tonalRamp": [
+          "oklch(15% 0.086 262)",
+          "oklch(27% 0.133 262)",
+          "oklch(39% 0.171 262)",
+          "oklch(50% 0.19 262)",
+          "oklch(62% 0.19 262)",
+          "oklch(74% 0.162 262)",
+          "oklch(85% 0.095 262)",
+          "oklch(95% 0.038 262)"
+        ]
+      },
+      "ok": {
+        "role": "state",
+        "displayName": "Green, all well",
+        "canonical": "oklch(48% 0.13 150)",
+        "tonalRamp": [
+          "oklch(15% 0.059 150)",
+          "oklch(27% 0.091 150)",
+          "oklch(39% 0.117 150)",
+          "oklch(50% 0.13 150)",
+          "oklch(62% 0.13 150)",
+          "oklch(74% 0.111 150)",
+          "oklch(85% 0.065 150)",
+          "oklch(95% 0.026 150)"
+        ]
+      },
+      "error": {
+        "role": "state",
+        "displayName": "Red, a problem",
+        "canonical": "oklch(51% 0.2 25)",
+        "tonalRamp": [
+          "oklch(15% 0.09 25)",
+          "oklch(27% 0.14 25)",
+          "oklch(39% 0.18 25)",
+          "oklch(50% 0.2 25)",
+          "oklch(62% 0.2 25)",
+          "oklch(74% 0.17 25)",
+          "oklch(85% 0.1 25)",
+          "oklch(95% 0.04 25)"
+        ]
+      },
+      "case": {
+        "role": "neutral",
+        "displayName": "Case",
+        "canonical": "oklch(89.5% 0.021 264)",
+        "tonalRamp": [
+          "oklch(15% 0.009 264)",
+          "oklch(27% 0.015 264)",
+          "oklch(39% 0.019 264)",
+          "oklch(50% 0.021 264)",
+          "oklch(62% 0.021 264)",
+          "oklch(74% 0.018 264)",
+          "oklch(85% 0.011 264)",
+          "oklch(95% 0.004 264)"
+        ]
+      },
+      "key-face": {
+        "role": "neutral",
+        "displayName": "Key face",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(27% 0 0)",
+          "oklch(39% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(74% 0 0)",
+          "oklch(85% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "key-body": {
+        "role": "neutral",
+        "displayName": "Key body",
+        "canonical": "oklch(80% 0.028 264)",
+        "tonalRamp": [
+          "oklch(15% 0.013 264)",
+          "oklch(27% 0.02 264)",
+          "oklch(39% 0.025 264)",
+          "oklch(50% 0.028 264)",
+          "oklch(62% 0.028 264)",
+          "oklch(74% 0.024 264)",
+          "oklch(85% 0.014 264)",
+          "oklch(95% 0.006 264)"
+        ]
+      },
+      "key-label": {
+        "role": "neutral",
+        "displayName": "Key name",
+        "canonical": "oklch(25.5% 0.027 272)",
+        "tonalRamp": [
+          "oklch(15% 0.012 272)",
+          "oklch(27% 0.019 272)",
+          "oklch(39% 0.024 272)",
+          "oklch(50% 0.027 272)",
+          "oklch(62% 0.027 272)",
+          "oklch(74% 0.023 272)",
+          "oklch(85% 0.013 272)",
+          "oklch(95% 0.005 272)"
+        ]
+      },
+      "key-changed": {
+        "role": "primary",
+        "displayName": "Icon Blue",
+        "canonical": "oklch(74.5% 0.131 261)",
+        "tonalRamp": [
+          "oklch(15% 0.059 261)",
+          "oklch(27% 0.092 261)",
+          "oklch(39% 0.118 261)",
+          "oklch(50% 0.131 261)",
+          "oklch(62% 0.131 261)",
+          "oklch(74% 0.111 261)",
+          "oklch(85% 0.066 261)",
+          "oklch(95% 0.026 261)"
+        ]
+      },
+      "key-changed-body": {
+        "role": "primary",
+        "displayName": "Icon Blue, body",
+        "canonical": "oklch(62% 0.19 262)",
+        "tonalRamp": [
+          "oklch(15% 0.086 262)",
+          "oklch(27% 0.133 262)",
+          "oklch(39% 0.171 262)",
+          "oklch(50% 0.19 262)",
+          "oklch(62% 0.19 262)",
+          "oklch(74% 0.162 262)",
+          "oklch(85% 0.095 262)",
+          "oklch(95% 0.038 262)"
+        ]
+      },
+      "key-pressed": {
+        "role": "primary",
+        "displayName": "Pressed Blue",
+        "canonical": "oklch(65.7% 0.182 262)",
+        "tonalRamp": [
+          "oklch(15% 0.082 262)",
+          "oklch(27% 0.127 262)",
+          "oklch(39% 0.164 262)",
+          "oklch(50% 0.182 262)",
+          "oklch(62% 0.182 262)",
+          "oklch(74% 0.155 262)",
+          "oklch(85% 0.091 262)",
+          "oklch(95% 0.036 262)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The name of the selected key."
+      },
+      "dialog-title": {
+        "displayName": "Dialog title",
+        "purpose": "Dialogs, the overview pane and the levels in Explore."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Sections of the window or of a dialog."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texts and controls."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Examples, hints and the status bar."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Kanata code, file paths and the log."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lift",
+        "value": "0 0.75rem 2.5rem -0.75rem rgb(12 16 34 / 0.45), 0 0.125rem 0.375rem rgb(12 16 34 / 0.12)",
+        "purpose": "Dialogs, messages and the tour."
+      },
+      {
+        "name": "dock",
+        "value": "0 -0.75rem 2rem -1rem rgb(12 16 34 / 0.45)",
+        "purpose": "Key settings docked at the bottom of a narrow window."
+      }
+    ],
+    "motion": [
+      {
+        "name": "pane",
+        "value": "180ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "The settings pane slides in."
+      },
+      {
+        "name": "message",
+        "value": "160ms ease-out",
+        "purpose": "A message rises."
+      },
+      {
+        "name": "key-press",
+        "value": "70ms ease",
+        "purpose": "A key goes down."
+      },
+      {
+        "name": "hover",
+        "value": "120ms ease",
+        "purpose": "Fill of a button."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "icons-only",
+        "value": "48rem"
+      },
+      {
+        "name": "dock-two-columns",
+        "value": "52rem"
+      },
+      {
+        "name": "top-bar-columns",
+        "value": "56rem"
+      },
+      {
+        "name": "pane-at-side",
+        "value": "66rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "The normal button. Flat fill, darker when pointed at.",
+      "html": "<button class=\"ds-btn\">New combo</button>",
+      "css": ".ds-btn{display:inline-flex;min-height:2.25rem;align-items:center;justify-content:center;gap:.375rem;border:0;border-radius:.375rem;padding:.375rem .75rem;font:500 .875rem var(--font-sans);color:var(--fg);cursor:pointer;transition:background-color 120ms ease;background:var(--fill)} .ds-btn:hover{background:var(--fill-hover)} .ds-btn:active{background:var(--fill-hover)} .ds-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px} .ds-btn:disabled{opacity:.5;cursor:default}"
+    },
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The next step in its area. At most one per area.",
+      "html": "<button class=\"ds-btn-primary\">Save &amp; apply</button>",
+      "css": ".ds-btn-primary{display:inline-flex;min-height:2.25rem;align-items:center;justify-content:center;gap:.375rem;border:0;border-radius:.375rem;padding:.375rem .75rem;font:500 .875rem var(--font-sans);color:var(--fg);cursor:pointer;transition:background-color 120ms ease;background:var(--accent);color:var(--accent-fg);font-weight:600} .ds-btn-primary:hover{background:color-mix(in oklab,var(--accent) 88%,black)} .ds-btn-primary:active{background:color-mix(in oklab,var(--accent) 88%,black)} .ds-btn-primary:focus-visible{outline:2px solid var(--ink);outline-offset:2px} .ds-btn-primary:disabled{opacity:.5;cursor:default}"
+    },
+    {
+      "name": "Selected button",
+      "kind": "button",
+      "refersTo": "button-on",
+      "description": "A choice that is switched on.",
+      "html": "<button class=\"ds-btn-on\" aria-pressed=\"true\">Tap or hold</button>",
+      "css": ".ds-btn-on{display:inline-flex;min-height:2.25rem;align-items:center;justify-content:center;gap:.375rem;border:0;border-radius:.375rem;padding:.375rem .75rem;font:500 .875rem var(--font-sans);color:var(--fg);cursor:pointer;transition:background-color 120ms ease;background:var(--ink);color:var(--ink-fg)} .ds-btn-on:hover{background:var(--ink)} .ds-btn-on:active{background:var(--ink)} .ds-btn-on:focus-visible{outline:2px solid var(--ink);outline-offset:2px} .ds-btn-on:disabled{opacity:.5;cursor:default}"
+    },
+    {
+      "name": "Icon button",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "A quiet way to another window. Named in aria-label and title.",
+      "html": "<button class=\"ds-btn-icon\" aria-label=\"Settings\" title=\"Settings\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6.7 3.4 6.9 1.7h2.2l.2 1.7 1 .5 1.4-1.1 1.5 1.5-1.1 1.4.5 1 1.7.2v2.2l-1.7.2-.5 1 1.1 1.4-1.5 1.5-1.4-1.1-1 .5-.2 1.7H6.9l-.2-1.7-1-.5-1.4 1.1-1.5-1.5 1.1-1.4-.5-1-1.7-.2V6.9l1.7-.2.5-1-1.1-1.4 1.5-1.5 1.4 1.1zM10 8a2 2 0 1 1-4 0a2 2 0 1 1 4 0\"/></svg></button>",
+      "css": ".ds-btn-icon{display:inline-flex;min-height:2.25rem;align-items:center;justify-content:center;gap:.375rem;border:0;border-radius:.375rem;padding:.375rem .75rem;font:500 .875rem var(--font-sans);color:var(--fg);cursor:pointer;transition:background-color 120ms ease;width:2.25rem;padding:0;background:none;color:var(--muted)} .ds-btn-icon:hover{background:var(--fill);color:var(--fg)} .ds-btn-icon:active{background:var(--fill);color:var(--fg)} .ds-btn-icon:focus-visible{outline:2px solid var(--ink);outline-offset:2px} .ds-btn-icon:disabled{opacity:.5;cursor:default}"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "One line of text.",
+      "html": "<input class=\"ds-field\" aria-label=\"Layer name\" placeholder=\"Layer name\">",
+      "css": ".ds-field{box-sizing:border-box;min-height:2.25rem;border:1px solid var(--border-strong);border-radius:.375rem;padding:.375rem .75rem;background:var(--panel);color:var(--fg);font:400 .875rem var(--font-sans)} .ds-field::placeholder{color:var(--muted)} .ds-field:focus-visible{outline:2px solid var(--ink);outline-offset:2px}"
+    },
+    {
+      "name": "Layer tabs",
+      "kind": "nav",
+      "description": "The current layer has the pane colour and a line in the colour of the layer.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab ds-tab-on\" role=\"tab\" aria-selected=\"true\">base</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\"><span class=\"ds-dot\"></span>arrows</button></div>",
+      "css": ".ds-tabs{display:flex;gap:.25rem} .ds-tab{position:relative;display:flex;min-height:2.25rem;align-items:center;gap:.5rem;border:0;border-radius:.375rem;padding:0 .875rem;background:none;color:var(--muted);font:500 .875rem var(--font-sans);cursor:pointer} .ds-tab:hover,.ds-tab:active{background:var(--fill);color:var(--fg)} .ds-tab:focus-visible{outline:2px solid var(--ink);outline-offset:2px} .ds-tab-on,.ds-tab-on:hover{background:var(--panel);color:var(--fg);font-weight:600} .ds-tab-on::after{content:\"\";position:absolute;inset:auto .875rem .1875rem;height:3px;border-radius:2px;background:var(--ink)} .ds-dot{width:.625rem;height:.625rem;border-radius:50%;background:#0072B2}"
+    },
+    {
+      "name": "Key",
+      "kind": "custom",
+      "refersTo": "cap",
+      "description": "A key outside the big picture.",
+      "html": "<span class=\"ds-cap\">Caps Lock</span>",
+      "css": ".ds-cap{display:inline-flex;min-width:2.25rem;min-height:2.25rem;box-sizing:border-box;align-items:center;justify-content:center;border:2px solid var(--key-side);border-bottom-width:5px;border-radius:.5rem;padding:0 .625rem;background:var(--key-top);color:var(--key-label);font:600 .875rem var(--font-sans)}"
+    },
+    {
+      "name": "Changed key",
+      "kind": "custom",
+      "refersTo": "cap-changed",
+      "description": "Something the user changed, drawn like the app icon.",
+      "html": "<span class=\"ds-cap-changed\">Esc</span>",
+      "css": ".ds-cap-changed{display:inline-flex;min-width:2.25rem;min-height:2.25rem;box-sizing:border-box;align-items:center;justify-content:center;border:2px solid var(--key-side);border-bottom-width:5px;border-radius:.5rem;padding:0 .625rem;background:var(--key-top);color:var(--key-label);font:600 .875rem var(--font-sans);border-color:var(--key-changed-side);background:var(--key-changed);color:var(--key-changed-label)}"
+    },
+    {
+      "name": "Slot",
+      "kind": "custom",
+      "refersTo": "slot",
+      "description": "What a key should do: the value as a key, chosen by pressing one or from a list.",
+      "html": "<div class=\"ds-slot\"><div class=\"ds-slot-row\"><span>When tapped</span><span class=\"ds-slot-cap\">Esc</span></div><div class=\"ds-slot-actions\"><button class=\"ds-slot-btn\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 2.5h8A1.5 1.5 0 0 1 13.5 4v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 12V4A1.5 1.5 0 0 1 4 2.5zM2.6 10.7h10.8\"/></svg>Press a key</button><button class=\"ds-slot-btn\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 4h7.5M6 8h7.5M6 12h7.5M3 4v.1M3 8v.1M3 12v.1\"/></svg>Choose from a list</button></div></div>",
+      "css": ".ds-slot{display:grid;gap:.75rem;border-radius:.5rem;padding:.75rem;background:var(--panel-2);color:var(--fg);font:500 .875rem var(--font-sans)} .ds-slot-row{display:flex;align-items:center;justify-content:space-between;gap:1rem} .ds-slot-actions{display:flex;flex-wrap:wrap;gap:.375rem} .ds-slot-cap{display:inline-flex;min-width:2.25rem;min-height:2.25rem;box-sizing:border-box;align-items:center;justify-content:center;border:2px solid var(--key-side);border-bottom-width:5px;border-radius:.5rem;padding:0 .625rem;background:var(--key-top);color:var(--key-label);font:600 .875rem var(--font-sans);border-color:var(--key-changed-side);background:var(--key-changed);color:var(--key-changed-label)} .ds-slot-btn{display:inline-flex;min-height:2.25rem;align-items:center;justify-content:center;gap:.375rem;border:0;border-radius:.375rem;padding:.375rem .75rem;font:500 .875rem var(--font-sans);color:var(--fg);cursor:pointer;transition:background-color 120ms ease;background:var(--fill)} .ds-slot-btn:hover{background:var(--fill-hover)} .ds-slot-btn:active{background:var(--fill-hover)} .ds-slot-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px} .ds-slot-btn:disabled{opacity:.5;cursor:default}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Blue Key",
+    "overview": "The app icon shows one blue key. In the app, every key the user changed looks like it, so the picture of the keyboard answers \"what did I change?\" at a glance. Everything else steps back: the window is a quiet, blue-tinted ground with the keyboard as the one large object on it.\n\nThe craft bar is Windows 11 Settings and PowerToys. Controls are flat fills in familiar places, a setting has its name on the left and its value on the right, and the settings of a key open in a pane at the side. The app does not look for attention. The only things with depth are keys, because keys have depth.\n\nWhat was turned down on purpose: a pale tint for changed keys, an outline around every group, and one blue for four different meanings.",
+    "keyCharacteristics": [
+      "One large object, the keyboard. Mouse and key combos sit below it without boxes.",
+      "Three colours with a fixed meaning: changed, selected, action.",
+      "Keys are drawn with a face and a body, everywhere they appear.",
+      "Groups come from space and fill, not from outlines.",
+      "Light and dark themes with the same roles, plus Windows contrast themes."
+    ],
+    "rules": [
+      {
+        "name": "The Three Jobs Rule",
+        "body": "Icon blue means changed, ink means selected, action blue means \"this does something\". No other element may use them. If a new element needs one of the three colours to look good, it needs a different idea.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Solid Button Rule",
+        "body": "Each area (top bar, notice, pane, dialog) has at most one solid blue button, and only while that step is what comes next. **Save & apply** is solid only while something is unsaved, **Press a key** only while its slot is empty.",
+        "section": "colors"
+      },
+      {
+        "name": "The Text Size Rule",
+        "body": "All sizes are in rem, because the user can enlarge text to 150 %. A pixel size for text or for a control that holds text is a bug.",
+        "section": "typography"
+      },
+      {
+        "name": "The Keys Have Depth Rule",
+        "body": "The thicker lower edge belongs to keys. A button, a card or a tab never gets one, or it looks like something you can remap.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do draw every changed thing in Icon Blue (`key-changed`), and nothing else.",
+      "Do use the classes in `src/app.css` (`.btn`, `.btn-on`, `.btn-primary`, `.btn-quiet`, `.btn-icon`, `.field`, `.choice`, `.cap`) before writing new styles.",
+      "Do use tokens in components, never raw colours, and add a new pair of colours to `src/lib/contrast.test.ts`.",
+      "Do check a new view in both themes, at 150 % text, in a 960 × 600 window and in all four languages.",
+      "Do give colour a companion: a word, an icon or a shape."
+    ],
+    "donts": [
+      "Don't put an outline around a group. Use space, or Fill.",
+      "Don't give anything but keys a thick lower edge.",
+      "Don't use a second solid blue button in the same area.",
+      "Don't use characters such as ▸ or ✓ as icons. Add the icon to `Icon.svelte`.",
+      "Don't start listening for keys without a click, and don't let Escape cancel it.",
+      "Don't place the most important button in the corner of the window."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "42d760b269f8ba1c41958a8e61c60be81cf428f2925a99b44a0b792d85f0530c"
+  }
+}

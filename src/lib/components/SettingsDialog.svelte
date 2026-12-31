@@ -51,7 +51,7 @@
       <label class="flex cursor-pointer gap-2.5 text-sm">
         <input
           type="checkbox"
-          class="mt-0.5 size-4 accent-[var(--accent)]"
+          class="mt-0.5 size-4"
           checked={ui.advanced}
           aria-describedby="advanced-hint"
           onchange={(e) => ui.setMode(e.currentTarget.checked ? 'advanced' : 'simple')}
@@ -76,7 +76,7 @@
           <label class="flex cursor-pointer items-center gap-2.5 text-sm">
             <input
               type="checkbox"
-              class="size-4 accent-[var(--accent)]"
+              class="size-4"
               checked={s[key]}
               onchange={(e) => runner.set({ [key]: e.currentTarget.checked })}
             />
@@ -91,7 +91,7 @@
           <label class="flex cursor-pointer gap-2.5 text-sm">
             <input
               type="checkbox"
-              class="mt-0.5 size-4 accent-[var(--accent)]"
+              class="mt-0.5 size-4"
               checked={runner.settings?.perApp ?? false}
               disabled={!runner.settings}
               aria-describedby="per-app-hint"
@@ -123,13 +123,11 @@
           <h3 class="heading" id="mode-title">{t('settings.how')}</h3>
           <div class="space-y-2" role="radiogroup" aria-labelledby="mode-title">
             {#each MODES as m (m)}
-              <label
-                class="flex cursor-pointer gap-3 rounded-lg border p-3 {s.mode === m ? 'border-accent bg-accent/10' : 'border-border-strong'}"
-              >
+              <label class="choice">
                 <input
                   type="radio"
                   name="runner-mode"
-                  class="mt-1 accent-[var(--accent)]"
+                  class="mt-1"
                   checked={s.mode === m}
                   aria-describedby="mode-{m}"
                   onchange={() => runner.set({ mode: m })}

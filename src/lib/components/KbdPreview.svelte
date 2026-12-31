@@ -7,7 +7,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<section aria-label={t('status.kbd')} tabindex="0" class="overflow-auto rounded-xl border border-border bg-panel font-mono text-xs leading-5 select-text">
+<section aria-label={t('status.kbd')} tabindex="0" class="overflow-auto rounded-lg bg-panel py-2 font-mono text-xs leading-5 select-text">
   <table class="w-full border-collapse">
     <tbody>
       {#each lines as line, i (i)}

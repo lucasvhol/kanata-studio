@@ -3,17 +3,17 @@
 
   import { t, type MessageKey } from '../i18n/index.svelte';
   import { keyLabel, MOD_LABEL, MOD_ORDER } from '../keys';
-  import { picker } from '../picker.svelte';
-  import { os } from '../platform';
+    import { os } from '../platform';
   import { studio } from '../state.svelte';
   import { actionPhrase, sentence } from '../summary';
   import { ui, type PanelTab as Tab } from '../ui.svelte';
   import type { Action, Mod } from '../types';
   import { recognise, type RecipeId } from '../recipes';
-  import ActionField from './ActionField.svelte';
+  import Icon from './Icon.svelte';
   import IdeaList from './IdeaList.svelte';
   import KeyCode from './KeyCode.svelte';
   import MsSlider from './MsSlider.svelte';
+  import PressField from './PressField.svelte';
   import Rich from './Rich.svelte';
   import SpecialActions from './SpecialActions.svelte';
 
@@ -54,7 +54,6 @@
   /** Tap action chosen before the hold action, so nothing half-done is stored. */
   let tapDraft = $state<Action | null>(null);
   let tabEls = $state<Partial<Record<Tab, HTMLButtonElement>>>({});
-  let panel = $state<HTMLElement>();
 
   // Follow the selected key and its current action.
   $effect(() => {
@@ -79,12 +78,7 @@
     void tick().then(() => document.getElementById(`tab-${tab}`)?.focus());
   });
 
-  // In a narrow window the panel is below the keyboard.
-  $effect(() => {
-    if (studio.selectedKey) panel?.scrollIntoView({ block: 'nearest' });
-  });
-
-  /** Back to the overview, with focus on the key that was being changed. */
+  /** Back to where it was before, with focus on the key that was being changed. */
   function done() {
     const key = studio.selectedKey;
     studio.selectedKey = null;
@@ -99,11 +93,14 @@
     if (action?.kind === 'key') void studio.setAction(keyAction(action.name, mods));
   }
 
-  let chosenKey = $derived.by(() => {
-    if (action?.kind === 'key') return phrase(action);
-    const held = MOD_ORDER.filter((m) => mods.includes(m)).map((m) => `${MOD_LABEL[m]}+`);
-    return held.length ? `${held.join('')}…` : t('panel.nothingChosen');
-  });
+  /** Ctrl and so on can be chosen first, before the key that goes with them. */
+  let held = $derived(MOD_ORDER.filter((m) => mods.includes(m)).map((m) => `${MOD_LABEL[m]}+`));
+
+  function setKey(a: Action | undefined) {
+    if (!a) return;
+    const early = a.kind === 'key' && action?.kind !== 'key' ? mods.filter((m) => !a.mods.includes(m)) : [];
+    void studio.setAction(a.kind === 'key' ? { ...a, mods: [...a.mods, ...early] } : a);
+  }
 
   let tapHold = $derived(action?.kind === 'tap-hold' ? action : undefined);
   /** Without a tap action of its own, a tap keeps doing what the key does now. */
@@ -121,9 +118,6 @@
     void studio.setAction({ kind: 'tap-hold', tapMs, holdMs, tap, ...patch, hold });
   }
 
-  const pickKey = () =>
-    picker.show(t('picker.titleKey', { key: name }), (a) => studio.setAction(a), { mods: true, value: action ?? keyAction('', mods) });
-
   /** WAI-ARIA tabs: arrows move between tabs, Home/End jump. */
   function onTabKey(e: KeyboardEvent, i: number) {
     const n = TABS.length;
@@ -137,20 +131,23 @@
 </script>
 
 {#snippet toggle(label: string, on: boolean, onclick: () => void, color?: string)}
-  <button class={on ? 'btn-on' : 'btn'} aria-pressed={on} style:border-left={color ? `5px solid ${color}` : undefined} {onclick}>{label}</button>
+  <button class={on ? 'btn-on' : 'btn'} aria-pressed={on} {onclick}
+    >{#if color}<span class="size-2.5 shrink-0 rounded-full" style:background={color} aria-hidden="true"></span>{/if}{label}</button
+  >
 {/snippet}
 
 <aside
-  bind:this={panel}
-  class="flex flex-col gap-4 border-border bg-panel p-5 @max-[66rem]/app:border-t @min-[66rem]/app:w-[25rem] @min-[66rem]/app:shrink-0 @min-[66rem]/app:overflow-y-auto @min-[66rem]/app:border-l"
+  id="key-settings"
+  class="panel flex flex-col gap-4 bg-panel p-5"
+  class:docked={!!studio.selectedKey}
   aria-label={t('panel.label')}
   data-tour="panel"
 >
   {#if !studio.selectedKey}
-    <div class="space-y-5 text-sm">
+    <div class="overview text-sm">
       <div>
         <h2 class="mb-2 text-lg font-semibold">{t('panel.emptyTitle')}</h2>
-        <ol class="list-decimal space-y-1 pl-5 text-muted marker:font-semibold marker:text-fg">
+        <ol class="list-decimal space-y-1 pl-5 marker:font-semibold">
           <li>{t('panel.step1')}</li>
           <li>{t('panel.step2')}</li>
           <li><Rich key="panel.step3" /></li>
@@ -158,168 +155,237 @@
         <p class="mt-2 text-xs text-muted">{t('panel.safe')}</p>
       </div>
       <div>
-        <h2 class="mb-2 text-base font-semibold">{t('ideas.title')}</h2>
+        <h2 class="mb-1 text-base font-semibold">{t('ideas.title')}</h2>
         <IdeaList notify />
-        <button class="btn mt-3 w-full" onclick={() => (ui.exploreOpen = true)}><span aria-hidden="true">✦</span> {t('explore.title')}</button>
+        <button class="btn mt-3 w-full" onclick={() => (ui.exploreOpen = true)}><Icon name="explore" />{t('explore.title')}</button>
       </div>
     </div>
   {:else}
-    <header class="space-y-3">
-      <div class="flex items-start justify-between gap-2">
-        <div class="min-w-0">
-          <p class="text-xs text-muted"><Rich key="panel.onLayer" params={{ layer: studio.activeLayer }} /></p>
-          <h2 id="panel-title" tabindex="-1" class="text-xl font-semibold break-words">
-            {name}
-            {#if ui.advanced}<code class="ml-1 rounded bg-panel-2 px-1.5 py-0.5 font-mono text-xs text-muted">{studio.selectedKey}</code>{/if}
-          </h2>
+    <div class="space-y-4">
+      <header>
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h2 id="panel-title" tabindex="-1" class="text-xl leading-tight font-semibold break-words">
+              {name}
+              {#if ui.advanced}<code class="ml-1 font-mono text-xs font-normal text-muted">{studio.selectedKey}</code>{/if}
+            </h2>
+            <p class="mt-0.5 text-xs text-muted"><Rich key="panel.onLayer" params={{ layer: studio.activeLayer }} /></p>
+          </div>
+          <button class="btn shrink-0" onclick={done}>{t('common.done')}</button>
         </div>
-        <button class="btn shrink-0" onclick={done}>{t('common.done')}</button>
-      </div>
-      <div class="rounded-xl bg-panel-2 p-3 text-sm" aria-live="polite">
-        <p>{studio.project ? sentence(studio.selectedKey, action, studio.project, studio.activeLayer) : ''}</p>
-        {#if action}
-          <button class="mt-1.5 font-medium text-accent underline" onclick={() => studio.setAction(null)}>{t('panel.reset')}</button>
-        {/if}
-      </div>
-    </header>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-sm" aria-live="polite">
+          <p class="min-w-0">{studio.project ? sentence(studio.selectedKey, action, studio.project, studio.activeLayer) : ''}</p>
+          {#if action}
+            <button class="link" onclick={() => studio.setAction(null)}>{t('panel.reset')}</button>
+          {/if}
+        </div>
+      </header>
 
-    <div class="grid grid-cols-2 gap-1 rounded-xl bg-panel-2 p-1" role="tablist" aria-label={t('panel.tabs')}>
-      {#each TABS as id, i (id)}
-        <button
-          bind:this={tabEls[id]}
-          id="tab-{id}"
-          role="tab"
-          aria-selected={tab === id}
-          aria-controls={tab === id ? `panel-${id}` : undefined}
-          tabindex={tab === id ? 0 : -1}
-          class="min-h-9 rounded-lg px-2 text-sm font-medium {tab === id ? 'bg-panel text-fg shadow-sm ring-1 ring-border-strong' : 'text-muted hover:text-fg'}"
-          onclick={() => (tab = id)}
-          onkeydown={(e) => onTabKey(e, i)}>{t(`panel.${id}`)}</button
-        >
-      {/each}
+      <div class="jobs grid gap-1.5" role="tablist" aria-label={t('panel.tabs')}>
+        {#each TABS as id, i (id)}
+          <button
+            bind:this={tabEls[id]}
+            id="tab-{id}"
+            role="tab"
+            aria-selected={tab === id}
+            aria-controls={tab === id ? `panel-${id}` : undefined}
+            tabindex={tab === id ? 0 : -1}
+            class="{tab === id ? 'btn-on' : 'btn'} !justify-start"
+            onclick={() => (tab = id)}
+            onkeydown={(e) => onTabKey(e, i)}><Icon name={id} />{t(`panel.${id}`)}</button
+          >
+        {/each}
+      </div>
     </div>
 
-    <div id="panel-{tab}" role="tabpanel" aria-labelledby="tab-{tab}" class="space-y-5">
-      {#if tab !== 'more'}<p class="text-sm text-muted">{t(`panel.${tab}Hint`)}</p>{/if}
+    <div class="space-y-5">
+      <div id="panel-{tab}" role="tabpanel" aria-labelledby="tab-{tab}" class="space-y-5">
+        {#if tab !== 'more'}<p class="text-sm text-muted">{t(`panel.${tab}Hint`)}</p>{/if}
 
-      {#if tab === 'key'}
-        <button
-          class="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-border-strong p-3 text-left hover:border-accent"
-          onclick={pickKey}
-        >
-          <span>
-            <span class="block text-xs text-muted">{t('panel.acts')}</span>
-            <span class="text-base font-semibold">{chosenKey}</span>
-          </span>
-          <span class="shrink-0 rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-accent-fg">{t('panel.chooseKey')}</span>
-        </button>
+        {#if tab === 'key'}
+          <PressField
+            label={t('panel.acts')}
+            title={t('picker.titleKey', { key: name })}
+            from={name}
+            value={action?.kind === 'key' ? action : undefined}
+            empty={held.length ? `${held.join('')}…` : t('panel.nothingChosen')}
+            needed={action?.kind !== 'key'}
+            onchange={setKey}
+          />
 
-        <fieldset>
-          <legend class="mb-1.5 text-sm font-medium">{t('panel.withMods')}</legend>
-          <div class="flex flex-wrap gap-1.5">
-            {#each MOD_ORDER as m (m)}{@render toggle(MOD_LABEL[m], mods.includes(m), () => toggleMod(m))}{/each}
-          </div>
-        </fieldset>
+          <fieldset>
+            <legend class="mb-1.5 text-sm font-medium">{t('panel.shortcuts')}</legend>
+            <div class="flex flex-wrap gap-1.5">
+              {#each SHORTCUTS as s (s.label)}
+                {@const a = keyAction(s.name, s.mods)}
+                {@render toggle(t(s.label), action?.kind === 'key' && phrase(action) === phrase(a), () => studio.setAction(a))}
+              {/each}
+            </div>
+          </fieldset>
 
-        <fieldset>
-          <legend class="mb-1.5 text-sm font-medium">{t('panel.shortcuts')}</legend>
-          <div class="flex flex-wrap gap-1.5">
-            {#each SHORTCUTS as s (s.label)}
-              {@const a = keyAction(s.name, s.mods)}
-              {@render toggle(t(s.label), action?.kind === 'key' && phrase(action) === phrase(a), () => studio.setAction(a))}
-            {/each}
-          </div>
-        </fieldset>
-      {:else if tab === 'tap-hold'}
-        <div class="grid grid-cols-2 gap-2">
-          <ActionField
+          <fieldset>
+            <legend class="mb-1.5 text-sm font-medium">{t('panel.withMods')}</legend>
+            <div class="flex flex-wrap gap-1.5">
+              {#each MOD_ORDER as m (m)}{@render toggle(MOD_LABEL[m], mods.includes(m), () => toggleMod(m))}{/each}
+            </div>
+          </fieldset>
+        {:else if tab === 'tap-hold'}
+          <PressField
             label={t('panel.whenTapped')}
             title={t('picker.titleTap', { key: name })}
             value={tap}
+            plain={tap.kind === 'key' && tap.name === studio.selectedKey && !tap.mods.length}
             onchange={(a) => a && setTapHold({ tap: a })}
           />
-          <ActionField
-            label={t('panel.whenHeld')}
-            title={t('picker.titleHold', { key: name })}
-            value={tapHold?.hold}
-            layers
-            needed={!!tapDraft && !tapHold}
-            onchange={(a) => a && setTapHold({ hold: a })}
-          />
-        </div>
-        <p role="status" class="text-sm font-medium text-accent empty:hidden">{tapDraft && !tapHold ? t('panel.holdNeeded') : ''}</p>
-
-        <fieldset>
-          <legend class="mb-1.5 text-sm font-medium">{t('panel.holdMods')}</legend>
-          <div class="flex flex-wrap gap-1.5">
-            {#each HOLD_KEYS as h (h.name)}
-              {@render toggle(MOD_LABEL[h.mod], tapHold?.hold.kind === 'key' && tapHold.hold.name === h.name && !tapHold.hold.mods.length, () =>
-                setTapHold({ hold: keyAction(h.name) }),
-              )}
-            {/each}
+          <div class="space-y-3">
+            <PressField
+              label={t('panel.whenHeld')}
+              title={t('picker.titleHold', { key: name })}
+              value={tapHold?.hold}
+              layers
+              needed={!tapHold}
+              onchange={(a) => a && setTapHold({ hold: a })}
+            />
+            <p role="status" class="text-sm font-semibold empty:hidden">{tapDraft && !tapHold ? t('panel.holdNeeded') : ''}</p>
           </div>
-        </fieldset>
-        {#if otherLayers.length}
+
           <fieldset>
-            <legend class="mb-1.5 text-sm font-medium">{t('panel.holdLayers')}</legend>
+            <legend class="mb-1.5 text-sm font-medium">{t('panel.holdMods')}</legend>
             <div class="flex flex-wrap gap-1.5">
-              {#each otherLayers as l (l)}
-                {@render toggle(
-                  l,
-                  tapHold?.hold.kind === 'layer-while-held' && tapHold.hold.layer === l,
-                  () => setTapHold({ hold: { kind: 'layer-while-held', layer: l } }),
-                  studio.layerColor(l),
+              {#each HOLD_KEYS as h (h.name)}
+                {@render toggle(MOD_LABEL[h.mod], tapHold?.hold.kind === 'key' && tapHold.hold.name === h.name && !tapHold.hold.mods.length, () =>
+                  setTapHold({ hold: keyAction(h.name) }),
                 )}
               {/each}
             </div>
           </fieldset>
-        {/if}
-        {#if tapHold && ui.advanced}
-          {#each ['tapMs', 'holdMs'] as const as field (field)}
-            <MsSlider
-              label={t(`panel.${field}`)}
-              hint={t(`panel.${field}Hint`)}
-              value={tapHold[field]}
-              min={100}
-              max={500}
-              step={10}
-              onchange={(ms) => setTapHold({ [field]: ms })}
-            />
-          {/each}
-        {/if}
-      {:else if tab === 'layer'}
-        {#if otherLayers.length}
-          <ul class="space-y-2">
-            {#each otherLayers as l (l)}
-              <li
-                class="space-y-2 rounded-xl border border-border-strong p-3"
-                style:border-left="5px solid {studio.layerColor(l) ?? 'var(--border-strong)'}"
-              >
-                <span class="block text-sm font-semibold" id="layer-{l}">{l}</span>
-                <span class="flex flex-wrap gap-1.5" role="group" aria-labelledby="layer-{l}">
-                  {@render toggle(t('panel.whileHeld'), action?.kind === 'layer-while-held' && action.layer === l, () =>
-                    studio.setAction({ kind: 'layer-while-held', layer: l }),
+          {#if otherLayers.length}
+            <fieldset>
+              <legend class="mb-1.5 text-sm font-medium">{t('panel.holdLayers')}</legend>
+              <div class="flex flex-wrap gap-1.5">
+                {#each otherLayers as l (l)}
+                  {@render toggle(
+                    l,
+                    tapHold?.hold.kind === 'layer-while-held' && tapHold.hold.layer === l,
+                    () => setTapHold({ hold: { kind: 'layer-while-held', layer: l } }),
+                    studio.layerColor(l),
                   )}
-                  {@render toggle(t('panel.switchTo'), action?.kind === 'layer-switch' && action.layer === l, () =>
-                    studio.setAction({ kind: 'layer-switch', layer: l }),
-                  )}
-                </span>
-              </li>
+                {/each}
+              </div>
+            </fieldset>
+          {/if}
+          {#if tapHold && ui.advanced}
+            {#each ['tapMs', 'holdMs'] as const as field (field)}
+              <MsSlider
+                label={t(`panel.${field}`)}
+                hint={t(`panel.${field}Hint`)}
+                value={tapHold[field]}
+                min={100}
+                max={500}
+                step={10}
+                onchange={(ms) => setTapHold({ [field]: ms })}
+              />
             {/each}
-          </ul>
-          <p class="text-sm text-muted"><Rich key="panel.layerModes" /></p>
+          {/if}
+        {:else if tab === 'layer'}
+          {#if otherLayers.length}
+            <ul class="divide-y divide-border">
+              {#each otherLayers as l (l)}
+                <li class="space-y-2 py-3 first:pt-0">
+                  <span class="flex items-center gap-2 text-sm font-semibold" id="layer-{l}"
+                    ><span class="size-3 shrink-0 rounded-full" style:background={studio.layerColor(l) ?? 'var(--border-strong)'} aria-hidden="true"></span>{l}</span
+                  >
+                  <span class="flex flex-wrap gap-1.5" role="group" aria-labelledby="layer-{l}">
+                    {@render toggle(t('panel.whileHeld'), action?.kind === 'layer-while-held' && action.layer === l, () =>
+                      studio.setAction({ kind: 'layer-while-held', layer: l }),
+                    )}
+                    {@render toggle(t('panel.switchTo'), action?.kind === 'layer-switch' && action.layer === l, () =>
+                      studio.setAction({ kind: 'layer-switch', layer: l }),
+                    )}
+                  </span>
+                </li>
+              {/each}
+            </ul>
+            <p class="text-sm text-muted"><Rich key="panel.layerModes" /></p>
+          {:else}
+            <p class="text-sm"><Rich key="panel.noLayers" /></p>
+          {/if}
         {:else}
-          <p class="rounded-xl bg-panel-2 p-3 text-sm"><Rich key="panel.noLayers" /></p>
+          <SpecialActions bind:open={special} />
         {/if}
-      {:else}
-        <SpecialActions bind:open={special} />
+      </div>
+
+      {#if ui.advanced}
+        <KeyCode />
+      {:else if tab === 'more' && !special}
+        <button class="btn self-start" onclick={() => ui.setMode('advanced')}>{t('panel.advanced')}</button>
       {/if}
     </div>
-
-    {#if ui.advanced}
-      <KeyCode />
-    {:else if tab === 'more' && !special}
-      <button class="btn self-start" onclick={() => ui.setMode('advanced')}>{t('panel.advanced')}</button>
-    {/if}
   {/if}
 </aside>
+
+<style>
+  .jobs {
+    grid-template-columns: repeat(auto-fit, minmax(8.75rem, 1fr));
+  }
+  /* In a narrow window there is no room at the side. The settings of a key stay
+     in view at the bottom, and the keyboard scrolls behind them. */
+  .panel {
+    flex: none;
+    border-radius: 0.875rem 0.875rem 0 0;
+  }
+  .docked {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    max-height: 52cqh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: 0 -0.75rem 2rem -1rem rgb(12 16 34 / 0.45);
+    animation: open-up 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+    gap: 1.5rem 2.5rem;
+  }
+  @container app (min-width: 52rem) {
+    .docked {
+      display: grid;
+      grid-template-columns: 19rem 1fr;
+      align-items: start;
+      gap: 1.75rem;
+    }
+  }
+  @container app (min-width: 66rem) {
+    .panel {
+      position: static;
+      display: flex;
+      align-items: stretch;
+      gap: 1rem;
+      width: 23.5rem;
+      max-height: none;
+      overflow-y: auto;
+      border-radius: 0.875rem 0 0 0;
+      box-shadow: none;
+      animation: open-side 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+  @media (forced-colors: active) {
+    .panel {
+      border: 1px solid CanvasText;
+    }
+  }
+  @keyframes open-up {
+    from {
+      transform: translateY(1.5rem);
+      opacity: 0;
+    }
+  }
+  @keyframes open-side {
+    from {
+      transform: translateX(1.5rem);
+      opacity: 0;
+    }
+  }
+</style>

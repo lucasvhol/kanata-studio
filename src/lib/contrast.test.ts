@@ -43,31 +43,60 @@ const css = readFileSync(new URL('../app.css', import.meta.url), 'utf8');
 const light = tokens(css.slice(css.indexOf(':root {'), css.indexOf(":root[data-theme='dark']")));
 const dark = new Map([...light, ...tokens(css.slice(css.indexOf(":root[data-theme='dark']"), css.indexOf('@theme')))]);
 
+const encode = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+const decode = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+
+/** `--fill` and `--fill-hover` are see-through, so they look different on every ground. */
+const FILLS = [...css.matchAll(/--(fill[\w-]*): color-mix\(in srgb, var\(--tint\) (\d+)%, transparent\)/g)].map(
+  (m) => [m[1]!, Number(m[2]) / 100] as const,
+);
+
+function withFills(t: Map<string, Rgb>): Map<string, Rgb> {
+  const out = new Map(t);
+  const tint = t.get('tint')!;
+  for (const ground of ['bg', 'panel', 'panel-2']) {
+    for (const [fill, share] of FILLS) {
+      const mixed = t.get(ground)!.map((v, i) => decode(encode(tint[i]!) * share + encode(v) * (1 - share)));
+      out.set(`${fill} over ${ground}`, mixed as Rgb);
+    }
+  }
+  return out;
+}
+
+const GROUNDS = ['bg', 'panel', 'panel-2'];
+const ON_FILLS = ['fill over bg', 'fill over panel', 'fill over panel-2', 'fill-hover over bg', 'fill-hover over panel', 'fill-hover over panel-2'];
+
 /** [foreground, background, minimum ratio] */
 const PAIRS: [string, string, number][] = [
-  ['fg', 'bg', 4.5],
-  ['fg', 'panel', 4.5],
-  ['fg', 'panel-2', 4.5],
-  ['muted', 'bg', 4.5],
-  ['muted', 'panel', 4.5],
-  ['muted', 'panel-2', 4.5],
-  ['accent', 'panel', 4.5],
+  ...[...GROUNDS, ...ON_FILLS].map((g): [string, string, number] => ['fg', g, 4.5]),
+  ...[...GROUNDS, 'fill over bg', 'fill over panel'].map((g): [string, string, number] => ['muted', g, 4.5]),
+  ...GROUNDS.map((g): [string, string, number] => ['link', g, 4.5]),
+  ...GROUNDS.map((g): [string, string, number] => ['ok', g, 4.5]),
+  ...GROUNDS.map((g): [string, string, number] => ['err', g, 4.5]),
   ['accent-fg', 'accent', 4.5],
-  ['ok', 'panel', 4.5],
-  ['err', 'panel', 4.5],
+  ['ink-fg', 'ink', 4.5],
+  ['ink', 'bg', 3],
+  ['ink', 'panel', 3],
+  ['border-strong', 'panel', 3],
+  // keys
   ['key-label', 'key-top', 4.5],
   ['key-legend', 'key-top', 4.5],
-  ['key-label', 'key-pressed', 4.5],
-  ['key-label', 'key-changed', 4.5],
-  ['key-legend', 'key-changed', 4.5],
-  ['border-strong', 'panel', 3],
-  ['key-selected', 'key-top', 3],
+  ['key-legend', 'case', 4.5],
+  ['key-changed-label', 'key-changed', 4.5],
+  ['key-changed-label', 'key-pressed', 4.5],
+  ['key-selected', 'case', 3],
+  ['key-selected', 'bg', 3],
+  ['key-transparent', 'case', 3],
 ];
 
 describe.each([
-  ['light', light],
-  ['dark', dark],
+  ['light', withFills(light)],
+  ['dark', withFills(dark)],
 ])('%s theme contrast', (_name, t) => {
+  it('knows the see-through fills', () => {
+    expect(FILLS.map(([name]) => name)).toEqual(['fill', 'fill-hover']);
+  });
+
   it.each(PAIRS)('%s on %s ≥ %s:1', (fg, bg, min) => {
     const a = t.get(fg);
     const b = t.get(bg);

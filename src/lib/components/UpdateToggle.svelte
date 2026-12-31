@@ -15,7 +15,7 @@
 <label class="flex cursor-pointer gap-2.5 text-sm">
   <input
     type="checkbox"
-    class="mt-0.5 size-4 accent-[var(--accent)]"
+    class="mt-0.5 size-4"
     checked={runner.settings?.checkUpdates ?? false}
     disabled={!runner.settings}
     aria-describedby="{id}-hint"

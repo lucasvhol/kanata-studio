@@ -1,17 +1,20 @@
 <script lang="ts">
   import { i18n, MESSAGES, t } from '../i18n/index.svelte';
   import { parseAction } from '../kbd';
-  import { codeToName, keyLabel, MOD_LABEL, MOD_ORDER, mouseButtonToName, wheelToName } from '../keys';
+  import { keyLabel, MOD_LABEL, MOD_ORDER } from '../keys';
   import { EXTRA_KEYS, keyboardFor } from '../layout';
+  import { listener, LISTENING } from '../listener.svelte';
   import { picker } from '../picker.svelte';
   import { studio } from '../state.svelte';
   import type { Mod } from '../types';
   import { ui } from '../ui.svelte';
+  import Icon from './Icon.svelte';
   import Keyboard from './Keyboard.svelte';
   import Modal from './Modal.svelte';
 
   let query = $state('');
-  let listening = $state(false);
+  const id = $props.id();
+  let listening = $derived(listener.isFor(id));
   let mods = $state<Mod[]>([]);
   let code = $state('');
   let layers = $derived(picker.options.layers ? (studio.project?.layers ?? []).filter((l) => l.name !== studio.activeLayer) : []);
@@ -40,32 +43,22 @@
     if (picker.open) {
       query = '';
       code = '';
-      listening = false;
       const v = picker.options.value;
       mods = v?.kind === 'key' ? [...v.mods] : [];
     }
   });
 
-  function onkeydown(e: KeyboardEvent) {
-    if (!listening) return;
-    const name = codeToName(e.code);
-    if (!name) return;
-    e.preventDefault();
-    e.stopPropagation();
-    pick(name);
+  function press() {
+    if (listening) listener.stop();
+    else
+      listener.start(id, (p) =>
+        picker.pick({ kind: 'key', name: p.name, mods: MOD_ORDER.filter((m) => mods.includes(m) || p.mods.includes(m)) }),
+      );
   }
 
-  function onpointerdown(e: PointerEvent) {
-    if (!listening || e.button === 0) return;
-    const name = mouseButtonToName(e.button);
-    if (!name) return;
-    e.preventDefault();
-    pick(name);
-  }
-
-  function onwheel(e: WheelEvent) {
-    const name = listening && wheelToName(e);
-    if (name) pick(name);
+  function close() {
+    if (listening) listener.stop();
+    picker.close();
   }
 </script>
 
@@ -77,10 +70,7 @@
   open={picker.open}
   title={picker.title}
   width="w-[74rem]"
-  onclose={() => picker.close()}
-  onkeydowncapture={onkeydown}
-  onpointerdowncapture={onpointerdown}
-  oncontextmenu={(e) => listening && e.preventDefault()}
+  onclose={close}
 >
   {#snippet header()}
     <input
@@ -93,12 +83,12 @@
         if (e.key === 'Enter' && matches[0]) pick(matches[0]);
       }}
     />
-    <button class={listening ? 'btn-on animate-pulse' : 'btn'} aria-pressed={listening} onclick={() => (listening = !listening)}>
-      {listening ? t('picker.pressing') : t('picker.press')}
+    <button class={listening ? 'btn-on' : 'btn'} aria-pressed={listening} {...{ [LISTENING]: listening || undefined }} onclick={press}>
+      <Icon name="key" />{listening ? t('picker.pressing') : t('picker.press')}
     </button>
   {/snippet}
 
-  <div class="flex flex-col gap-5" {onwheel}>
+  <div class="flex flex-col gap-5">
     <div role="status">
       {#if matches.length}
         <h3 class="mb-1.5 text-sm font-semibold">{t('picker.matches')}</h3>
@@ -120,9 +110,9 @@
       </fieldset>
     {/if}
 
-    <Keyboard layout={board} label={picker.title} onselect={pick} />
+    <Keyboard layout={board} label={picker.title} onselect={pick} largest={3.5} />
 
-    <div class="grid gap-4 md:grid-cols-2">
+    <div class="grid gap-x-10 gap-y-5 md:grid-cols-2">
       {#if layers.length}
         <section>
           <h3 class="mb-1.5 text-sm font-semibold">{t('picker.layers')}</h3>

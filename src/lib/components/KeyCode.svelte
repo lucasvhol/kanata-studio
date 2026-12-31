@@ -19,7 +19,7 @@
   </label>
   <button class="btn" disabled={!text.trim() || text.trim() === current} onclick={() => studio.setAction(parseAction(text))}>{t('panel.customUse')}</button>
   {#if studio.problem}
-    <p class="rounded-lg border-2 border-err p-2.5 break-words whitespace-pre-line select-text" role="alert"
+    <p class="rounded-md bg-err/12 p-2.5 break-words whitespace-pre-line select-text" role="alert"
       >{t('status.problem', { message: studio.problem.help ?? studio.problem.message })}</p
     >
   {/if}

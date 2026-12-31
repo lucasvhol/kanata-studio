@@ -17,6 +17,8 @@
     selected?: string | null;
     pressed?: ReadonlySet<string>;
     onselect?: (key: string, byKeyboard: boolean) => void;
+    /** Largest width of a normal key in rem, so letters never outgrow the rest. */
+    largest?: number;
   }
 
   let {
@@ -28,6 +30,7 @@
     selected,
     pressed = new Set(),
     onselect,
+    largest = 3.75,
   }: Props = $props();
 
   /** Pixels per layout unit in the drawing. It scales to the space it gets. */
@@ -40,6 +43,11 @@
     h: k.h * UNIT,
     ...(k.extra ? { extra: { x: k.extra.x * UNIT, y: k.extra.y * UNIT, w: k.extra.w * UNIT, h: k.extra.h * UNIT } } : {}),
   });
+
+  /** In a low window it leaves room for what is around it. */
+  let widest = $derived(
+    `min(${layout.width * largest}rem, max(40rem, (100vh - 12rem) * ${layout.width / layout.height}))`,
+  );
 
   let keys = $derived(layout.keys.filter((k) => !k.fixed));
   let svg = $state<SVGSVGElement>();
@@ -92,27 +100,44 @@
   }
 </script>
 
-<svg
-  bind:this={svg}
-  {onkeydown}
-  viewBox="0 0 {layout.width * UNIT} {layout.height * UNIT}"
-  class="h-auto w-full"
-  role="toolbar"
-  tabindex="-1"
-  aria-label={t('keyboard.instructions', { name: label })}
->
-  {#each layout.keys as k (k.name)}
-    {@const s = summarize(k.name)}
-    <Keycap
-      geom={px(k)}
-      summary={s}
-      spoken={spoken(k.name, s)}
-      accent={accentFor(s)}
-      selected={selected === undefined ? undefined : selected === k.name}
-      pressed={pressed.has(k.name)}
-      tabbable={tabStop === k.name}
-      onfocus={(n) => (current = n)}
-      {onselect}
-    />
-  {/each}
-</svg>
+<div class="case" style:max-width={widest}>
+  <svg
+    bind:this={svg}
+    {onkeydown}
+    viewBox="0 0 {layout.width * UNIT} {layout.height * UNIT}"
+    class="block h-auto w-full overflow-visible"
+    role="toolbar"
+    tabindex="-1"
+    aria-label={t('keyboard.instructions', { name: label })}
+  >
+    {#each layout.keys as k (k.name)}
+      {@const s = summarize(k.name)}
+      <Keycap
+        geom={px(k)}
+        summary={s}
+        spoken={spoken(k.name, s)}
+        accent={accentFor(s)}
+        selected={selected === undefined ? undefined : selected === k.name}
+        pressed={pressed.has(k.name)}
+        tabbable={tabStop === k.name}
+        onfocus={(n) => (current = n)}
+        {onselect}
+      />
+    {/each}
+  </svg>
+</div>
+
+<style>
+  .case {
+    width: 100%;
+    margin-inline: auto;
+    border-radius: 0.875rem;
+    background: var(--case);
+    padding: 0.625rem;
+  }
+  @media (forced-colors: active) {
+    .case {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

@@ -114,6 +114,9 @@ function specialPhrase(a: Action, project?: Project): string | undefined {
   }
 }
 
+/** Stands for opening a layer. The picture draws the layer icon in its place. */
+export const OPENS_LAYER = '▸';
+
 /** Short text for a keycap. Layers get a symbol, explained in the legend. */
 export function actionText(a: Action, project?: Project): string {
   switch (a.kind) {
@@ -122,7 +125,7 @@ export function actionText(a: Action, project?: Project): string {
     case 'tap-hold':
       return `${actionText(a.tap, project)} / ${actionText(a.hold, project)}`;
     case 'layer-while-held':
-      return `▸ ${a.layer}`;
+      return `${OPENS_LAYER} ${a.layer}`;
     case 'layer-switch':
       return `⇥ ${a.layer}`;
     case 'one-shot':

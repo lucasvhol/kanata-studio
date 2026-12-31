@@ -13,12 +13,11 @@
     height: 0.75rem;
     overflow: hidden;
     appearance: none;
-    border: 1px solid var(--border-strong);
     border-radius: 999px;
-    background: var(--panel-2);
+    background: var(--fill-hover);
   }
   progress::-webkit-progress-bar {
-    background: var(--panel-2);
+    background: var(--fill-hover);
   }
   progress::-webkit-progress-value {
     background: var(--accent);

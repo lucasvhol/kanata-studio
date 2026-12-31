@@ -39,7 +39,7 @@
 
 ## About
 
-[Kanata](https://github.com/jtroo/kanata) is a powerful program that changes what your keys do, but you normally set it up by writing a configuration file. Kanata Studio gives it a window: you see your keyboard, click a key and pick what it should do. The app writes the file, checks it with kanata's own parser and runs kanata in the background.
+[Kanata](https://github.com/jtroo/kanata) is a powerful program that changes what your keys do, but you normally set it up by writing a configuration file. Kanata Studio gives it a window: you see your keyboard, click a key and press what it should do. The app writes the file, checks it with kanata's own parser and runs kanata in the background.
 
 > [!NOTE]
 > Kanata Studio is an independent project and does not include kanata itself. The setup on the first start helps you download it.
@@ -49,6 +49,7 @@
 ### Easy to start
 
 - **Guided setup** — choose your language and keyboard, download kanata with one click and make your first change.
+- **Press the key you want** — click a key, then press the key or shortcut it should send. You can also choose from a list.
 - **Ready-made changes** — add arrow keys under your fingers, Caps Lock as Esc and more with one click.
 - **Safe to try** — a new project changes nothing, every edit can be undone, and your keyboard only changes when you choose **Save & apply**.
 - **18 keyboards** — American (ANSI), European (ISO) and Brazilian (ABNT2) layouts, each in six sizes from full size to 60%.
@@ -97,7 +98,7 @@ Kanata Studio runs on **64-bit Windows 10 and Windows 11**. On Linux and macOS, 
    - **Installer** (recommended): download the `.exe` or `.msi` file and run it.
    - **Portable**: download the `portable.zip` file, extract it and start `kanata-studio.exe`.
 2. Open Kanata Studio and follow the setup. It can download kanata for you.
-3. Click a key, choose what it does, then choose **Save & apply**.
+3. Click a key, choose **Press a key** and press what it should send. Then choose **Save & apply**.
 
 The downloads are not signed yet, so Windows SmartScreen may show a warning. Choose **More info**, then **Run anyway**.
 

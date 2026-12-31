@@ -2,6 +2,7 @@
   import { t } from '../i18n/index.svelte';
   import { keyLabel } from '../keys';
   import type { KeySummary } from '../summary';
+  import KeyButton from './KeyButton.svelte';
 
   interface Props {
     summarize?: (key: string) => KeySummary;
@@ -36,8 +37,8 @@
   const ORDER = ['mlft', 'mrgt', 'mmid', 'mwu', 'mwd', 'mbck', 'mfwd'];
 </script>
 
-<div class="flex items-start gap-4">
-  <svg viewBox="0 0 200 300" class="w-32 shrink-0" aria-hidden="true">
+<div class="flex items-start gap-5">
+  <svg viewBox="20 10 160 286" class="w-20 shrink-0" aria-hidden="true">
     <path class="body" d={BODY} />
     {#each ZONES as z (z.name)}
       {@const s = summarize(z.name)}
@@ -46,7 +47,6 @@
         class:pressed={pressed.has(z.name)}
         class:selected={selected === z.name}
         class:changed={s.kind !== 'default' && !s.inherited}
-        style:--accent-key={accentFor(s)}
         d={z.d}
         role="presentation"
         onclick={() => onselect?.(z.name)}
@@ -56,26 +56,11 @@
     {/each}
   </svg>
 
-  <ul class="grid flex-1 gap-1.5 text-sm" aria-label={t('mouse.buttons')}>
+  <ul class="flex flex-1 flex-wrap gap-2" aria-label={t('mouse.buttons')}>
     {#each ORDER as name (name)}
       {@const s = summarize(name)}
       <li>
-        <button
-          class="chip"
-          class:selected={selected === name}
-          class:pressed={pressed.has(name)}
-          style:--accent-key={accentFor(s)}
-          data-key={name}
-          aria-pressed={selected === name}
-          onclick={() => onselect?.(name)}
-        >
-          <span>{keyLabel(name)}</span>
-          {#if s.kind === 'default'}
-            <span class="text-muted">{t('mouse.normal')}</span>
-          {:else}
-            <span class={s.inherited ? 'text-muted' : 'font-semibold'}>{s.phrase}</span>
-          {/if}
-        </button>
+        <KeyButton {name} summary={s} accent={accentFor(s)} selected={selected === name} pressed={pressed.has(name)} onclick={() => onselect?.(name)} />
       </li>
     {/each}
   </ul>
@@ -83,20 +68,18 @@
 
 <style>
   .body {
-    fill: var(--mouse-body);
-    stroke: var(--key-side);
-    stroke-width: 2;
+    fill: var(--case);
   }
   .zone {
     fill: var(--key-top);
-    stroke: var(--key-side);
-    stroke-width: 1.5;
+    stroke: var(--case);
+    stroke-width: 3;
     cursor: pointer;
     outline: none;
     transition: fill 90ms ease;
   }
   .zone:hover {
-    fill: color-mix(in oklch, var(--key-top) 85%, var(--accent));
+    fill: color-mix(in oklab, var(--key-top) 80%, var(--key-changed));
   }
   .zone.changed {
     fill: var(--key-changed);
@@ -106,31 +89,16 @@
   }
   .zone.selected {
     stroke: var(--key-selected);
-    stroke-width: 3;
+    stroke-width: 5;
   }
-  .chip {
-    display: flex;
-    width: 100%;
-    justify-content: space-between;
-    gap: 0.75rem;
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--accent-key, var(--border));
-    border-radius: 0.5rem;
-    background: var(--panel);
-    min-height: 2rem;
-    align-items: center;
-    padding: 0.3rem 0.7rem;
-    text-align: left;
-    cursor: pointer;
-  }
-  .chip:hover {
-    background: var(--panel-2);
-  }
-  .chip.selected {
-    border-color: var(--key-selected);
-    box-shadow: 0 0 0 1px var(--key-selected);
-  }
-  .chip.pressed {
-    background: var(--key-pressed);
+  @media (forced-colors: active) {
+    .body,
+    .zone {
+      stroke: CanvasText;
+    }
+    .zone.changed {
+      stroke: Highlight;
+      stroke-width: 5;
+    }
   }
 </style>

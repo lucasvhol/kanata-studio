@@ -3,6 +3,7 @@
   import { t } from '../i18n/index.svelte';
   import { os } from '../platform';
   import { runner } from '../runner.svelte';
+  import Icon from './Icon.svelte';
   import ProgressBar from './ProgressBar.svelte';
   import Rich from './Rich.svelte';
 
@@ -28,8 +29,8 @@
   {#if !runner.kanata}
     <p class="text-sm text-muted">{t('engine.checking')}</p>
   {:else if runner.found}
-    <div class="flex flex-wrap items-center gap-3 rounded-xl border-2 border-ok p-3">
-      <span class="text-lg font-bold text-ok" aria-hidden="true">✓</span>
+    <div class="flex flex-wrap items-center gap-3 rounded-lg bg-panel-2 p-3">
+      <Icon name="check" class="size-6 text-ok" />
       <span class="min-w-0 flex-1">
         <span class="block text-sm font-semibold">{t('engine.ready', { version: runner.kanata.version ?? '' })}</span>
         <span class="block text-xs break-all text-muted select-text">{runner.kanata.path}</span>
@@ -41,9 +42,9 @@
   {:else}
     <p class="mb-3 text-sm text-muted">{t('engine.what')}</p>
     {#if chosen}
-      <p class="mb-3 rounded-lg border-2 border-err p-2.5 text-sm break-all" role="alert">{t('engine.badFile', { path: chosen, file: program })}</p>
+      <p class="mb-3 rounded-md bg-err/12 p-2.5 text-sm break-all" role="alert">{t('engine.badFile', { path: chosen, file: program })}</p>
     {/if}
-    <div class="space-y-3 rounded-xl border-2 border-accent p-4">
+    <div class="space-y-3 rounded-lg bg-panel-2 p-4">
       <p class="text-sm">{t('engine.downloadWhat')}</p>
       {#if runner.download !== null}
         <ProgressBar label={t('engine.downloading')} percent={runner.download} />
@@ -53,7 +54,7 @@
       <p class="flex flex-wrap items-center gap-x-2 text-xs text-muted">
         <span>{t('engine.folder')}</span>
         <span class="break-all text-fg select-text">{runner.folder}</span>
-        <button class="btn-quiet px-0 underline" disabled={runner.busy || runner.download !== null} onclick={() => runner.pickFolder()}>{t('engine.changeFolder')}</button>
+        <button class="link" disabled={runner.busy || runner.download !== null} onclick={() => runner.pickFolder()}>{t('engine.changeFolder')}</button>
       </p>
     </div>
     <div class="mt-4 flex flex-wrap items-center gap-3 text-sm">
@@ -67,7 +68,7 @@
           <span class="step" aria-hidden="true">1</span>
           <span class="min-w-0 flex-1 space-y-2">
             <span class="block break-words"><Rich key="engine.step1" params={{ file: archive }} /></span>
-            <button class="btn" onclick={runner.openDownloads}>{t('engine.open')} <span aria-hidden="true">↗</span></button>
+            <button class="btn" onclick={runner.openDownloads}>{t('engine.open')}<Icon name="external" /></button>
           </span>
         </li>
         <li class="flex gap-3">
@@ -95,8 +96,8 @@
     height: 1.75rem;
     place-items: center;
     border-radius: 999px;
-    background: var(--accent);
-    color: var(--accent-fg);
+    background: var(--ink);
+    color: var(--ink-fg);
     font-weight: 600;
   }
 </style>

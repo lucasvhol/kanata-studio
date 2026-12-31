@@ -25,7 +25,7 @@
 
 <Modal open={ui.helpOpen} title={t('help.title')} width="w-[48rem]" onclose={close}>
   <div class="space-y-6 text-sm leading-relaxed">
-    <section class="rounded-xl border-2 border-accent p-4">
+    <section class="rounded-lg bg-panel-2 p-4">
       <h3 class="mb-1 text-base font-semibold">{t('help.stuckTitle')}</h3>
       <p><Rich key="help.stuckStop" /></p>
       <p class="mt-1"><Rich key="help.stuckUndo" /></p>
@@ -53,7 +53,7 @@
       <dl class="grid grid-cols-[auto_1fr] gap-x-5 gap-y-2">
         {#each shortcuts as s (s.does)}
           <dt class="flex flex-wrap gap-1.5">
-            {#each s.keys as k (k)}<kbd class="rounded-md border border-border-strong bg-panel-2 px-1.5 font-sans">{k}</kbd>{/each}
+            {#each s.keys as k (k)}<kbd class="cap !min-h-7 !min-w-7 !border-b-4 !px-1.5 font-sans text-xs">{k}</kbd>{/each}
           </dt>
           <dd class="text-muted">{s.does}</dd>
         {/each}

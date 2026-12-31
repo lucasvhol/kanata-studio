@@ -1,9 +1,9 @@
 <!-- Changed keys the picture does not show, so no change is ever hidden. -->
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
-  import { keyLabel } from '../keys';
   import { studio } from '../state.svelte';
   import type { KeySummary } from '../summary';
+  import KeyButton from './KeyButton.svelte';
 
   let { summarize }: { summarize: (key: string) => KeySummary } = $props();
 
@@ -17,15 +17,14 @@
 </script>
 
 {#if keys.length}
-  <section class="rounded-2xl border border-border bg-panel p-4 shadow-sm" aria-labelledby="off-title">
-    <h2 id="off-title" class="text-sm font-semibold">{t('keyboard.offTitle')}</h2>
-    <p class="mt-0.5 mb-3 text-xs text-muted">{t('keyboard.offHint')}</p>
+  <section aria-labelledby="off-title">
+    <h2 id="off-title" class="text-base font-semibold">{t('keyboard.offTitle')}</h2>
+    <p class="mt-0.5 mb-3 text-sm text-muted">{t('keyboard.offHint')}</p>
     <ul class="flex flex-wrap gap-2">
       {#each keys as k (k)}
+        {@const s = summarize(k)}
         <li>
-          <button class={studio.selectedKey === k ? 'btn-on' : 'btn'} aria-pressed={studio.selectedKey === k} onclick={() => studio.toggle(k)}>
-            {keyLabel(k)} <span aria-hidden="true">→</span> <b>{summarize(k).phrase}</b>
-          </button>
+          <KeyButton name={k} summary={s} selected={studio.selectedKey === k} pressed={studio.pressed.has(k)} onclick={() => studio.toggle(k)} />
         </li>
       {/each}
     </ul>

@@ -1,0 +1,59 @@
+<!-- All symbols of the interface, drawn with one line. The text beside them says
+     what they mean, so screen readers skip them. -->
+<script lang="ts" module>
+  const ROUND = 'M14 8a6 6 0 1 1-12 0a6 6 0 1 1 12 0';
+  const PANE = 'M3.5 3h9A1.5 1.5 0 0 1 14 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5v-7A1.5 1.5 0 0 1 3.5 3zM10 3v10';
+
+  export const PATHS = {
+    undo: 'M6 3 3 6l3 3M3 6h6.5a3.5 3.5 0 0 1 0 7H7',
+    redo: 'm10 3 3 3-3 3M13 6H6.5a3.5 3.5 0 0 0 0 7H9',
+    reload: 'M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3',
+    settings:
+      'M6.7 3.4 6.9 1.7h2.2l.2 1.7 1 .5 1.4-1.1 1.5 1.5-1.1 1.4.5 1 1.7.2v2.2l-1.7.2-.5 1 1.1 1.4-1.5 1.5-1.4-1.1-1 .5-.2 1.7H6.9l-.2-1.7-1-.5-1.4 1.1-1.5-1.5 1.1-1.4-.5-1-1.7-.2V6.9l1.7-.2.5-1-1.1-1.4 1.5-1.5 1.4 1.1zM10 8a2 2 0 1 1-4 0a2 2 0 1 1 4 0',
+    help: `${ROUND}M6.2 6.3a1.9 1.9 0 1 1 2.7 1.8c-.6.3-.9.7-.9 1.2M8 11.5v.1`,
+    alert: `${ROUND}M8 4.8v3.7M8 11.1v.1`,
+    info: `${ROUND}M8 7.4v3.7M8 4.8v.1`,
+    explore: `${ROUND}M10.6 5.4 9.1 9.1l-3.7 1.5 1.5-3.7z`,
+    globe: `${ROUND}M10.6 8c0 3.3-1.2 6-2.6 6s-2.6-2.7-2.6-6 1.2-6 2.6-6 2.6 2.7 2.6 6M2.4 6h11.2M2.4 10h11.2`,
+    sidebar: PANE,
+    'sidebar-open': PANE,
+    plus: 'M8 3v10M3 8h10',
+    close: 'm4 4 8 8M12 4l-8 8',
+    check: 'm3 8.5 3.2 3.2L13 5',
+    to: 'M3 8h10M9 4l4 4-4 4',
+    back: 'M13 8H3M7 4 3 8l4 4',
+    external: 'M6.5 3.5h-3v9h9v-3M9 3h4v4M13 3 7.5 8.5',
+    find: 'M11.5 7a4.5 4.5 0 1 1-9 0a4.5 4.5 0 1 1 9 0M10.3 10.3l3.2 3.2',
+    start: 'M5 3.2v9.6L12.5 8z',
+    stop: 'M4.5 4.5h7v7h-7z',
+    list: 'M6 4h7.5M6 8h7.5M6 12h7.5M3 4v.1M3 8v.1M3 12v.1',
+    rename: 'M10.5 3 13 5.5 6 12.5l-3 .5.5-3z',
+    delete: 'M3 4.5h10M6.5 4.5v-2h3v2M4.5 4.5l.6 9h5.8l.6-9',
+    keyboard: 'M3 4h10a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 13 12H3a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 3 4zM4.5 6.8v.1M8 6.8v.1M11.5 6.8v.1M5 9.4h6',
+    power: 'M8 2v5.5M4.8 4a5.3 5.3 0 1 0 6.4 0',
+    // What a key can do
+    key: 'M4 2.5h8A1.5 1.5 0 0 1 13.5 4v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 12V4A1.5 1.5 0 0 1 4 2.5zM2.6 10.7h10.8',
+    'tap-hold': 'M8 2v6M5.5 5.6 8 8.1l2.5-2.5M2.5 10v1.5A1.5 1.5 0 0 0 4 13h8a1.5 1.5 0 0 0 1.5-1.5V10',
+    layer: 'm8 2.4 5.5 2.8L8 8 2.5 5.2zM2.5 8.1 8 10.9l5.5-2.8M2.5 11 8 13.8l5.5-2.8',
+    more: 'M9 1.8 3.5 9H8l-1 5.2L12.5 7H8z',
+  } as const;
+
+  /** Filled parts, on top of the lines. */
+  export const SOLID: Partial<Record<keyof typeof PATHS, string>> = {
+    'sidebar-open': 'M10 3h2.5A1.5 1.5 0 0 1 14 4.5v7a1.5 1.5 0 0 1-1.5 1.5H10z',
+    layer: 'm8 2.4 5.5 2.8L8 8 2.5 5.2z',
+    start: PATHS.start,
+    stop: PATHS.stop,
+  };
+
+  export type IconName = keyof typeof PATHS;
+</script>
+
+<script lang="ts">
+  let { name, class: extra = '' }: { name: IconName; class?: string } = $props();
+</script>
+
+<svg viewBox="0 0 16 16" class="size-4 shrink-0 {extra}" aria-hidden="true">
+  {#if SOLID[name]}<path d={SOLID[name]} fill="currentColor" />{/if}
+  <path d={PATHS[name]} fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -4,6 +4,7 @@
   import { IDEAS, ideaIntent, isIdeaUsed, type Idea } from '../ideas';
   import { studio } from '../state.svelte';
   import { ui } from '../ui.svelte';
+  import Icon from './Icon.svelte';
 
   /** Say how to apply it, and offer Undo. */
   let { notify = false, all = false }: { notify?: boolean; all?: boolean } = $props();
@@ -20,14 +21,14 @@
   }
 </script>
 
-<ul class={all ? 'grid gap-3 md:grid-cols-2' : 'space-y-2'}>
+<ul class={all ? 'grid gap-x-10 md:grid-cols-2' : ''}>
   {#each ideas as idea (idea.id)}
     {@const used = !!studio.project && isIdeaUsed(idea, studio.project, layerName(idea))}
     <!-- The text runs below the button, so it has room for whole sentences. -->
-    <li class="grid grid-cols-[1fr_auto] content-start items-center gap-x-3 gap-y-1 rounded-xl border p-3 {used ? 'border-ok' : 'border-border-strong'}">
+    <li class="grid grid-cols-[1fr_auto] content-start items-center gap-x-3 border-b border-border py-2.5 last:border-0">
       <span class="text-sm font-semibold text-balance">{t(`idea.${idea.id}`)}</span>
       {#if used}
-        <span class="flex min-h-9 items-center gap-1 text-sm font-semibold text-ok"><span aria-hidden="true">✓</span> {t('ideas.used')}</span>
+        <span class="flex min-h-9 items-center gap-1.5 text-sm font-semibold text-ok"><Icon name="check" />{t('ideas.used')}</span>
       {:else}
         <button class="btn" aria-label="{t('ideas.use')}: {t(`idea.${idea.id}`)}" aria-describedby="idea-{idea.id}" onclick={() => use(idea)}
           >{t('ideas.use')}</button

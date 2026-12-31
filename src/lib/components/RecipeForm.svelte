@@ -3,14 +3,15 @@
   import { t, type MessageKey } from '../i18n/index.svelte';
   import { MOD_LABEL, MOD_ORDER } from '../keys';
   import { parseAction, renderAction } from '../kbd';
-  import { picker } from '../picker.svelte';
   import type { Field, Recipe, Value, Values } from '../recipes';
   import { studio } from '../state.svelte';
   import { actionPhrase } from '../summary';
   import type { Action, Mod } from '../types';
   import { ui } from '../ui.svelte';
-  import ActionField from './ActionField.svelte';
+  import Icon from './Icon.svelte';
   import MsSlider from './MsSlider.svelte';
+  import PressButtons from './PressButtons.svelte';
+  import PressField from './PressField.svelte';
   import Rich from './Rich.svelte';
   import Segmented from './Segmented.svelte';
 
@@ -76,7 +77,7 @@
         onchange={(o) => set(f.id, o)}
       />
     {:else if f.kind === 'action'}
-      <ActionField label={label(f)} value={v as Action | undefined} layers={f.layers} optional={f.optional} onchange={(a) => set(f.id, a)} />
+      <PressField label={label(f)} value={v as Action | undefined} layers={f.layers} optional={f.optional} onchange={(a) => set(f.id, a)} />
     {:else if f.kind === 'hold'}
       <fieldset>
         <legend class="mb-1.5 text-sm font-medium">{label(f)}</legend>
@@ -93,23 +94,22 @@
       {@const steps = v as Action[]}
       <fieldset class="text-sm">
         <legend class="mb-1.5 font-medium">{label(f)}</legend>
-        <ol class="mb-2 space-y-1.5 empty:hidden">
+        <ol class="mb-2.5 space-y-1 empty:hidden">
           {#each steps as s, i (i)}
-            <li class="flex items-center gap-2 rounded-lg border border-border-strong py-0.5 pr-0.5 pl-3">
-              <span class="text-muted">{i + 1}.</span>
-              <span class="min-w-0 flex-1 font-semibold break-words">{phrase(s)}</span>
+            <li class="flex items-center gap-2">
+              <span class="w-5 text-right text-muted tabular-nums">{i + 1}.</span>
+              <span class="cap cap-changed break-words">{phrase(s)}</span>
               <button
                 type="button"
-                class="grid size-8 place-items-center rounded-lg text-muted hover:bg-panel-2 hover:text-fg"
+                class="btn-icon"
                 aria-label={t('field.clear', { name: `${i + 1}. ${phrase(s)}` })}
-                onclick={() => set(f.id, steps.filter((_, n) => n !== i))}><span aria-hidden="true">✕</span></button
+                onclick={() => set(f.id, steps.filter((_, n) => n !== i))}><Icon name="close" /></button
               >
             </li>
           {/each}
         </ol>
-        <button type="button" class="btn" onclick={() => picker.show(label(f), (a) => set(f.id, [...steps, a]), { mods: true })}
-          ><span aria-hidden="true">+</span> {t('field.addStep')}</button
-        >
+        <p class="mb-1.5">{t('field.addStep')}</p>
+        <PressButtons title={label(f)} strong={!steps.length} onpick={(a) => set(f.id, [...steps, a])} />
       </fieldset>
     {/if}
   {/each}
@@ -118,12 +118,12 @@
   {#if ui.advanced && code && !used}
     <p class="text-xs text-muted">
       {t('recipe.code')}
-      <code class="mt-1 block max-h-24 overflow-y-auto rounded-lg bg-panel-2 p-2 font-mono break-words text-fg select-text">{code}</code>
+      <code class="mt-1 block max-h-24 overflow-y-auto rounded-md bg-panel-2 p-2 font-mono break-words text-fg select-text">{code}</code>
     </p>
   {/if}
 
   {#if used}
-    <p class="text-sm font-semibold text-ok"><span aria-hidden="true">✓</span> {t('ideas.used')}</p>
+    <p class="flex items-center gap-1.5 text-sm font-semibold text-ok"><Icon name="check" />{t('ideas.used')}</p>
   {:else}
     <div class="flex flex-wrap items-center gap-3">
       <button class="btn-primary" disabled={!code}>{t('ideas.use')}</button>

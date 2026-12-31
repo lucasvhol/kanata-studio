@@ -13,11 +13,11 @@
   import EngineDialog from './lib/components/EngineDialog.svelte';
   import ExploreDialog from './lib/components/ExploreDialog.svelte';
   import HelpDialog from './lib/components/HelpDialog.svelte';
+  import Icon from './lib/components/Icon.svelte';
   import KbdPreview from './lib/components/KbdPreview.svelte';
   import KeyboardDialog from './lib/components/KeyboardDialog.svelte';
   import Keyboard from './lib/components/Keyboard.svelte';
   import KeyPickerDialog from './lib/components/KeyPickerDialog.svelte';
-  import LanguageSelect from './lib/components/LanguageSelect.svelte';
   import LayerBar from './lib/components/LayerBar.svelte';
   import LogDrawer from './lib/components/LogDrawer.svelte';
   import Mouse from './lib/components/Mouse.svelte';
@@ -39,6 +39,7 @@
   import { theme } from './lib/theme.svelte';
   import { ui } from './lib/ui.svelte';
   import { updates } from './lib/updates.svelte';
+  import icon from '../src-tauri/icons/64x64.png';
 
   theme.apply();
 
@@ -80,6 +81,25 @@
     await tick();
     document.getElementById('panel-title')?.focus();
   }
+
+  let board = $derived(studio.layouts.find((l) => l.kind === 'keyboard'));
+  let mouse = $derived(studio.layouts.find((l) => l.kind === 'mouse'));
+
+  /** Hidden, it still opens for the key that was clicked, until "Done". */
+  let sidebar = $derived(ui.sidebar || !!studio.selectedKey || ui.tourOpen);
+
+  function toggleSidebar() {
+    const open = !sidebar;
+    if (!open) studio.selectedKey = null;
+    ui.setSidebar(open);
+  }
+
+  // The settings may open over the key or make the keyboard smaller.
+  $effect(() => {
+    const key = studio.selectedKey;
+    if (!key) return;
+    void tick().then(() => document.querySelector(`main [data-key="${CSS.escape(key)}"]`)?.scrollIntoView({ block: 'nearest' }));
+  });
 
   /** Whether any key in the pictures opens a layer, for the legend. */
   let opensLayers = $derived((studio.project?.layers.length ?? 0) > 1);
@@ -171,116 +191,137 @@
 >
 
 <div class="@container/app flex h-full flex-col">
-  <header class="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-border bg-panel px-4 py-2">
-    <div class="mr-2 flex items-center gap-2">
-      <span class="grid size-8 place-items-center rounded-lg bg-accent text-sm font-bold text-accent-fg" aria-hidden="true">K</span>
-      <h1 class="text-sm font-semibold">Kanata Studio</h1>
-    </div>
-
-    <div class="flex gap-1" data-tour="undo">
-      <button class="btn" disabled={!studio.canUndo} title={t('header.undo')} onclick={() => studio.undo()}>
-        <span aria-hidden="true">↶</span> {t('common.undo')}
-      </button>
-      <button class="btn" disabled={!studio.canRedo} title={t('header.redo')} aria-label={t('common.redo')} onclick={() => studio.redo()}>
-        <span aria-hidden="true">↷</span>
-      </button>
-    </div>
-    <button class="btn" data-tour="explore" title={t('explore.title')} onclick={() => (ui.exploreOpen = true)}
-      ><span aria-hidden="true">✦</span> {t('header.explore')}</button
-    >
-
-    <div class="ml-auto flex flex-wrap items-center gap-2">
-      <div data-tour="runner"><RunnerControl /></div>
-      <span class="h-6 w-px bg-border" aria-hidden="true"></span>
-      <LanguageSelect />
-      <button class="btn" onclick={() => (ui.settingsOpen = true)}><span aria-hidden="true">⚙</span> {t('header.settings')}</button>
-      <button class="btn" data-tour="help" onclick={() => (ui.helpOpen = true)}><span aria-hidden="true">?</span> {t('header.help')}</button>
+  <!-- Work on the left, kanata in the middle, and only what is rarely needed at
+       the edge of the window. -->
+  <header class="topbar">
+    <div class="flex items-center gap-1">
+      <div class="brand flex items-center gap-2.5">
+        <img src={icon} alt="" class="size-7" />
+        <h1 class="word text-sm font-semibold whitespace-nowrap">Kanata Studio</h1>
+      </div>
+      <div class="flex" data-tour="undo">
+        <button class="btn-icon" disabled={!studio.canUndo} title={t('header.undo')} aria-label={t('common.undo')} onclick={() => studio.undo()}
+          ><Icon name="undo" /></button
+        >
+        <button class="btn-icon" disabled={!studio.canRedo} title={t('header.redo')} aria-label={t('common.redo')} onclick={() => studio.redo()}
+          ><Icon name="redo" /></button
+        >
+      </div>
+      <!-- Only stands out while there is something to save. -->
       <button
         data-tour="save"
-        class="btn-primary"
+        class="{studio.dirty ? 'btn-primary' : 'btn'} ml-1 whitespace-nowrap"
         disabled={!studio.native || !!studio.problem}
         title={studio.native ? t('header.saveHint') : t('header.saveDesktopOnly')}
-        onclick={saveAndApply}
+        onclick={saveAndApply}>{t('header.save')}</button
       >
-        {#if studio.dirty}<span class="mr-1 inline-block size-2 rounded-full bg-accent-fg" aria-hidden="true"></span>{/if}
-        {t('header.save')}
-      </button>
+    </div>
+
+    <div data-tour="runner"><RunnerControl /></div>
+
+    <div class="flex items-center justify-end">
+      <button class="btn-quiet" data-tour="explore" title={t('explore.title')} onclick={() => (ui.exploreOpen = true)}
+        ><Icon name="explore" /><span class="word">{t('header.explore')}</span></button
+      >
+      <button class="btn-icon" title={t('header.settings')} aria-label={t('header.settings')} onclick={() => (ui.settingsOpen = true)}
+        ><Icon name="settings" class="size-4.5" /></button
+      >
+      <button class="btn-icon" data-tour="help" title={t('header.help')} aria-label={t('header.help')} onclick={() => (ui.helpOpen = true)}
+        ><Icon name="help" class="size-4.5" /></button
+      >
     </div>
   </header>
 
   <Banner />
 
-  <div class="flex min-h-0 flex-1 flex-col @max-[66rem]/app:overflow-y-auto @min-[66rem]/app:flex-row">
-    <main class="flex min-w-0 flex-col gap-4 p-5 @min-[66rem]/app:flex-1 @min-[66rem]/app:overflow-y-auto" aria-label={t('app.main')}>
-      <LayerBar />
+  <div class="workspace" class:editing={!!studio.selectedKey}>
+    <main class="@container/main min-w-0 px-5 pt-1 pb-6" aria-label={t('app.main')}>
+      <div class="mx-auto flex flex-col gap-3" style:max-width="{Math.max(60, studio.keyboard.width * 3.75)}rem">
+        <LayerBar>
+          {#snippet tools()}
+            <button
+              data-tour="capture"
+              class={studio.capturing ? 'btn-on' : 'btn'}
+              aria-pressed={studio.capturing}
+              onclick={() => {
+                studio.capturing = !studio.capturing;
+                if (studio.capturing) ui.announce(t('header.findHint'));
+              }}
+              title={t('header.findHint')}
+            >
+              <Icon name="find" />
+              {studio.capturing ? t('header.finding') : t('header.find')}
+            </button>
+            <button
+              class="btn"
+              aria-expanded={sidebar}
+              aria-controls={sidebar ? 'key-settings' : undefined}
+              title={sidebar ? t('panel.hide') : t('panel.show')}
+              onclick={toggleSidebar}
+              ><Icon name={sidebar ? 'sidebar-open' : 'sidebar'} /><span class="side-word">{sidebar ? t('panel.hide') : t('panel.show')}</span></button
+            >
+          {/snippet}
+        </LayerBar>
 
-      {#each studio.layouts as layout (layout.kind)}
-        <section
-          class="rounded-2xl border border-border bg-panel p-4 shadow-sm"
-          aria-labelledby="layout-{layout.kind}"
-          data-tour={layout.kind}
-          id={layout.kind}
-        >
-          <div class="mb-3 flex flex-wrap items-center gap-2">
-            <h2 id="layout-{layout.kind}" class="text-sm font-semibold">{layoutName(layout)}</h2>
-            {#if layout.kind === 'keyboard'}
-              <button class="btn-quiet underline" onclick={() => (ui.keyboardOpen = true)}>{t('keyboard.change')}</button>
-              <button
-                data-tour="capture"
-                class="ml-auto {studio.capturing ? 'btn-on animate-pulse' : 'btn'}"
-                aria-pressed={studio.capturing}
-                onclick={() => {
-                  studio.capturing = !studio.capturing;
-                  if (studio.capturing) ui.announce(t('header.findHint'));
-                }}
-                title={t('header.findHint')}
-              >
-                <span aria-hidden="true">◎</span>
-                {studio.capturing ? t('header.finding') : t('header.find')}
-              </button>
+        {#if board?.kind === 'keyboard'}
+          {@const name = layoutName(board)}
+          <section class="space-y-2" aria-labelledby="layout-keyboard" id="keyboard">
+            <h2 id="layout-keyboard" class="sr-only">{name}</h2>
+            <div data-tour="keyboard">
+              <Keyboard
+                layout={board}
+                label={name}
+                summarize={summary}
+                {spoken}
+                {accentFor}
+                selected={studio.selectedKey}
+                pressed={studio.pressed}
+                onselect={select}
+              />
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-xs text-muted">
+              <ul class="flex flex-wrap gap-x-4 gap-y-1" aria-label={t('legend.label')}>
+                <li class="flex items-center gap-1.5"><span class="swatch changed"></span>{t('legend.changed')}</li>
+                {#if !studio.isBase}
+                  <li class="flex items-center gap-1.5">
+                    <span class="swatch inherited"></span>{t('legend.inherited', { base: studio.baseLayer })}
+                  </li>
+                {/if}
+                <li class="flex items-center gap-1.5"><span class="swatch selected"></span>{t('legend.selected')}</li>
+                <li class="flex items-center gap-1.5"><span class="swatch pressed"></span>{t('legend.pressed')}</li>
+                {#if opensLayers}<li class="flex items-center gap-1.5"><Icon name="layer" class="size-3.5" />{t('legend.layer')}</li>{/if}
+              </ul>
+              <p class="flex flex-wrap items-center gap-x-2">
+                <span aria-hidden="true">{name}</span>
+                <button class="link min-h-6" onclick={() => (ui.keyboardOpen = true)}>{t('keyboard.change')}</button>
+              </p>
+            </div>
+          </section>
+        {/if}
+
+        <div class="mt-3 grid gap-x-12 gap-y-7 @min-[46rem]/main:grid-cols-2">
+          {#if mouse}
+            <section aria-labelledby="layout-mouse" data-tour="mouse" id="mouse">
+              <h2 id="layout-mouse" class="mb-1 flex min-h-9 items-center text-base font-semibold">{layoutName(mouse)}</h2>
+              <Mouse summarize={summary} {accentFor} selected={studio.selectedKey} pressed={studio.pressed} onselect={select} />
+            </section>
+          {/if}
+          <div class="space-y-7">
+            <OffKeyboard summarize={summary} />
+            {#if board}
+              <Combos />
+              {#if runner.settings?.perApp && os === 'windows'}<Apps />{/if}
             {/if}
           </div>
-          {#if layout.kind === 'keyboard'}
-            <Keyboard
-              {layout}
-              label={layoutName(layout)}
-              summarize={summary}
-              {spoken}
-              {accentFor}
-              selected={studio.selectedKey}
-              pressed={studio.pressed}
-              onselect={select}
-            />
-            <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label={t('legend.label')}>
-              <li class="flex items-center gap-1.5"><span class="legend-swatch changed"></span>{t('legend.changed')}</li>
-              {#if !studio.isBase}
-                <li class="flex items-center gap-1.5">
-                  <span class="legend-swatch inherited"></span>{t('legend.inherited', { base: studio.baseLayer })}
-                </li>
-              {/if}
-              <li class="flex items-center gap-1.5"><span class="legend-swatch selected"></span>{t('legend.selected')}</li>
-              <li class="flex items-center gap-1.5"><span class="legend-swatch pressed"></span>{t('legend.pressed')}</li>
-              {#if opensLayers}<li class="flex items-center gap-1.5"><span aria-hidden="true">▸</span>{t('legend.layer')}</li>{/if}
-            </ul>
-          {:else}
-            <div class="max-w-xl">
-              <Mouse summarize={summary} {accentFor} selected={studio.selectedKey} pressed={studio.pressed} onselect={select} />
-            </div>
-          {/if}
-        </section>
-        {#if layout.kind === 'keyboard'}
-          <OffKeyboard summarize={summary} />
-          <Combos />
-          {#if runner.settings?.perApp && os === 'windows'}<Apps />{/if}
-        {/if}
-      {/each}
+        </div>
 
-      {#if studio.showKbd && ui.advanced}
-        <KbdPreview />
-      {/if}
+        {#if studio.showKbd && ui.advanced}
+          <KbdPreview />
+        {/if}
+      </div>
     </main>
 
-    <ActionPanel />
+    {#if sidebar}<ActionPanel />{/if}
   </div>
 
   {#if runner.showLogs && ui.advanced}
@@ -306,32 +347,108 @@
 <Tour />
 
 <style>
-  .legend-swatch {
+  .topbar {
+    display: flex;
+    min-height: 3.25rem;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 0.5rem;
+    padding: 0.375rem 1.25rem;
+  }
+  .brand {
+    margin-right: 0.75rem;
+  }
+  @container app (min-width: 56rem) {
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+    }
+  }
+
+  /* Narrow: one column that scrolls, with the key settings at the bottom. */
+  .workspace {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .workspace main {
+    flex: 1 0 auto;
+  }
+  .editing {
+    scroll-padding-bottom: 54cqh;
+  }
+  @container app (min-width: 66rem) {
+    .workspace {
+      flex-direction: row;
+      overflow: hidden;
+    }
+    .workspace main {
+      flex: 1 1 0;
+      overflow-y: auto;
+    }
+  }
+  /* The symbols stay when there is no room for the words, which are then only
+     read out and shown as a hint. */
+  @container app (max-width: 48rem) {
+    .brand {
+      margin-right: 0;
+    }
+    .word {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  @container main (max-width: 48rem) {
+    .side-word {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  .swatch {
     display: inline-block;
-    width: 1.1rem;
-    height: 0.8rem;
-    border-radius: 3px;
-    border: 1px solid var(--key-side);
+    width: 1.125rem;
+    height: 0.9375rem;
+    border: 1.5px solid var(--key-side);
+    border-bottom-width: 3px;
+    border-radius: 4px;
     background: var(--key-top);
   }
-  .legend-swatch.changed {
+  .changed {
+    border-color: var(--key-changed-side);
     background: var(--key-changed);
   }
-  .legend-swatch.inherited {
+  .inherited {
     border: 1.5px dashed var(--key-transparent);
+    background: none;
   }
-  .legend-swatch.selected {
-    border: 2px solid var(--key-selected);
+  .selected {
+    outline: 2px solid var(--key-selected);
+    outline-offset: 1px;
+    margin-inline: 3px;
   }
-  .legend-swatch.pressed {
+  /* Pushed down, so its body no longer shows below. */
+  .pressed {
+    height: 0.75rem;
+    border: 0;
+    transform: translateY(1.5px);
     background: var(--key-pressed);
   }
   @media (forced-colors: active) {
-    .legend-swatch.changed {
+    .changed {
       border: 2px solid Highlight;
-    }
-    .legend-swatch.selected {
-      border-width: 4px;
     }
   }
 </style>

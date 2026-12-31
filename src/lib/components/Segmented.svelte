@@ -13,7 +13,7 @@
 
 <fieldset>
   <legend class="mb-1.5 text-sm font-medium">{label}</legend>
-  <div class="inline-flex flex-wrap gap-0.5 rounded-lg border border-border-strong bg-panel-2 p-0.5">
+  <div class="inline-flex flex-wrap gap-0.5 rounded-lg bg-panel-2 p-1">
     {#each options as o (o.value)}
       <label class="segment relative cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium" class:on={value === o.value}>
         <input class="sr-only" type="radio" name={id} checked={value === o.value} onchange={() => onchange(o.value)} />
@@ -25,17 +25,17 @@
 
 <style>
   .segment {
-    color: var(--muted);
-  }
-  .segment:hover {
     color: var(--fg);
   }
+  .segment:not(.on):hover {
+    background: var(--fill);
+  }
   .segment.on {
-    background: var(--accent);
-    color: var(--accent-fg);
+    background: var(--ink);
+    color: var(--ink-fg);
   }
   .segment:has(:focus-visible) {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--ink);
     outline-offset: 2px;
   }
   @media (forced-colors: active) {

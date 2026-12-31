@@ -52,23 +52,20 @@
 
 <Modal open={ui.exploreOpen} title={t('explore.title')} width="w-[68rem]" onclose={close}>
   <p class="mb-5 text-sm text-muted">{t('explore.intro')}</p>
-  <div class="space-y-7">
-    {#each LEVELS as level, i (level.id)}
+  <div class="space-y-9">
+    {#each LEVELS as level (level.id)}
       <section aria-labelledby="explore-{level.id}">
-        <div class="mb-3 flex items-center gap-3">
-          <span class="grid size-8 shrink-0 place-items-center rounded-full bg-accent font-semibold text-accent-fg" aria-hidden="true">{i + 1}</span>
-          <div>
-            <h3 id="explore-{level.id}" class="text-base font-semibold">{t(`explore.${level.id}`)}</h3>
-            <p class="text-sm text-muted">{t(`explore.${level.id}Body`)}</p>
-          </div>
-        </div>
-        <ul class="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3">
+        <h3 id="explore-{level.id}" class="text-lg font-semibold">{t(`explore.${level.id}`)}</h3>
+        <p class="text-sm text-muted">{t(`explore.${level.id}Body`)}</p>
+        <ul class="mt-2 grid grid-cols-[repeat(auto-fill,minmax(24rem,1fr))] gap-x-10">
           {#each level.items as item (item)}
-            <li class="flex flex-col gap-1.5 rounded-xl border border-border-strong p-4 text-sm">
-              <h4 class="font-semibold">{t(item)}</h4>
-              <p><Rich key={`${item}.body`} /></p>
-              <p class="text-xs text-muted">{t('recipe.example', { example: t(`${item}.example`) })}</p>
-              <button class="btn mt-auto self-start" aria-label="{t('explore.try')}: {t(item)}" onclick={() => start(item)}>{t('explore.try')}</button>
+            <li class="flex items-start gap-4 border-b border-border py-3.5 text-sm">
+              <div class="min-w-0 flex-1">
+                <h4 class="font-semibold">{t(item)}</h4>
+                <p class="mt-0.5"><Rich key={`${item}.body`} /></p>
+                <p class="mt-0.5 text-xs text-muted">{t('recipe.example', { example: t(`${item}.example`) })}</p>
+              </div>
+              <button class="btn shrink-0" aria-label="{t('explore.try')}: {t(item)}" onclick={() => start(item)}>{t('explore.try')}</button>
             </li>
           {/each}
         </ul>
@@ -76,8 +73,8 @@
     {/each}
 
     <section aria-labelledby="explore-ready">
-      <h3 id="explore-ready" class="text-base font-semibold">{t('explore.ready')}</h3>
-      <p class="mb-3 text-sm text-muted">{t('explore.readyBody')}</p>
+      <h3 id="explore-ready" class="text-lg font-semibold">{t('explore.ready')}</h3>
+      <p class="mb-2 text-sm text-muted">{t('explore.readyBody')}</p>
       <IdeaList notify all />
     </section>
   </div>

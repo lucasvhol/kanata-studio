@@ -12,7 +12,6 @@ export const zhCN: Messages = {
   'common.next': '下一步',
   'common.undo': '撤销',
   'common.redo': '重做',
-  'common.change': '更改',
   'common.save': '保存',
 
   'header.find': '按一下来查找按键',
@@ -39,6 +38,8 @@ export const zhCN: Messages = {
   'runner.failed': '运行失败',
   'runner.start': '启动 kanata',
   'runner.stop': '停止 kanata',
+  'runner.startShort': '启动',
+  'runner.stopShort': '停止',
   'runner.reload': '重新加载已保存的设置',
   'runner.reloaded': 'kanata 已重新加载设置。',
   'runner.onLayer': '当前层：{layer}',
@@ -173,6 +174,8 @@ export const zhCN: Messages = {
   'say.redone': '已重做',
 
   'panel.label': '按键设置',
+  'panel.hide': '隐藏侧边栏',
+  'panel.show': '显示侧边栏',
   'panel.emptyTitle': '修改按键',
   'panel.step1': '在图片中点击一个按键或鼠标键。',
   'panel.step2': '选择它的功能。',
@@ -203,7 +206,13 @@ export const zhCN: Messages = {
 
   'panel.acts': '充当',
   'panel.nothingChosen': '尚未选择',
-  'panel.chooseKey': '选择按键',
+
+  'press.start': '按下按键',
+  'press.now': '请按下想要的按键或快捷键…',
+  'press.hint': '任何按键都可以，包括 Esc。{seconds} 秒内没有按键就会停止。Windows 保留的快捷键（如 Win+L）请从列表中选择。',
+  'press.list': '从列表中选择',
+  'press.stopped': '已停止，没有任何更改。',
+
   'panel.withMods': '同时按下（可选）',
   'panel.shortcuts': '或选择常用快捷键',
 
@@ -218,7 +227,6 @@ export const zhCN: Messages = {
 
   'panel.whenTapped': '轻按时',
   'panel.whenHeld': '按住时',
-  'panel.chooseHeld': '请选择…',
   'panel.holdNeeded': '现在请选择按住时的功能。',
   'panel.holdMods': '按住时充当',
   'panel.holdLayers': '按住时打开层',
@@ -624,9 +632,9 @@ export const zhCN: Messages = {
   'tour.skip': '跳过导览',
   'tour.finish': '完成',
   'tour.keyboard.title': '您的键盘',
-  'tour.keyboard.body': '点击任意按键即可修改它的功能。修改过的按键会有底色。如果图片与您的键盘不像，请点击“更换键盘”。',
+  'tour.keyboard.body': '点击任意按键即可修改它的功能。修改过的按键显示为蓝色。如果图片与您的键盘不像，请点击“更换键盘”。',
   'tour.panel.title': '选择功能',
-  'tour.panel.body': '在这里决定所选按键的功能。没有选中按键时，这里会显示一些现成的修改供您开始。',
+  'tour.panel.body': '在这里决定所选按键的功能：按下想要的按键，或从列表中选择。没有选中按键时，这里会显示一些现成的修改。“隐藏侧边栏”可以为键盘留出更多空间。',
   'tour.capture.title': '按一下来查找按键',
   'tour.capture.body': '不确定是哪个按键？点击这里，然后按下实际的按键或鼠标键。',
   'tour.layers.title': '层',

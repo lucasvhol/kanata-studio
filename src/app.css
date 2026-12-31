@@ -1,54 +1,69 @@
 @import 'tailwindcss';
 
-/* Theme tokens. Components only use these, never raw colours. */
+/*
+ * Theme tokens. Components only use these, never raw colours.
+ *
+ * Three colours carry a meaning, and nothing else may use them:
+ *   key-changed  the blue key of the app icon: something the user changed
+ *   ink          what is selected or switched on
+ *   accent       a button that does something
+ */
 :root {
   color-scheme: light;
-  --bg: oklch(97.5% 0.005 260);
+  --bg: oklch(95.6% 0.011 264);
   --panel: oklch(100% 0 0);
-  --panel-2: oklch(95.5% 0.006 260);
-  --fg: oklch(24% 0.02 265);
-  --muted: oklch(46% 0.02 265);
-  --border: oklch(88% 0.008 260);
-  --border-strong: oklch(58% 0.015 260);
-  --accent: oklch(52% 0.19 258);
+  --panel-2: oklch(95.2% 0.011 264);
+  --fg: oklch(25.5% 0.027 272);
+  --muted: oklch(45% 0.026 268);
+  --border: oklch(88% 0.014 264);
+  --border-strong: oklch(57% 0.024 266);
+  --ink: oklch(25.5% 0.027 272);
+  --ink-fg: oklch(100% 0 0);
+  --tint: oklch(40% 0.11 264);
+  --accent: oklch(50% 0.2 262);
   --accent-fg: oklch(100% 0 0);
-  --ok: oklch(50% 0.13 150);
-  --err: oklch(52% 0.2 25);
+  --link: oklch(48% 0.19 262);
+  --ok: oklch(48% 0.13 150);
+  --err: oklch(51% 0.2 25);
 
-  --key-top: oklch(99.5% 0.002 260);
-  --key-side: oklch(84% 0.01 260);
-  --key-legend: oklch(46% 0.02 265);
-  --key-label: oklch(22% 0.02 265);
-  --key-changed: oklch(93% 0.035 258);
-  --key-pressed: oklch(84% 0.09 258);
-  --key-selected: oklch(52% 0.19 258);
-  --key-transparent: oklch(62% 0.01 260);
-  --mouse-body: oklch(93% 0.006 260);
+  --case: oklch(89.5% 0.021 264);
+  --key-top: oklch(100% 0 0);
+  --key-side: oklch(80% 0.028 264);
+  --key-legend: oklch(46% 0.026 268);
+  --key-label: oklch(25.5% 0.027 272);
+  --key-changed: oklch(74.5% 0.131 261);
+  --key-changed-side: oklch(62% 0.19 262);
+  --key-changed-label: oklch(25.5% 0.027 272);
+  --key-pressed: oklch(65.7% 0.182 262);
+  --key-selected: oklch(25.5% 0.027 272);
+  --key-transparent: oklch(57% 0.03 266);
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: oklch(17% 0.012 265);
-  --panel: oklch(21% 0.014 265);
-  --panel-2: oklch(25% 0.016 265);
-  --fg: oklch(94% 0.008 265);
-  --muted: oklch(74% 0.015 265);
-  --border: oklch(32% 0.016 265);
-  --border-strong: oklch(56% 0.016 265);
-  --accent: oklch(74% 0.14 258);
-  --accent-fg: oklch(16% 0.02 265);
-  --ok: oklch(76% 0.15 150);
-  --err: oklch(74% 0.16 25);
+  --bg: oklch(19.5% 0.02 268);
+  --panel: oklch(24.5% 0.024 268);
+  --panel-2: oklch(29.5% 0.026 268);
+  --fg: oklch(95% 0.008 265);
+  --muted: oklch(77% 0.02 266);
+  --border: oklch(34% 0.024 268);
+  --border-strong: oklch(60% 0.026 266);
+  --ink: oklch(96% 0.008 265);
+  --ink-fg: oklch(22% 0.026 270);
+  --tint: oklch(90% 0.04 264);
+  --accent: oklch(53% 0.2 262);
+  --accent-fg: oklch(100% 0 0);
+  --link: oklch(78% 0.11 261);
+  --ok: oklch(77% 0.15 150);
+  --err: oklch(75% 0.15 25);
 
-  --key-top: oklch(30% 0.016 265);
-  --key-side: oklch(21% 0.014 265);
-  --key-legend: oklch(76% 0.015 265);
+  --case: oklch(14.5% 0.018 268);
+  --key-top: oklch(34% 0.026 268);
+  --key-side: oklch(25% 0.022 268);
+  --key-legend: oklch(79% 0.018 266);
   --key-label: oklch(97% 0.006 265);
-  --key-changed: oklch(34% 0.05 258);
-  --key-pressed: oklch(44% 0.11 258);
-  --key-selected: oklch(78% 0.13 258);
-  --key-transparent: oklch(52% 0.015 265);
-  --mouse-body: oklch(27% 0.015 265);
+  --key-selected: oklch(97% 0.006 265);
+  --key-transparent: oklch(58% 0.025 266);
 }
 
 @theme inline {
@@ -59,8 +74,11 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
+  --color-ink: var(--ink);
+  --color-ink-fg: var(--ink-fg);
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
+  --color-link: var(--link);
   --color-ok: var(--ok);
   --color-err: var(--err);
   /* Made by the Braille Institute so that similar characters (I l 1, O 0) cannot
@@ -71,6 +89,15 @@
   /* The smallest text in the app. Chinese characters need the extra pixel. */
   --text-xs: 0.8125rem;
   --font-mono: 'Atkinson Hyperlegible Mono Variable', 'Cascadia Code', ui-monospace, 'Microsoft YaHei UI', 'PingFang SC', monospace;
+}
+
+:root {
+  /* Fills that work on the ground and on a panel alike. */
+  --fill: color-mix(in srgb, var(--tint) 9%, transparent);
+  --fill-hover: color-mix(in srgb, var(--tint) 16%, transparent);
+  --lift: 0 0.75rem 2.5rem -0.75rem rgb(12 16 34 / 0.45), 0 0.125rem 0.375rem rgb(12 16 34 / 0.12);
+  accent-color: var(--ink);
+  scrollbar-color: color-mix(in srgb, var(--ink) 34%, transparent) transparent;
 }
 
 html,
@@ -85,9 +112,15 @@ body {
   color: var(--fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  caret-color: var(--accent);
   /* No single words left over on the last line. Inherited by everything. */
   text-wrap: pretty;
   user-select: none;
+}
+
+::selection {
+  background: var(--key-changed);
+  color: var(--key-changed-label);
 }
 
 h1,
@@ -108,7 +141,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -132,25 +165,83 @@ h2[tabindex='-1']:focus-visible {
   .btn-on,
   .btn-primary,
   .btn-quiet {
-    @apply min-h-9 cursor-pointer rounded-lg border px-3 py-1.5 text-sm font-medium disabled:cursor-default disabled:opacity-50;
+    @apply inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium disabled:cursor-default disabled:opacity-50;
+    transition: background-color 120ms ease;
   }
   .btn {
-    @apply border-border-strong bg-panel-2 not-disabled:hover:border-accent;
+    background: var(--fill);
   }
-  .btn-on,
+  .btn-quiet:not(:disabled):hover {
+    background: var(--fill);
+  }
+  .btn:not(:disabled):hover {
+    background: var(--fill-hover);
+  }
+  .btn-on {
+    @apply bg-ink text-ink-fg;
+  }
   .btn-primary {
-    @apply border-accent bg-accent font-semibold text-accent-fg;
+    @apply bg-accent font-semibold text-accent-fg;
   }
-  .btn-quiet {
-    @apply border-transparent text-muted hover:bg-panel-2 hover:text-fg;
+  .btn-primary:not(:disabled):hover {
+    background: color-mix(in oklab, var(--accent) 88%, black);
   }
-  /* Symbols in front of button texts. */
-  :is(.btn, .btn-on) > [aria-hidden] {
-    font-size: 1.15em;
-    line-height: 1;
+  /* Only an icon. Its name is in aria-label and title. */
+  .btn-icon {
+    @apply grid size-9 shrink-0 cursor-pointer place-items-center rounded-md text-muted disabled:cursor-default disabled:opacity-50;
+    transition: background-color 120ms ease;
+  }
+  .btn-icon:not(:disabled):hover {
+    @apply text-fg;
+    background: var(--fill);
+  }
+  .link {
+    @apply cursor-pointer font-medium text-link underline underline-offset-3;
+    text-decoration-thickness: 1px;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
   }
   .field {
-    @apply rounded-lg border border-border-strong bg-panel-2 px-3 py-1.5 text-sm text-fg placeholder:text-muted;
+    @apply min-h-9 rounded-md border border-border-strong bg-panel px-3 py-1.5 text-sm text-fg placeholder:text-muted;
+  }
+  /* One of several things to choose, larger than a button. */
+  .choice {
+    @apply flex cursor-pointer gap-3 rounded-lg p-3;
+    background: var(--fill);
+    transition: background-color 120ms ease;
+  }
+  .choice:not(:has(:disabled)):hover {
+    background: var(--fill-hover);
+  }
+  .choice:has(:checked) {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+  }
+  .choice:has(:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  /* A key outside the big picture. Drawn like those in it, and like the icon. */
+  .cap {
+    @apply inline-flex max-w-full items-center justify-center gap-1.5 rounded-lg px-2.5 text-center text-sm font-semibold;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    border: 2px solid var(--key-side);
+    border-bottom-width: 5px;
+    background: var(--key-top);
+    color: var(--key-label);
+  }
+  .cap-changed {
+    border-color: var(--key-changed-side);
+    background: var(--key-changed);
+    color: var(--key-changed-label);
+  }
+  .cap-empty {
+    border: 2px dashed var(--key-transparent);
+    background: none;
+    color: var(--muted);
+    font-weight: 500;
   }
 }
 
@@ -159,25 +250,39 @@ h2[tabindex='-1']:focus-visible {
 @media (forced-colors: active) {
   :root,
   :root[data-theme='dark'] {
+    --case: Canvas;
     --key-top: Canvas;
     --key-side: CanvasText;
     --key-label: CanvasText;
     --key-legend: CanvasText;
     --key-changed: Canvas;
+    --key-changed-side: Highlight;
+    --key-changed-label: CanvasText;
     --key-pressed: Canvas;
     --key-selected: Highlight;
     --key-transparent: GrayText;
-    --mouse-body: Canvas;
+    --ink: Highlight;
+    --ink-fg: HighlightText;
     --accent: Highlight;
     --accent-fg: HighlightText;
+    --link: LinkText;
     --ok: Highlight;
     --err: Highlight;
     --muted: CanvasText;
+  }
+  /* Buttons have no edge of their own here without their fill. */
+  .btn,
+  .choice {
+    border: 1px solid ButtonText;
+  }
+  .cap-changed {
+    border-color: Highlight;
   }
   /* Filled in with system colours above, so the browser must not repaint them:
      it would put the text on a plate of its own colour. */
   .btn-on,
   .btn-primary,
+  .bg-ink,
   .bg-accent,
   .bg-ok,
   .bg-err,

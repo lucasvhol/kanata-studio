@@ -1,16 +1,13 @@
-<!-- In the header, so people who cannot read the current language still find it. -->
+<!-- Always in view, so people who cannot read the current language still find it. -->
 <script lang="ts">
   import { i18n, LOCALES, t, type Locale } from '../i18n/index.svelte';
+  import Icon from './Icon.svelte';
 </script>
 
-<label class="btn flex items-center gap-1.5 !py-0 !pr-1.5" title={t('header.language')}>
-  <svg viewBox="0 0 16 16" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
-    <circle cx="8" cy="8" r="6.5" />
-    <ellipse cx="8" cy="8" rx="2.8" ry="6.5" />
-    <path d="M1.8 6h12.4M1.8 10h12.4" />
-  </svg>
+<label class="language flex cursor-pointer items-center gap-1.5 rounded-md text-muted hover:text-fg" title={t('header.language')}>
+  <Icon name="globe" class="size-3.5" />
   <select
-    class="cursor-pointer bg-transparent py-1.5 text-sm outline-none [field-sizing:content]"
+    class="cursor-pointer bg-transparent py-1 text-xs outline-none [field-sizing:content]"
     aria-label={t('header.language')}
     value={i18n.locale}
     onchange={(e) => i18n.set(e.currentTarget.value as Locale)}
@@ -20,3 +17,10 @@
     {/each}
   </select>
 </label>
+
+<style>
+  .language:has(:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+</style>

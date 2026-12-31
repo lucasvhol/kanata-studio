@@ -12,7 +12,6 @@ export const es: Messages = {
   'common.next': 'Siguiente',
   'common.undo': 'Deshacer',
   'common.redo': 'Rehacer',
-  'common.change': 'Cambiar',
   'common.save': 'Guardar',
 
   // ---- header ----
@@ -41,6 +40,8 @@ export const es: Messages = {
   'runner.failed': 'Falló',
   'runner.start': 'Iniciar kanata',
   'runner.stop': 'Detener kanata',
+  'runner.startShort': 'Iniciar',
+  'runner.stopShort': 'Detener',
   'runner.reload': 'Volver a cargar la configuración guardada',
   'runner.reloaded': 'Kanata volvió a cargar la configuración guardada.',
   'runner.onLayer': 'en la capa {layer}',
@@ -182,6 +183,8 @@ export const es: Messages = {
 
   // ---- key settings panel ----
   'panel.label': 'Ajustes de la tecla',
+  'panel.hide': 'Ocultar barra lateral',
+  'panel.show': 'Mostrar barra lateral',
   'panel.emptyTitle': 'Cambia una tecla',
   'panel.step1': 'Haz clic en una tecla o en un botón del ratón en la imagen.',
   'panel.step2': 'Elige qué debe hacer.',
@@ -212,7 +215,13 @@ export const es: Messages = {
 
   'panel.acts': 'Funciona como',
   'panel.nothingChosen': 'Nada elegido todavía',
-  'panel.chooseKey': 'Elegir tecla',
+
+  'press.start': 'Presionar una tecla',
+  'press.now': 'Presiona la tecla o el atajo que quieras…',
+  'press.hint': 'Todas las teclas valen, también Esc. Si no presionas ninguna, se detiene a los {seconds} segundos. Los atajos que Windows se reserva, como Win+L, están en la lista.',
+  'press.list': 'Elegir de una lista',
+  'press.stopped': 'Se detuvo. No cambió nada.',
+
   'panel.withMods': 'Junto con (opcional)',
   'panel.shortcuts': 'O elige un atajo común',
 
@@ -227,7 +236,6 @@ export const es: Messages = {
 
   'panel.whenTapped': 'Al tocar',
   'panel.whenHeld': 'Al mantener',
-  'panel.chooseHeld': 'Elegir…',
   'panel.holdNeeded': 'Ahora elige qué pasa al mantener presionada la tecla.',
   'panel.holdMods': 'Al mantener, funciona como',
   'panel.holdLayers': 'Al mantener, abre una capa',
@@ -647,9 +655,9 @@ export const es: Messages = {
   'tour.skip': 'Omitir recorrido',
   'tour.finish': 'Terminar',
   'tour.keyboard.title': 'Tu teclado',
-  'tour.keyboard.body': 'Haz clic en cualquier tecla para cambiar lo que hace. Las teclas cambiadas aparecen en color. Si la imagen no se parece a tu teclado, haz clic en Cambiar teclado.',
+  'tour.keyboard.body': 'Haz clic en cualquier tecla para cambiar lo que hace. Las teclas cambiadas son azules. Si la imagen no se parece a tu teclado, haz clic en Cambiar teclado.',
   'tour.panel.title': 'Elige qué hace',
-  'tour.panel.body': 'Aquí decides qué hace la tecla seleccionada. Cuando no hay ninguna seleccionada, encuentras cambios listos para usar.',
+  'tour.panel.body': 'Aquí decides qué hace la tecla seleccionada: presiona la tecla que quieras o elígela de una lista. Cuando no hay ninguna seleccionada, encuentras aquí cambios listos para usar. Ocultar barra lateral deja más espacio para el teclado.',
   'tour.capture.title': 'Buscar una tecla presionándola',
   'tour.capture.body': '¿No sabes qué tecla es cuál? Haz clic aquí y luego presiona la tecla en tu teclado o el botón en tu ratón.',
   'tour.layers.title': 'Capas',
