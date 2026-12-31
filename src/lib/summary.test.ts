@@ -72,6 +72,7 @@ describe('summarize', () => {
     expect(on('a', '(layer-switch nav)')).toEqual({ main: 'nav' });
     expect(on('a', '(one-shot 2000 (layer-while-held nav))')).toEqual({ main: '1× nav' });
     expect(on('a', '(tap-hold 200 200 (layer-switch nav) lalt)')).toEqual({ main: 'nav', corner: 'Alt' });
+    expect(on('a', '(one-shot 2000 lsft)')).toEqual({ main: '1× Shift', signs: '1× ⇧' });
     expect(on('a', '(tap-dance 250 (a b))')).toEqual({ corner: '2×' });
     expect(on('f7', 'mute')).toEqual({ main: 'Mute', icon: 'mute' });
     expect(on('f7', 'C-mute')).toEqual({ main: 'Ctrl+Mute', signs: '^Mute' });

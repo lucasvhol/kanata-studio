@@ -42,10 +42,16 @@ function comboText(a: Extract<Action, { kind: 'key' }>, brief = false): string {
   return [...mods.map((m) => MOD_LABEL[m]), (brief ? shortLabel : keyLabel)(a.name)].join('+');
 }
 
-/** For keys too small for the whole shortcut. The thin space keeps the arrow off the letter. */
-const withSigns = (text: string) => text.replace(/Ctrl\+/g, '^').replace(/Shift\+/g, '⇧\u200a').replace(/Win\+/g, '⊞\u200a');
-/** The same for a modifier alone. The others have no sign, or are short already. */
+/** The others have no sign, or are short already. */
 const SIGNS: Partial<Record<string, string>> = { Ctrl: '^', Shift: '⇧', Win: '⊞' };
+/** For keys too small for the whole shortcut. The thin space keeps the arrow off the letter. */
+const withSigns = (text: string) =>
+  text
+    .replace(/Ctrl\+/g, '^')
+    .replace(/Shift\+/g, '⇧\u200a')
+    .replace(/Win\+/g, '⊞\u200a')
+    // A modifier alone, also one that counts for the next key.
+    .replace(/^(1× )?(Ctrl|Shift|Win)$/, (_, once = '', mod) => once + SIGNS[mod]);
 
 const shorten = (text: string, max: number) => {
   const chars = [...text.replace(/\s+/g, ' ')];
@@ -273,7 +279,7 @@ export function summarize(project: Project, layerName: string, key: string): Key
     if (a.kind === 'no-op') return {};
     const corner = actionText(resolve(a), project);
     const short = actionText(resolve(a), project, true);
-    const cornerShort = [...new Set([short, SIGNS[short] ?? withSigns(short)])].filter((text) => text !== corner);
+    const cornerShort = [...new Set([short, withSigns(short)])].filter((text) => text !== corner);
     return { corner, ...(cornerShort.length ? { cornerShort } : {}) };
   };
 
