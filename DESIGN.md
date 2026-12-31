@@ -152,7 +152,7 @@ Green (`ok`) and red (`error`) only report a state and always come with an icon,
 
 **The Three Jobs Rule.** Icon blue means changed, ink means selected, action blue means "this does something". No other element may use them. If a new element needs one of the three colours to look good, it needs a different idea.
 
-**The One Solid Button Rule.** Each area (top bar, message, bar for unsaved changes, dialog) has at most one solid blue button, and only while that step is what comes next: **Set up kanata** while there is none, **Save & apply** while something is unsaved.
+**The One Solid Button Rule.** Each area (top bar, problem message, bar for unsaved changes, dialog) has at most one solid blue button, and only while that step is what comes next: **Set up kanata** while there is none, **Save & apply** while something is unsaved.
 
 ## Typography
 
@@ -172,7 +172,7 @@ The font keeps `I l 1` and `O 0` apart, which matters in an app about the names 
 
 **The Text Size Rule.** All sizes are in rem, because the user can enlarge text to 150 %. A pixel size for text or for a control that holds text is a bug.
 
-**The Eleven Pixel Rule.** Text on the drawn keys grows with the keyboard, but never gets smaller than 11 pixels at 100 % zoom. `captext.ts` measures names with the real widths of the font. A name that does not fit breaks into two lines, then gets smaller, then is cut with "…". Texts on a key never touch each other: the main label keeps its place, and what is in a corner gets shorter first. The whole text is always in the tooltip and the accessible name.
+**The Eleven Pixel Rule.** Text on the drawn keys grows with the keyboard, but never gets smaller than 11 pixels at 100 % zoom. `captext.ts` measures names with the real widths of the font. A name that does not fit first uses its fixed short name in that language, such as **Bksp**, then breaks into two lines, then gets smaller, then is cut with "…". The name of a hold action can become a sign, such as ⇧ for Shift. Texts on a key never touch each other: the main label keeps its place, and what is in a corner gets shorter first. The whole text is always in the tooltip and the accessible name.
 
 ## Layout
 
@@ -180,9 +180,10 @@ The window is one column at every size: top bar, layer row, picture, editor row 
 
 - **Top bar:** the logo and name on the left, the kanata button and the menu on the right. At rest these are the only two controls, and nothing gets added. New ways to other windows go into the menu.
 - **Layer row:** the layers on the left, the switch for keyboard, mouse and combos on the right. Combos work on every layer, so that view has no layers.
-- **Messages** about a problem come between the layer row and the picture, in one plain sentence. The name in it is the link to what has to be changed, and the text of kanata is behind **Details**. Two hints take the place of the editor row, so that they move nothing: to press the key to find, and that no key opens the layer in the picture.
+- **Problem message:** flat, between the layer row and the picture, in one plain sentence. The name in it is the link to what has to be changed, and the text of kanata is behind **Details**. Two hints take the place of the editor row, so that they move nothing: to press the key to find, and that no key opens the layer in the picture.
 - **Editor row:** a single row directly below the picture, empty until something is selected. It is the same for keys, counted taps, mouse buttons and combos.
 - **Unsaved changes:** the bar has a row of its own at the bottom center, so it never covers the keyboard or the editor row.
+- **Notice:** short, and it floats at the bottom center. It says what just happened, sometimes with a next step.
 
 ### Named Rules
 
@@ -198,7 +199,7 @@ Flat, with tones for layers: the case is darker than the ground, the pane is lig
 
 ### Shadow Vocabulary
 
-- **Lift** (`--lift`: `0 0.75rem 2.5rem -0.75rem rgb(12 16 34 / 0.45), 0 0.125rem 0.375rem rgb(12 16 34 / 0.12)`): dialogs, messages, the menu, the tour and the bar for unsaved changes.
+- **Lift** (`--lift`: `0 0.75rem 2.5rem -0.75rem rgb(12 16 34 / 0.45), 0 0.125rem 0.375rem rgb(12 16 34 / 0.12)`): dialogs, notices, the menu, the tour and the bar for unsaved changes.
 
 ### Named Rules
 
@@ -208,7 +209,7 @@ Flat, with tones for layers: the case is darker than the ground, the pane is lig
 
 Corners grow with the object: controls 0.375rem, caps 0.5rem, dialogs 0.75rem, the editor row and the case of the keyboard 0.875rem. Dots and counts are round.
 
-Outlines mean focus or selection. A dashed line means "nothing here yet" or "same as on the first layer".
+Outlines mean focus or selection. A dashed line only means "nothing here yet".
 
 Icons are one set in `Icon.svelte`: 16 × 16, a line of 1.5 with round ends. The same thing always has the same icon.
 
@@ -231,16 +232,18 @@ The signature of the app. `Keycap.svelte` draws them in the picture, `KeyButton.
 | Cue | Meaning |
 | --- | --- |
 | Icon Blue face | changed |
-| Ink ring around the key | selected; dashed: focus |
+| Thick ink ring around the key | selected |
+| Thin solid ink outline with a gap | keyboard focus |
 | The key moves down | held down right now |
 | Dot in the colour of a layer | holding it opens that layer |
-| Dashed outline | same as on the first layer |
+| Flat, faded face without an outline | same as on the first layer |
 | Error Red face and a sign in the top right corner | kanata cannot use what it does |
 
 - **Text:** a changed key has its old name small in the top left corner and the new action in the center. If a tap still does what is printed on the key, only that name is shown, in the center.
 - **Hold:** the dot of the layer or a short name, such as **Ctrl**, in the bottom right corner. The label in the center stays there, whatever is in the corners.
 - **Layers:** a key that only opens a layer shows the name of the layer, without a dot.
 - **Icons** stand for mute, volume and playback.
+- **Selected and in focus:** a key that is both shows both, the ring and the outline outside of it. The two are easy to tell apart in both themes and in Windows contrast themes.
 - **Problem:** the old name leaves room for the sign. A mouse button and the action of a combo have the same cue.
 
 ### Editor row
@@ -261,11 +264,11 @@ Current layer: Pane background, semibold name, a 3px line below in the colour of
 
 ### Dialogs
 
-Pane background, 0.75rem corners, Lift, at most 94 % of the window height. The title and the buttons stay while the content scrolls. Offers inside, such as ready-made changes, are rows with a thin line below, not cards.
+Pane background, 0.75rem corners, Lift, at most 94 % of the window height. The title and the buttons stay while the content scrolls. A dialog whose changes apply at once has only an X and no footer. A dialog has a solid button only when that button applies something. Offers inside, such as ready-made changes, are rows with a thin line below, not cards.
 
 ### Motion
 
-Short and only where something moves: the editor row, the bar and a message rise in 160ms, each in its own space, a key goes down in 70ms, hover takes 90ms to 120ms. Everything stops with "reduce motion".
+Short and only where something moves: the editor row, the bar and a notice rise in 160ms, each in its own space, a key goes down in 70ms, hover takes 90ms to 120ms. Everything stops with "reduce motion".
 
 ## Do's and Don'ts
 
@@ -284,5 +287,5 @@ Short and only where something moves: the editor row, the bar and a message rise
 - **Don't** put an outline around a group. Use space, or Fill.
 - **Don't** give anything but keys a thick lower edge.
 - **Don't** use characters such as ▸ or ✓ as icons. Add the icon to `Icon.svelte`.
-- **Don't** let anything lie on top of the keyboard or the editor row, except dialogs and short messages.
+- **Don't** let anything lie on top of the keyboard or the editor row, except dialogs, open menus and notices.
 - **Don't** let the picture move or change its size because something was selected.
