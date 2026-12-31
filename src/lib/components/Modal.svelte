@@ -51,6 +51,8 @@
   const leave = () => (onback ?? onclose)();
 
   function closed() {
+    // This event can come late, when the dialog is already open again.
+    if (dialog?.open) return;
     if (!open) return onclose();
     // The browser does this on a second Escape, whatever the page wants. Open
     // again first: what comes next, such as a question, has to be in front.

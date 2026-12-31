@@ -222,6 +222,14 @@ test.describe('own code', () => {
     }
   });
 
+  test('still has its question when the browser is late to say that the last one closed', async ({ page }) => {
+    await code(page).fill(CODE);
+    await dialog(page).getByRole('button', { name: 'Close' }).click();
+    await question(page).dispatchEvent('close');
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await expect(question(page)).toBeVisible();
+  });
+
   test('is shown again if the question comes while something else is in view', async ({ page }) => {
     await code(page).fill(CODE);
     await dialog(page).getByText('Log', { exact: true }).click();
