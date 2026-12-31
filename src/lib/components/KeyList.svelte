@@ -52,7 +52,10 @@
   aria-label={t('picker.search')}
   bind:value={query}
   onkeydown={(e) => {
-    if (e.key === 'Enter' && found[0]) onpick(found[0].action);
+    if (e.key !== 'Enter' || !found[0]) return;
+    // Or it also clicks the button that has the focus next, which opens the window again.
+    e.preventDefault();
+    onpick(found[0].action);
   }}
 />
 <div class="list space-y-4">

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { open, setKeys } from './app';
 
@@ -55,5 +55,47 @@ for (const [lang, clear] of [['en', 'Clear'], ['es', 'Vaciar'], ['pt-BR', 'Limpa
     expect(height).toBeLessThan(line * 1.5);
     await page.locator('dialog[open] .foot').getByRole('button', { name: clear }).click();
     expect(await page.evaluate(() => window.app.studio.selectedAction)).toEqual({ kind: 'no-op' });
+  });
+}
+
+// Each ends with a key press, which must not also click the button that has the focus next.
+const CHOICES: [string, string, (page: Page) => Promise<void>][] = [
+  ['the search', 'volu', async (page) => {
+    await page.keyboard.press('Tab');
+    await page.keyboard.insertText('volume u');
+    await page.keyboard.press('Enter');
+  }],
+  ['pressing Enter', 'ret', (page) => page.keyboard.press('Enter')],
+  ['pressing the space bar', 'spc', (page) => page.keyboard.press('Space')],
+  ['Enter in the list', 'rsft', async (page) => {
+    await page.locator('dialog[open] .list').getByText('Right Shift', { exact: true }).focus();
+    await page.keyboard.press('Enter');
+  }],
+  ['the space bar in the list', 'rsft', async (page) => {
+    await page.locator('dialog[open] .list').getByText('Right Shift', { exact: true }).focus();
+    await page.keyboard.press('Space');
+  }],
+  ['the button to clear', 'XX', async (page) => {
+    await page.locator('dialog[open] .foot').getByRole('button', { name: 'Clear' }).focus();
+    await page.keyboard.press('Enter');
+  }],
+];
+
+for (const [how, code, choose] of CHOICES) {
+  test(`closes and stays closed after ${how}`, async ({ page }) => {
+    await open(page);
+    await page.locator('#keyboard [data-key="g"]').click();
+    const slot = page.locator('[data-slot="tap"]');
+    for (let i = 0; i < 2; i++) {
+      await setKeys(page, { g: 'b' });
+      await slot.click();
+      await expect(page.locator('dialog[open] .box')).toBeFocused();
+      await choose(page);
+      await expect.poll(() => page.evaluate(() => window.app.studio.selectedAction)).toEqual(await page.evaluate((code) => window.app.parseAction(code), code));
+      // Time for a window that opens again.
+      await page.waitForTimeout(150);
+      await expect(page.locator('dialog[open]')).toHaveCount(0);
+      await expect(slot).toBeFocused();
+    }
   });
 }
