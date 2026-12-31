@@ -78,8 +78,6 @@ class Ui {
   /** Latest polite announcement for screen readers. */
   message = $state('');
   toast = $state<Toast | null>(null);
-  /** Height of the bar with unsaved changes in pixels. Messages stay above it. */
-  barHeight = $state(0);
   #toastId = 0;
 
   #save() {

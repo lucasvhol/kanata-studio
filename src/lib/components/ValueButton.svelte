@@ -22,6 +22,7 @@
   let { labelledby, value, empty = t('panel.nothing'), plain = false, inherited = false, onclick, slot }: Props = $props();
 
   const id = $props.id();
+  let text = $derived(value ? valueText(value, studio.project ?? undefined) : empty);
   let layer = $derived(value && 'layer' in value ? value.layer : undefined);
 </script>
 
@@ -34,15 +35,17 @@
   aria-haspopup="dialog"
   aria-labelledby="{labelledby} {id}"
   data-slot={slot}
+  title={text}
   {onclick}
 >
   {#if layer}<span class="dot" style:background={studio.layerColor(layer) ?? 'var(--border-strong)'} aria-hidden="true"></span>{/if}
-  <span class="line-clamp-3 min-w-0 break-words">{value ? valueText(value, studio.project ?? undefined) : empty}</span>
+  <span class="truncate">{text}</span>
 </button>
 
 <style>
   .value {
-    width: 100%;
+    width: 15rem;
+    min-width: 3.5rem;
     min-height: 2.5rem;
     cursor: pointer;
     transition: background-color 120ms ease;

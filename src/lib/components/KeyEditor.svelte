@@ -1,4 +1,4 @@
-<!-- What the selected key or mouse button does: one row for each way to press it. -->
+<!-- What the selected key or mouse button does: one value for each way to press it. -->
 <script lang="ts">
   import { tick } from 'svelte';
 
@@ -9,7 +9,7 @@
   import { studio } from '../state.svelte';
   import type { Action } from '../types';
   import { ui } from '../ui.svelte';
-  import Panel from './Panel.svelte';
+  import EditorRow from './EditorRow.svelte';
   import ValueButton from './ValueButton.svelte';
 
   let key = $derived(studio.selectedKey ?? '');
@@ -105,10 +105,10 @@
   }
 </script>
 
-<Panel label={t('panel.label')} title={keyLabel(key)} onclose={close}>
-  <div class="rows">
-    {#each slots as slot (slot)}
-      <span id="slot-{slot}" class="text-sm font-medium">{label(slot)}</span>
+<EditorRow label={t('panel.label')} title={keyLabel(key)} onclose={close} undo={own ? { label: t('panel.reset'), run: reset } : undefined}>
+  {#each slots as slot (slot)}
+    <div class="value-of">
+      <span id="slot-{slot}">{label(slot)}</span>
       <ValueButton
         {slot}
         labelledby="slot-{slot}"
@@ -118,7 +118,6 @@
         inherited={inherited && !draft}
         onclick={() => open(slot)}
       />
-    {/each}
-  </div>
-  {#if own}<button type="button" class="btn self-start" onclick={reset}>{t('panel.reset')}</button>{/if}
-</Panel>
+    </div>
+  {/each}
+</EditorRow>

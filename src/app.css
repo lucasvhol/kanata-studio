@@ -94,6 +94,8 @@
   /* Fills that work on the ground and on a panel alike. */
   --fill: color-mix(in srgb, var(--tint) 9%, transparent);
   --fill-hover: color-mix(in srgb, var(--tint) 16%, transparent);
+  /* The space for the bar with unsaved changes at the bottom of the window. */
+  --bar: 4.25rem;
   --lift: 0 0.75rem 2.5rem -0.75rem rgb(12 16 34 / 0.45), 0 0.125rem 0.375rem rgb(12 16 34 / 0.12);
   accent-color: var(--ink);
   scrollbar-color: color-mix(in srgb, var(--ink) 34%, transparent) transparent;

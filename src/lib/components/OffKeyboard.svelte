@@ -18,7 +18,7 @@
 </script>
 
 {#if keys.length}
-  <section aria-labelledby="off-title">
+  <section class="pb-6" aria-labelledby="off-title">
     <h2 id="off-title" class="text-base font-semibold">{t('keyboard.offTitle')}</h2>
     <p class="mt-0.5 mb-3 text-sm text-muted">{t('keyboard.offHint')}</p>
     <ul class="flex flex-wrap gap-2">

@@ -6,7 +6,7 @@
   import AdvancedDialog from './lib/components/AdvancedDialog.svelte';
   import AppDialog from './lib/components/AppDialog.svelte';
   import ChangesBar from './lib/components/ChangesBar.svelte';
-  import ComboPanel from './lib/components/ComboPanel.svelte';
+  import ComboEditor from './lib/components/ComboEditor.svelte';
   import Combos from './lib/components/Combos.svelte';
   import EngineDialog from './lib/components/EngineDialog.svelte';
   import ExploreDialog from './lib/components/ExploreDialog.svelte';
@@ -15,7 +15,7 @@
   import KanataButton from './lib/components/KanataButton.svelte';
   import KeyboardDialog from './lib/components/KeyboardDialog.svelte';
   import Keyboard from './lib/components/Keyboard.svelte';
-  import KeyPanel from './lib/components/KeyPanel.svelte';
+  import KeyEditor from './lib/components/KeyEditor.svelte';
   import LayerBar from './lib/components/LayerBar.svelte';
   import Menu, { type MenuItem } from './lib/components/Menu.svelte';
   import Messages from './lib/components/Messages.svelte';
@@ -66,27 +66,31 @@
 
   async function select(key: string, byKeyboard = false) {
     studio.toggle(key);
-    if (byKeyboard && studio.selectedKey) await toPanel();
+    if (byKeyboard && studio.selectedKey) await toEditor();
   }
 
   async function selectCombo(index: number, byKeyboard: boolean) {
     ui.comboOpen = ui.comboOpen === index ? null : index;
-    if (byKeyboard && ui.comboOpen !== null) await toPanel();
+    if (byKeyboard && ui.comboOpen !== null) await toEditor();
   }
 
   /** Keyboard users go on to the settings. Closing them leads back. */
-  async function toPanel() {
+  async function toEditor() {
     await tick();
-    document.getElementById('panel-title')?.focus();
+    document.getElementById('editor-title')?.focus({ preventScroll: true });
   }
 
   let editing = $derived(ui.view === 'combos' ? ui.comboOpen !== null : !!studio.selectedKey);
 
-  // The settings may open over what was selected, or make the keyboard smaller.
+  /** Height of the layers and messages above the picture. */
+  let above = $state(0);
+
+  // Everything fits, and nothing moves, except with enlarged text. Then the row
+  // may be further down.
   $effect(() => {
     if (!editing) return;
     void [studio.selectedKey, ui.comboOpen];
-    void tick().then(() => document.querySelector('main :is([data-key], [data-combo])[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' }));
+    void tick().then(() => document.querySelector('.editor-space')?.scrollIntoView({ block: 'nearest' }));
   });
 
   function find() {
@@ -195,10 +199,21 @@
   }}>{t('app.skip')}</a
 >
 
+{#snippet editor()}
+  <!-- Its space is always there, so that selecting something moves nothing. -->
+  <div class="editor-space">
+    {#if studio.selectedKey}<KeyEditor />{:else if ui.comboOpen !== null}<ComboEditor />{/if}
+  </div>
+{/snippet}
+
 <div class="@container/app flex h-full flex-col">
-  <!-- Everything is in one scrolling area, so all of it has the same edges even
-       while there is a scrollbar. -->
-  <div class="scroller" class:editing style:--ratio={studio.keyboard.width / studio.keyboard.height}>
+  <!-- Everything is in one scrolling area, so all of it has the same edges. -->
+  <div
+    class="scroller"
+    style:--ratio={studio.keyboard.width / studio.keyboard.height}
+    style:--rows={studio.keyboard.height}
+    style:--above={above ? `${above}px` : undefined}
+  >
     <header class="topbar">
       <div class="frame flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
@@ -212,8 +227,8 @@
       </div>
     </header>
 
-    <div class="frame workspace">
-      <main class="flex min-w-0 flex-col pb-6 outline-none" tabindex="-1" aria-label={t('app.main')}>
+    <main class="frame outline-none" tabindex="-1" aria-label={t('app.main')}>
+      <div class="flow-root" bind:offsetHeight={above}>
         <div class="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           {#if ui.view === 'combos'}
             <button class="btn" data-combo="-1" onclick={(e) => selectCombo(-1, e.detail === 0)}><Icon name="plus" />{t('combos.new')}</button>
@@ -223,39 +238,39 @@
           <ViewSwitch />
         </div>
         <Messages />
+      </div>
 
-        {#if ui.view === 'keyboard'}
-          {@const name = keyboardName(studio.keyboard)}
-          <section class="space-y-6" aria-labelledby="layout-keyboard" id="keyboard">
-            <h2 id="layout-keyboard" class="sr-only">{name}</h2>
-            <div data-tour="keyboard">
-              <Keyboard
-                layout={studio.keyboard}
-                label={name}
-                summarize={summary}
-                {spoken}
-                selected={studio.selectedKey}
-                pressed={studio.pressed}
-                onselect={select}
-              />
-            </div>
-            <OffKeyboard summarize={summary} />
-          </section>
-        {:else if ui.view === 'mouse'}
-          <section class="space-y-6" aria-labelledby="layout-mouse" id="mouse">
-            <h2 id="layout-mouse" class="sr-only">{t('layout.mouse_5btn')}</h2>
-            <Mouse summarize={summary} selected={studio.selectedKey} pressed={studio.pressed} onselect={select} />
-            <OffKeyboard summarize={summary} mouse />
-          </section>
-        {:else}
-          <Combos onselect={selectCombo} />
-        {/if}
-      </main>
-
-      {#if ui.view !== 'combos'}
-        {#if studio.selectedKey}<KeyPanel />{/if}
-      {:else if ui.comboOpen !== null}<ComboPanel />{/if}
-    </div>
+      {#if ui.view === 'keyboard'}
+        {@const name = keyboardName(studio.keyboard)}
+        <section aria-labelledby="layout-keyboard" id="keyboard">
+          <h2 id="layout-keyboard" class="sr-only">{name}</h2>
+          <div class="picture" data-tour="keyboard">
+            <Keyboard
+              layout={studio.keyboard}
+              label={name}
+              summarize={summary}
+              {spoken}
+              selected={studio.selectedKey}
+              pressed={studio.pressed}
+              onselect={select}
+            />
+          </div>
+          {@render editor()}
+          <OffKeyboard summarize={summary} />
+        </section>
+      {:else if ui.view === 'mouse'}
+        <section aria-labelledby="layout-mouse" id="mouse">
+          <h2 id="layout-mouse" class="sr-only">{t('layout.mouse_5btn')}</h2>
+          <div class="picture"><Mouse summarize={summary} selected={studio.selectedKey} pressed={studio.pressed} onselect={select} /></div>
+          {@render editor()}
+          <OffKeyboard summarize={summary} mouse />
+        </section>
+      {:else}
+        <div class="picture"><Combos onselect={selectCombo} /></div>
+        {@render editor()}
+        {#if ui.comboOpen === -1}<p class="max-w-prose pb-4 text-xs text-muted">{t('combos.hint')}</p>{/if}
+      {/if}
+    </main>
   </div>
 
   <ChangesBar />
@@ -279,67 +294,39 @@
 <style>
   .scroller {
     --edge: 1.5rem;
-    /* Wide enough for every keyboard. In a low window it is narrower, so that the
-       whole keyboard fits, and everything else keeps the same edges. */
-    --frame: min(90rem, max(60rem, (100vh - 13rem) * var(--ratio)));
-    display: flex;
+    /* What is around the picture: the top bar, the layers and messages, and the
+       spaces that are kept for the editor row and for the bar with unsaved
+       changes. The picture gets the rest, whatever is selected or unsaved. */
+    --top: 3.25rem;
+    --editor: 4.5rem;
+    --room: calc(100vh - var(--top) - var(--above, 3.25rem) - var(--editor) - var(--bar));
+    /* As wide as the window. If it is low, the keys get lower first, down to two
+       thirds of their width. After that, everything gets narrower. */
+    --frame: min(90rem, max(60rem, var(--room) * var(--ratio) * 1.5));
     min-height: 0;
     flex: 1;
-    flex-direction: column;
     overflow-y: auto;
-    scroll-padding-block: 4rem 0.5rem;
+    /* A scrollbar must not make the picture narrower when it appears. */
+    scrollbar-gutter: stable both-edges;
   }
   .frame {
-    width: min(100% - 2 * var(--edge), var(--frame));
+    /* Measured from the window, because a scrollbar takes some of the area. */
+    width: min(100cqw - 2 * var(--edge), var(--frame));
     margin-inline: auto;
   }
   .topbar {
-    position: sticky;
-    z-index: 20;
-    top: 0;
-    flex-shrink: 0;
-    background: var(--bg);
     padding-block: 0.5rem;
   }
-
-  /* Narrow: one column, with the settings of a key at the bottom. */
-  .workspace {
-    display: flex;
-    flex: 1 0 auto;
-    flex-direction: column;
+  .picture {
+    container: picture / inline-size;
   }
-  .workspace main {
-    flex: 1 0 auto;
-  }
-  .editing {
-    scroll-padding-bottom: calc(45vh + 0.5rem);
+  .editor-space {
+    min-height: var(--editor);
+    padding-block: 0.5rem;
   }
   @container app (max-width: 40rem) {
     .scroller {
       --edge: 1rem;
-    }
-  }
-  /* The settings of a key start on the line of the layers. */
-  @container app (min-width: 79.5rem) {
-    .workspace {
-      flex-direction: row;
-      align-items: flex-start;
-      gap: 1.5rem;
-    }
-    .workspace main {
-      flex: 1 1 0;
-    }
-    .editing {
-      scroll-padding-bottom: 0.5rem;
-    }
-  }
-  /* Very low, for example at 200% zoom: every line counts. */
-  @media (max-height: 30rem) {
-    .topbar {
-      position: static;
-    }
-    .scroller {
-      scroll-padding-top: 0.5rem;
     }
   }
 </style>

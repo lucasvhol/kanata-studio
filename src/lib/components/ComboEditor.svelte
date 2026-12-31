@@ -8,8 +8,8 @@
   import { studio } from '../state.svelte';
   import type { Combo } from '../types';
   import { ui } from '../ui.svelte';
+  import EditorRow from './EditorRow.svelte';
   import Icon from './Icon.svelte';
-  import Panel from './Panel.svelte';
   import ValueButton from './ValueButton.svelte';
 
   type Draft = Pick<Combo, 'keys' | 'timeoutMs'> & Partial<Pick<Combo, 'action'>>;
@@ -95,10 +95,15 @@
   }
 </script>
 
-<Panel label={t('combos.title')} title={name || t('combos.new')} onclose={close}>
-  <div class="rows">
-    <span id="combo-keys" class="text-sm font-medium">{t('combos.keys')}</span>
-    <div class="flex flex-wrap items-center gap-1.5" role="group" aria-labelledby="combo-keys">
+<EditorRow
+  label={t('combos.title')}
+  title={name || t('combos.new')}
+  onclose={close}
+  undo={index >= 0 ? { label: t('combos.delete'), run: remove } : undefined}
+>
+  <div class="value-of">
+    <span id="combo-keys">{t('combos.keys')}</span>
+    <div class="flex items-center gap-1" role="group" aria-labelledby="combo-keys">
       {#each combo.keys as k, i (k)}
         <button type="button" class="cap cursor-pointer" aria-haspopup="dialog" onclick={() => openKey(i)}>{keyLabel(k)}</button>
       {/each}
@@ -112,12 +117,9 @@
         onclick={() => openKey(combo.keys.length)}><Icon name="plus" /></button
       >
     </div>
-    <span id="combo-action" class="text-sm font-medium">{t('combos.action')}</span>
+  </div>
+  <div class="value-of">
+    <span id="combo-action">{t('combos.action')}</span>
     <ValueButton slot="result" labelledby="combo-action" value={combo.action} empty={t('field.choose')} onclick={openAction} />
   </div>
-  {#if index >= 0}
-    <button type="button" class="btn self-start" onclick={remove}>{t('combos.delete')}</button>
-  {:else}
-    <p class="text-xs text-muted">{t('combos.hint')}</p>
-  {/if}
-</Panel>
+</EditorRow>

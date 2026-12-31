@@ -47,6 +47,7 @@ cargo test --workspace   # also regenerates src/lib/bindings.ts
 cargo clippy --workspace --all-targets -- -D warnings
 npm run check            # svelte-check, warnings fail
 npm test                 # frontend unit tests
+npm run test:ui          # clicks and measures the interface in Edge or Chrome
 ```
 
 `src/lib/bindings.ts` is generated. After changing a Rust type or command, run `cargo test -p kanata-studio export_bindings` and commit the result.

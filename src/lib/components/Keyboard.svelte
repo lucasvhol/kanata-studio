@@ -30,16 +30,13 @@
 
   /** Pixels per layout unit in the drawing. It scales to the space it gets. */
   const UNIT = 54;
-  const px = (k: KeyGeom): KeyGeom => ({
-    ...k,
-    x: k.x * UNIT,
-    y: k.y * UNIT,
-    w: k.w * UNIT,
-    h: k.h * UNIT,
-    ...(k.extra ? { extra: { x: k.extra.x * UNIT, y: k.extra.y * UNIT, w: k.extra.w * UNIT, h: k.extra.h * UNIT } } : {}),
-  });
-
   let shown = $state(0);
+  let tall = $state(0);
+  /** The same for the height. In a low window, the keys are lower than they are wide. */
+  let rise = $derived(shown && tall ? (UNIT * tall * layout.width) / (shown * layout.height) : UNIT);
+  const box = (k: Pick<KeyGeom, 'x' | 'y' | 'w' | 'h'>) => ({ x: k.x * UNIT, y: k.y * rise, w: k.w * UNIT, h: k.h * rise });
+  const px = (k: KeyGeom): KeyGeom => ({ ...k, ...box(k), ...(k.extra ? { extra: box(k.extra) } : {}) });
+
   /** In the smallest window. It only gets narrower when everything is magnified, and the text with it. */
   const NARROWEST = 896;
   /** One CSS pixel in the units of the drawing, for text that has to stay readable. */
@@ -97,12 +94,12 @@
 </script>
 
 <div class="case">
-  <div bind:clientWidth={shown}>
+  <div class="h-full" bind:clientWidth={shown} bind:clientHeight={tall}>
     <svg
       bind:this={svg}
       {onkeydown}
-      viewBox="0 0 {layout.width * UNIT} {layout.height * UNIT}"
-      class="block h-auto w-full overflow-visible"
+      viewBox="0 0 {layout.width * UNIT} {layout.height * rise}"
+      class="block size-full overflow-visible"
       role="toolbar"
       tabindex="-1"
       aria-label={t('keyboard.instructions', { name: label })}
@@ -127,10 +124,15 @@
 
 <style>
   .case {
-    width: 100%;
+    --pad: 0.5rem;
+    /* With keys as high as they are wide. */
+    --full: calc((100cqw - 2 * var(--pad)) / var(--ratio));
+    /* Lower keys would have no room for two lines of text. */
+    --lowest: calc(var(--rows) * 42px);
+    height: calc(max(min(var(--room) - 2 * var(--pad), var(--full)), min(var(--lowest), var(--full))) + 2 * var(--pad));
     border-radius: 0.875rem;
     background: var(--case);
-    padding: 0.5rem;
+    padding: var(--pad);
   }
   @media (forced-colors: active) {
     .case {

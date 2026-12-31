@@ -12,7 +12,7 @@
   let combos = $derived(studio.project?.combos ?? []);
 </script>
 
-<section aria-labelledby="combos-title">
+<section class="combos" aria-labelledby="combos-title">
   <h2 id="combos-title" class="sr-only">{t('combos.title')}</h2>
   {#if combos.length}
     <ul class="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-2">
@@ -32,6 +32,11 @@
 </section>
 
 <style>
+  /* Many combos scroll in here, so the row for the selected one stays in view. */
+  .combos {
+    max-height: max(12rem, var(--room));
+    overflow-y: auto;
+  }
   .combo {
     display: flex;
     width: 100%;
@@ -45,6 +50,10 @@
     padding: 0.75rem 1rem;
     font-size: var(--text-sm);
     cursor: pointer;
+  }
+  /* Inside, where the edge of the scrolling area does not cut it off. */
+  .combo:focus-visible {
+    outline-offset: -2px;
   }
   .combo:hover {
     background: var(--fill-hover);

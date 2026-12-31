@@ -117,7 +117,7 @@
     position: relative;
     width: 100%;
     /* In a low window it leaves room for what is around it. */
-    max-width: min(52rem, max(27rem, (100vh - 14rem) * var(--ratio)));
+    max-width: min(52rem, max(27rem, var(--room) * var(--ratio)));
     margin-inline: auto;
     aspect-ratio: var(--ratio);
     container: mouse / inline-size;

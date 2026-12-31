@@ -1,6 +1,7 @@
 <!-- Short message with an optional next step. Good news leaves on its own. -->
 <script lang="ts">
   import { t } from '../i18n/index.svelte';
+  import { studio } from '../state.svelte';
   import { ui } from '../ui.svelte';
   import Icon from './Icon.svelte';
 
@@ -28,7 +29,7 @@
 <!-- Always present, because screen readers only watch regions that exist. -->
 <div
   class="pointer-events-none fixed inset-x-0 z-30 flex justify-center px-4"
-  style:bottom="calc({timed ? ui.barHeight : 0}px + 1rem)"
+  style:bottom={timed && studio.changes ? 'var(--bar)' : '1rem'}
   role={toast?.tone === 'error' ? 'alert' : 'status'}
 >
   {#if toast}

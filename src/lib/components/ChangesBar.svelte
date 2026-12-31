@@ -1,15 +1,9 @@
-<!-- Only there while something is not saved. It has a row of its own, so it
-     never lies on top of the keyboard or the key settings. -->
+<!-- Only there while something is not saved. Its row always is, so it never lies on
+     top of anything, and nothing moves when it appears. -->
 <script lang="ts">
   import { saveAndApply } from '../actions';
   import { t } from '../i18n/index.svelte';
   import { studio } from '../state.svelte';
-  import { ui } from '../ui.svelte';
-
-  // The row is gone with the last change, and with it the last measurement.
-  $effect(() => {
-    if (!studio.changes) ui.barHeight = 0;
-  });
 
   let count = $derived(studio.changes === 1 ? t('changes.one') : t('changes.count', { count: studio.changes }));
 
@@ -21,8 +15,8 @@
   }
 </script>
 
-{#if studio.changes}
-  <div class="row" bind:offsetHeight={ui.barHeight}>
+<div class="row">
+  {#if studio.changes}
     <div class="bar" role="group" aria-label={t('changes.label')} data-tour="changes">
       <p class="text-sm font-semibold tabular-nums" role="status">{count}</p>
       <div class="flex gap-2">
@@ -35,15 +29,17 @@
         >
       </div>
     </div>
-  </div>
-{/if}
+  {/if}
+</div>
 
 <style>
   .row {
     display: flex;
+    min-height: var(--bar);
     flex-shrink: 0;
+    align-items: center;
     justify-content: center;
-    padding: 0.5rem 1.5rem 1rem;
+    padding: 0 1.5rem;
   }
   .bar {
     display: flex;
@@ -60,11 +56,8 @@
   }
   /* Very low, for example at 200% zoom. */
   @media (max-height: 30rem) {
-    .row {
-      padding-block: 0 0.25rem;
-    }
     .bar {
-      padding-block: 0.25rem;
+      padding-block: 0.125rem;
     }
   }
   @keyframes rise {
