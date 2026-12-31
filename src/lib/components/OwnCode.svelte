@@ -8,12 +8,17 @@
   import { ui } from '../ui.svelte';
   import Icon from './Icon.svelte';
 
-  let { onclose }: { onclose: () => void } = $props();
+  let { onadded }: { onadded: () => void } = $props();
 
   // Read once. Trying code out changes the project, which must not replace what
   // is being written.
   let extra = $state(studio.project?.extra ?? '');
-  let options = $state((studio.project?.defcfg ?? []).map((o) => o.join(' ')).join('\n'));
+  const lines = (list: [string, string][] = []) => list.map((o) => o.join(' ').trim()).join('\n');
+  let options = $state(lines(studio.project?.defcfg));
+  const tidy = (text: string) => text.split('\n').map((l) => l.trim().replace(/\s+/, ' ')).filter(Boolean).join('\n');
+  let edited = $derived(extra.trimEnd() !== (studio.project?.extra ?? '').trimEnd() || tidy(options) !== tidy(lines(studio.project?.defcfg)));
+  /** There is text that is only here. */
+  export const isEdited = () => edited;
   // Opened from a message about this code, it says the same here.
   let problem = $state(studio.problem && studio.problemAt?.kind === 'code' ? explain(studio.problem) : '');
 
@@ -32,7 +37,8 @@
     return own > 0 ? own + breaks(extra.slice(0, extra.length - extra.trimStart().length)) : undefined;
   }
 
-  async function use() {
+  /** Both become one change that is not saved yet, if kanata accepts them. */
+  async function add() {
     const wasFine = !studio.problem;
     const parsed = options
       .split('\n')
@@ -49,8 +55,8 @@
     if (!done) return;
     const found = studio.problem;
     if (!found) {
-      onclose();
-      ui.notify(t('code.ok'));
+      onadded();
+      ui.notify(t('code.added'));
       return;
     }
     problem = explain(found);
@@ -90,5 +96,5 @@
     <span class="mb-1 block text-xs text-muted">{t('code.optionsHint')}</span>
     <textarea class="field h-24 w-full font-mono leading-relaxed" spellcheck="false" bind:value={options}></textarea>
   </label>
-  <button class="btn-primary ml-auto flex" onclick={use}>{t('code.use')}</button>
+  <button class="btn-primary ml-auto flex" disabled={!edited} onclick={add}>{t('code.add')}</button>
 </div>

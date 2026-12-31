@@ -4,7 +4,7 @@
   otherwise the title is focused, so screen readers start at the top.
 -->
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { tick, type Snippet } from 'svelte';
 
   import { t } from '../i18n/index.svelte';
   import Icon from './Icon.svelte';
@@ -13,6 +13,7 @@
   interface Props {
     open: boolean;
     title: string;
+    /** X and Escape. The dialog stays if `open` does, for example to ask first. */
     onclose: () => void;
     /** Tailwind width class. */
     width?: string;
@@ -42,6 +43,13 @@
   const id = $props.id();
   let dialog = $state<HTMLDialogElement>();
 
+  /** Browsers close a dialog on a second Escape without asking the page. */
+  async function closed() {
+    onclose();
+    await tick();
+    if (open && !dialog?.open) dialog?.showModal();
+  }
+
   $effect(() => {
     if (!dialog) return;
     if (open && !dialog.open) {
@@ -55,11 +63,10 @@
   bind:this={dialog}
   aria-labelledby={id}
   class="m-auto max-h-[94vh] max-w-[96vw] rounded-xl border border-border bg-panel p-0 text-fg shadow-(--lift) backdrop:bg-[rgb(12_16_34/0.5)] {width}"
-  {onclose}
+  onclose={closed}
   oncancel={(e) => {
-    if (!onback) return;
     e.preventDefault();
-    onback();
+    (onback ?? onclose)();
   }}
 >
   {#if open}

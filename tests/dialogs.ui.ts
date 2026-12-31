@@ -143,3 +143,106 @@ test.describe('ready-made changes', () => {
     expect(await page.evaluate(() => window.app.studio.project?.layers[0]?.map.caps)).toMatchObject({ kind: 'key', name: 'esc' });
   });
 });
+
+test.describe('own code', () => {
+  const CODE = '(defoverrides (lsft bspc) (del))';
+  const code = (page: Page) => dialog(page).getByRole('textbox', { name: 'Code' });
+  const options = (page: Page) => dialog(page).getByRole('textbox', { name: 'Kanata options' });
+  const add = (page: Page) => dialog(page).getByRole('button', { name: 'Check and add to changes' });
+  const question = (page: Page) => page.getByRole('dialog', { name: 'Discard what you edited?' });
+  const show = async (page: Page) => {
+    await page.evaluate(() => (window.app.ui.advancedOpen = 'code'));
+    await expect(code(page)).toBeVisible();
+  };
+  const stored = (page: Page) => page.evaluate(() => ({ extra: window.app.studio.project?.extra, options: window.app.studio.project?.defcfg.map((o) => o.join(' ')), changes: window.app.studio.changes }));
+
+  test.beforeEach(async ({ page }) => {
+    await open(page);
+    await show(page);
+  });
+
+  test('is added with the options as one step, and saved later', async ({ page }) => {
+    const before = await stored(page);
+    await expect(add(page)).toBeDisabled();
+    await code(page).fill(CODE);
+    await options(page).fill('process-unmapped-keys yes\nconcurrent-tap-hold yes');
+    await add(page).click();
+    await expect(dialog(page)).toHaveCount(0);
+    await expect(page.getByText('Kanata accepts it. Click Save & apply to use it.')).toBeVisible();
+    expect(await stored(page)).toEqual({ extra: CODE, options: ['process-unmapped-keys yes', 'concurrent-tap-hold yes'], changes: 2 });
+    await page.evaluate(() => window.app.studio.undo());
+    expect(await stored(page)).toEqual(before);
+  });
+
+  for (const [how, leave] of [
+    ['X', (page: Page) => dialog(page).last().getByRole('button', { name: 'Close' }).click()],
+    ['Escape', (page: Page) => page.keyboard.press('Escape')],
+  ] as const) {
+    test(`closes with ${how} at once if nothing was edited`, async ({ page }) => {
+      await leave(page);
+      await expect(dialog(page)).toHaveCount(0);
+    });
+
+    for (const [name, field, text] of [
+      ['code', code, CODE],
+      ['options', options, 'process-unmapped-keys no'],
+    ] as const) {
+      test(`asks before ${how} discards edited ${name}`, async ({ page }) => {
+        const before = await stored(page);
+        await field(page).fill(text);
+        await leave(page);
+        await expect(question(page)).toBeVisible();
+        await expect(question(page).getByRole('button', { name: 'Keep editing' })).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(question(page)).toHaveCount(0);
+        await expect(field(page)).toHaveValue(text);
+        await expect(field(page)).toBeInViewport();
+
+        await leave(page);
+        await question(page).getByRole('button', { name: 'Discard' }).click();
+        await expect(dialog(page)).toHaveCount(0);
+        expect(await stored(page)).toEqual(before);
+        await show(page);
+        await expect(field(page)).not.toHaveValue(text);
+      });
+    }
+  }
+
+  test('is not lost by pressing Escape again and again', async ({ page }) => {
+    await code(page).fill(CODE);
+    // Without a click or a key for the page in between, the browser closes a dialog on its own.
+    for (let i = 0; i < 7; i++) await page.keyboard.press('Escape');
+    await expect(code(page)).toHaveValue(CODE);
+    await expect(question(page)).toBeVisible();
+  });
+
+  test('is shown again if the question comes while something else is in view', async ({ page }) => {
+    await code(page).fill(CODE);
+    await dialog(page).getByText('Log', { exact: true }).click();
+    await expect(code(page)).toBeHidden();
+    await dialog(page).getByRole('button', { name: 'Close' }).click();
+    await expect(question(page)).toBeVisible();
+    await question(page).getByRole('button', { name: 'Keep editing' }).click();
+    await expect(code(page)).toHaveValue(CODE);
+  });
+
+  test('stays with the reason if kanata does not accept it, and the setup keeps working', async ({ page }) => {
+    const before = await stored(page);
+    await page.evaluate(() => {
+      const { studio } = window.app;
+      const apply = studio.apply.bind(studio);
+      studio.apply = async (intent) => {
+        const done = await apply(intent);
+        studio.problem = { message: 'Error in configuration', help: 'Unknown item: oops', line: null, column: null, offset: null, length: null };
+        return done;
+      };
+    });
+    await code(page).fill('(oops)');
+    await add(page).click();
+    await expect(dialog(page).getByRole('alert').first()).toContainText('Unknown item: oops');
+    await expect(code(page)).toHaveValue('(oops)');
+    expect(await stored(page)).toEqual(before);
+    await dialog(page).getByRole('button', { name: 'Close' }).click();
+    await expect(question(page)).toBeVisible();
+  });
+});
